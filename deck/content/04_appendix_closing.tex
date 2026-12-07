@@ -1,0 +1,76 @@
+\UBTBeginAppendix
+\UBTSectionSlide{SEC-APP-001}{BACKUP AND CLOSING}{Keep detail available without crowding the story}{Appendix frames use the same components and retain a return link to the main narrative.}
+
+\begin{frame}{Appendix cover}\UBTRegister{SLD-APP-001}
+  \begin{center}
+    \vspace{10mm}
+    {\fontsize{24pt}{30pt}\selectfont\bfseries\color{UBTBrand}Appendix}\par\vspace{5mm}
+    {\fontsize{10pt}{14pt}\selectfont\color{UBTMuted}Methods, ablations, definitions, and full-size evidence.}\par\vspace{12mm}
+    \UBTAppendixJump{SLD-OV-001}{Return to cover}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Appendix index}\UBTRegister{SLD-APP-002}
+  \UBTIndexEntry{SLD-DAT-001}{Full-bleed figures}{FIG-FULL-001}
+  \UBTIndexEntry{SLD-DAT-002}{Charts and data surfaces}{FIG-CHART-001 ... FIG-CHART-006}
+  \UBTIndexEntry{SLD-TBL-001}{Tables}{TAB-CMP-001, TAB-MATRIX-001}
+  \UBTIndexEntry{SLD-DAT-008}{Code and algorithms}{listing}
+  \vfill\UBTMainJump{SLD-OV-001}{Main cover}
+\end{frame}
+
+\begin{frame}{Component catalog}\UBTRegister{SLD-APP-005}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\linewidth}
+      \UBTComponentMark{CMP-CORE-001}[component]\quad\textbf{Card}\par\smallskip
+      \UBTComponentMark{CMP-CORE-002}[component]\quad\textbf{Metric}\par\smallskip
+      \UBTComponentMark{CMP-CORE-003}[component]\quad\textbf{Callout}\par\smallskip
+      \UBTComponentMark{CMP-CORE-004}[component]\quad\textbf{Quote}
+    \end{column}
+    \begin{column}{0.31\linewidth}
+      \UBTComponentMark{CMP-CORE-005}[component]\quad\textbf{Equation}\par\smallskip
+      \UBTComponentMark{CMP-CORE-006}[component]\quad\textbf{UID mark}\par\smallskip
+      \UBTComponentMark{CMP-CORE-007}[component]\quad\textbf{Q/E/O/A strip}\par\smallskip
+      \UBTComponentMark{CMP-CORE-008}[component]\quad\textbf{Takeaway}
+    \end{column}
+    \begin{column}{0.31\linewidth}
+      \UBTComponentMark{CMP-CORE-009}[component]\quad\textbf{Graphic wrapper}\par\vspace{2mm}
+      \UBTComponentMark{CMP-CORE-010}[component]\quad\textbf{Backup header}\par\vspace{2mm}
+      \UBTCallout[UBTTeal]{Extension rule}{Add a registry row before introducing a new component family.}
+    \end{column}
+  \end{columns}
+  \vspace{3mm}
+  {\sffamily\fontsize{6.5pt}{7.5pt}\selectfont\color{UBTMuted}
+    \UBTComponentMark{LYT-CORE-001}[layout]\enspace cover\quad
+    \UBTComponentMark{LYT-CORE-002}[layout]\enspace section\quad
+    \UBTComponentMark{LYT-CORE-003}[layout]\enspace header\quad
+    \UBTComponentMark{LYT-CORE-004}[layout]\enspace footer\par}
+  \vfill\UBTMainJump{SLD-OV-001}{Main cover}
+\end{frame}
+
+\begin{frame}{Backup detail with navigation}\UBTRegister{SLD-APP-003}
+  \UBTCallout[UBTAccent]{Backup detail}{This frame is intentionally denser: the main deck can link here when a question needs evidence.}
+  \vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\linewidth}
+      \UBTCard[UBTBrand]{Assumption}{State what is held constant, what is measured, and where the result stops.}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \UBTCard[UBTTeal]{Interpretation}{Separate observation, inference, and implication so the audience can challenge one without losing the others.}
+    \end{column}
+  \end{columns}
+  \vfill\UBTMainJump{SLD-DAT-002}{Return to chart example}
+\end{frame}
+
+\begin{frame}{References and publications}\UBTRegister{SLD-APP-004}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\linewidth}
+      \UBTCard[UBTBrand]{References}{[1] Author, “Title,” Venue, Year.\\[3pt][2] Author, “Another title,” Venue, Year.\\[3pt][3] Dataset or standard, version.}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \UBTCard[UBTTeal]{Publications}{\textbf{Published}\\A concise result and venue.\\[4pt]\textbf{In preparation}\\A scope note and next step.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\UBTClosingSlide{SLD-CLS-001}{Thank you}{Questions, discussion, and the next experiment.}
+

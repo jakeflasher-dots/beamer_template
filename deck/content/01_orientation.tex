@@ -1,0 +1,50 @@
+\UBTTitleSlide{SLD-OV-001}{\ProjectTitle}{A maintainable, content-agnostic catalog of slide, figure, and table patterns}{\ProjectAuthor\quad\textbar\quad\ProjectInstitute}
+
+\UBTSectionSlide{SEC-OV-001}{ORIENTATION}{A visual vocabulary for long-lived decks}{Start with the idea, select a layout, and keep the content independent from the theme.}
+
+\begin{frame}{Agenda / roadmap}\UBTRegister{SLD-OV-002}
+  \smallskip
+  \begin{UBTTwoColumn}
+    \begin{column}{0.30\linewidth}
+      \UBTProgressiveStep{UBTBrand}{01}{Orient the audience}
+      \UBTProgressiveStep{UBTBrand}{02}{Show the mechanism}
+      \UBTProgressiveStep{UBTTeal}{03}{Support the claim}
+    \end{column}
+    \begin{column}{0.64\linewidth}
+      \begin{tikzpicture}[x=1mm,y=1mm]
+        \fill[UBTSoftBlue,rounded corners=1.5pt] (0,0) rectangle (96,48);
+        \draw[UBTBrand,line width=0.8pt] (11,11)--(85,11);
+        \foreach \x/\n/\c in {11/1/UBTBrand,48/2/UBTAccent,85/3/UBTTeal}{
+          \fill[\c] (\x,11) circle (3.5);
+          \node[anchor=north,font=\sffamily\bfseries\fontsize{7pt}{8pt}\selectfont,text=\c] at (\x,6) {\n};
+        }
+        \node[anchor=south west,font=\sffamily\bfseries\fontsize{7.5pt}{9pt}\selectfont,text=UBTBrand] at (5,37) {Roadmap is a promise about attention};
+        \node[anchor=north west,font=\sffamily\fontsize{6.8pt}{8.5pt}\selectfont,text=UBTInk,text width=86mm,align=left] at (5,31) {Each marker is a reusable chapter transition. Replace the labels, not the geometry.};
+      \end{tikzpicture}
+    \end{column}
+  \end{UBTTwoColumn}
+  \vfill\UBTCallout[UBTAccent]{Design rule}{One frame answers one audience question.}
+\end{frame}
+
+\begin{frame}{Single-message frame}\UBTRegister{SLD-OV-003}
+  \centering
+  \vspace{8mm}
+  {\fontsize{23pt}{28pt}\selectfont\bfseries\color{UBTBrand}One sentence should survive the slide.}\par\vspace{8mm}
+  \UBTShortRule\par\vspace{5mm}
+  {\fontsize{11pt}{15pt}\selectfont\color{UBTMuted}Use the remaining whitespace to make the causal bridge visible.}
+  \vfill\UBTSource{Pattern: one message, one visual anchor, one spoken transition.}
+\end{frame}
+
+\begin{frame}{Two-column narrative}\UBTRegister{SLD-OV-004}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\linewidth}
+      \UBTCard[UBTBrand]{Question}{What prevents the audience from understanding the next claim?\\[4pt]\textcolor{UBTMuted}{Name the obstacle before introducing terminology.}}
+    \end{column}
+    \begin{column}{0.47\linewidth}
+      \UBTCard[UBTTeal]{Answer}{Show the smallest mechanism that removes the obstacle.\\[4pt]\textcolor{UBTMuted}{Then attach the formal name to the intuition.}}
+    \end{column}
+  \end{columns}
+  \vfill
+  \UBTCallout[UBTTeal]{Bridge}{The same layout works for science, engineering, policy, and humanities content.}
+\end{frame}
+

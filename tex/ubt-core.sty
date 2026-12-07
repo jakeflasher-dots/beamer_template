@@ -1,0 +1,148 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesFile{ubt-core.sty}[2026/11/29 Universal Beamer Template core]
+
+% Core dependencies are deliberately ordinary Beamer/TikZ packages.  The
+% package does not know anything about a project, institution, or data source.
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{tgheros}
+\RequirePackage{lmodern}
+\RequirePackage{microtype}
+\RequirePackage{graphicx}
+\RequirePackage{xcolor}
+\RequirePackage{xparse}
+\RequirePackage{etoolbox}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,fit,positioning,matrix,shapes.geometric,decorations.pathreplacing}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\RequirePackage{colortbl}
+\RequirePackage{multirow}
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{mathtools}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{listings}
+\RequirePackage{appendixnumberbeamer}
+\pdfstringdefDisableCommands{\def\translate#1{#1}}
+\graphicspath{{assets/}{figures/}}
+
+% 16:9 defaults.  A caller may still override the document class options.
+\setbeamertemplate{navigation symbols}{}
+\renewcommand{\sfdefault}{qhv}
+\setbeamersize{text margin left=4.2mm,text margin right=4.2mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.12}
+
+\setbeamerfont{normal text}{family=\sffamily,size=\fontsize{10.2pt}{13.2pt}}
+\setbeamerfont{frametitle}{family=\sffamily,series=\bfseries,size=\fontsize{12.6pt}{14.4pt}}
+\setbeamerfont{framesubtitle}{family=\sffamily,size=\fontsize{9.1pt}{11.8pt}}
+\setbeamerfont{itemize/enumerate body}{family=\sffamily,size=\fontsize{10pt}{13pt}}
+\setbeamerfont{itemize/enumerate subbody}{family=\sffamily,size=\fontsize{9.1pt}{11.8pt}}
+
+\AtBeginDocument{%
+  \usebeamerfont{normal text}%
+  \raggedright%
+  \frenchspacing%
+}
+
+\setlength{\leftmargini}{5.0mm}
+\setlength{\leftmarginii}{4.2mm}
+\setlength{\leftmarginiii}{3.6mm}
+\setlength{\labelsep}{1.8mm}
+
+% Physical drawing canvas used by the source deck's vector figure builders.
+% Keeping these lengths available makes imported or newly drawn figures land on
+% the same 158.8 mm x 75.2 mm content plate without hard-coded paths.
+\newlength{\UBTFigureWidth}\setlength{\UBTFigureWidth}{158.8mm}
+\newlength{\UBTFigureHeight}\setlength{\UBTFigureHeight}{75.2mm}
+
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tikz\fill[UBTAccent,rounded corners=0.35pt] (0,0) rectangle (1.25mm,1.25mm);}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.20ex}{\tikz\fill[UBTBrand] (0,0) circle (0.55mm);}}
+\setbeamertemplate{itemize subsubitem}{\raisebox{0.22ex}{\tikz\fill[UBTTeal] (0,0) circle (0.43mm);}}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% A neutral default palette.  config/project.tex can replace any token with
+% \colorlet without changing the package or the showcase source.
+\definecolor{ubt-brand-default}{HTML}{003366}
+\definecolor{ubt-accent-default}{HTML}{F58025}
+\definecolor{ubt-teal-default}{HTML}{0D8A72}
+\definecolor{ubt-ink-default}{HTML}{0F172A}
+\definecolor{ubt-muted-default}{HTML}{64748B}
+\definecolor{ubt-surface-default}{HTML}{F8FAFC}
+\definecolor{ubt-line-default}{HTML}{CBD5E1}
+\definecolor{ubt-soft-blue-default}{HTML}{EFF6FF}
+\definecolor{ubt-soft-teal-default}{HTML}{F0FDFA}
+\definecolor{ubt-soft-warm-default}{HTML}{FFF7ED}
+\definecolor{ubt-soft-red-default}{HTML}{FEF2F2}
+\colorlet{UBTBrand}{ubt-brand-default}
+\colorlet{UBTAccent}{ubt-accent-default}
+\colorlet{UBTTeal}{ubt-teal-default}
+\colorlet{UBTInk}{ubt-ink-default}
+\colorlet{UBTMuted}{ubt-muted-default}
+\colorlet{UBTSurface}{ubt-surface-default}
+\colorlet{UBTLine}{ubt-line-default}
+\colorlet{UBTSoftBlue}{ubt-soft-blue-default}
+\colorlet{UBTSoftTeal}{ubt-soft-teal-default}
+\colorlet{UBTSoftWarm}{ubt-soft-warm-default}
+\colorlet{UBTSoftRed}{ubt-soft-red-default}
+
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=UBTInk,bg=white}
+\setbeamercolor{structure}{fg=UBTBrand}
+\setbeamercolor{frametitle}{fg=UBTBrand,bg=white}
+\setbeamercolor{framesubtitle}{fg=UBTMuted,bg=white}
+
+% Reusable text helpers shared by all higher layers.
+\newcommand{\UBTEmph}[1]{\textcolor{UBTAccent}{\textbf{#1}}}
+\newcommand{\UBTCodeText}[1]{\texttt{\textcolor{UBTBrand}{#1}}}
+\newcommand{\UBTRagged}{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}
+\newcommand{\UBTShortRule}{\tikz[baseline=-0.55ex]\fill[UBTAccent] (0,0) rectangle (8mm,0.8mm);}
+
+% Consistent listings surface for code/algorithm examples.
+\lstdefinestyle{ubt-code}{
+  basicstyle=\ttfamily\fontsize{7.7pt}{9.4pt}\selectfont\color{UBTInk},
+  keywordstyle=\bfseries\color{UBTBrand},
+  commentstyle=\itshape\color{UBTMuted},
+  stringstyle=\color{UBTTeal},
+  numbers=left,
+  numberstyle=\tiny\color{UBTMuted},
+  numbersep=5pt,
+  frame=single,
+  rulecolor=\color{UBTLine},
+  frameround=tttt,
+  backgroundcolor=\color{UBTSurface},
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true
+}
+
+\tcbset{
+  ubtbox/.style={
+    enhanced,
+    boxrule=0.45pt,
+    arc=1.2mm,
+    boxsep=0pt,
+    left=2.0mm,right=2.0mm,top=1.3mm,bottom=1.3mm,
+    before skip=0.5pt,after skip=0.5pt,
+    fontupper=\sffamily\fontsize{8.4pt}{10.8pt}\selectfont\color{UBTInk}\UBTRagged
+  },
+  ubtcompact/.style={
+    enhanced,
+    boxrule=0.4pt,
+    arc=0.9mm,
+    boxsep=0pt,
+    left=1.4mm,right=1.4mm,top=0.7mm,bottom=0.7mm,
+    before skip=0.3pt,after skip=0.3pt,
+    fontupper=\sffamily\fontsize{7.4pt}{9pt}\selectfont\color{UBTInk}\UBTRagged
+  }
+}
+

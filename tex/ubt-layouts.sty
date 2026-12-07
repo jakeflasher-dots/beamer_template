@@ -1,0 +1,67 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesFile{ubt-layouts.sty}[2026/11/29 Universal Beamer Template layouts]
+
+\RequirePackage{xparse}
+\makeatletter
+
+% The layout helpers intentionally expose content as normal TeX.  They do not
+% hide a data model or create generated slide sources.
+\NewDocumentEnvironment{UBTTwoColumn}{}{%
+  \begin{columns}[T,onlytextwidth]
+}{\end{columns}}
+
+% Use this when the two panels need explicit labels and a shared baseline.
+\NewDocumentCommand{\UBTPanelPair}{m m m m}{%
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\linewidth}\UBTCard[UBTBrand]{#1}{#2}\end{column}
+    \begin{column}{0.48\linewidth}\UBTCard[UBTTeal]{#3}{#4}\end{column}
+  \end{columns}}
+
+\NewDocumentEnvironment{UBTThreeColumn}{}{%
+  \begin{columns}[T,onlytextwidth]
+}{\end{columns}}
+
+\NewDocumentCommand{\UBTBeforeAfter}{m m m m}{%
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\linewidth}
+      \UBTCard[UBTAccent]{#1}{#2}
+    \end{column}
+    \begin{column}{0.06\linewidth}
+      \vfill\centering\tikz\node[draw=UBTLine,fill=UBTSurface,circle,inner sep=2.2pt]{\Large$\rightarrow$};\vfill
+    \end{column}
+    \begin{column}{0.47\linewidth}
+      \UBTCard[UBTTeal]{#3}{#4}
+    \end{column}
+  \end{columns}}
+
+\NewDocumentCommand{\UBTMetricRow}{m m m m m m m m m}{%
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\linewidth}\UBTMetric{#1}{#2}{#3}\end{column}
+    \begin{column}{0.31\linewidth}\UBTMetric{#4}{#5}{#6}\end{column}
+    \begin{column}{0.31\linewidth}\UBTMetric{#7}{#8}{#9}\end{column}
+  \end{columns}}
+
+\newcommand{\UBTArrow}{\tikz[baseline=-0.5ex]\draw[-{Latex[length=2.2mm]},line width=0.8pt,UBTAccent] (0,0)--(8mm,0);}
+
+\NewDocumentCommand{\UBTTimelineEvent}{m m m m}{%
+  \begin{tikzpicture}[x=1mm,y=1mm,baseline]
+    \node[anchor=west,inner sep=0pt,font=\sffamily\bfseries\fontsize{7pt}{8pt}\selectfont,text=UBTBrand] at (0,5) {#1};
+    \node[circle,fill=UBTAccent,inner sep=1.3pt] at (15,5) {};
+    \draw[UBTLine,line width=1pt] (15,0)--(15,10);
+    \node[anchor=west,inner sep=0pt,font=\sffamily\fontsize{6.9pt}{8.4pt}\selectfont,text=UBTInk,text width=105mm,align=left] at (22,5) {\textbf{#2}\\#3};
+    \node[anchor=east,inner sep=0pt,font=\sffamily\fontsize{5.5pt}{6.5pt}\selectfont,text=UBTMuted] at (145,5) {#4};
+  \end{tikzpicture}\\[-1pt]
+}
+
+\NewDocumentCommand{\UBTPipelineNode}{O{UBTBrand}m m}{%
+  \begin{tcolorbox}[ubtcompact,colback=#1!8,colframe=#1!60,halign=center,width=0.21\linewidth]
+    \textbf{\color{#1!95!black}#2}\par\smallskip #3
+  \end{tcolorbox}}
+
+\NewDocumentCommand{\UBTProgressiveStep}{m m m}{%
+  \begin{tcolorbox}[ubtcompact,colback=#1!8,colframe=#1!60,borderline west={1.7pt}{0pt}{#1}]
+    \UBTStepBadge{#1}{#2}\enspace #3
+  \end{tcolorbox}}
+
+\makeatother
+

@@ -1,0 +1,117 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesFile{ubt-theme.sty}[2026/11/29 Universal Beamer Template theme]
+
+\RequirePackage{xparse}
+\makeatletter
+
+% Metadata defaults.  config/project.tex may redefine these commands.
+\providecommand{\ProjectTitle}{Untitled presentation}
+\providecommand{\ProjectShortTitle}{Untitled}
+\providecommand{\ProjectAuthor}{Author}
+\providecommand{\ProjectInstitute}{Institute}
+\providecommand{\ProjectDate}{\today}
+\providecommand{\ProjectLogo}{}
+\providecommand{\ProjectTagline}{}
+\providecommand{\ProjectFooter}{\ProjectAuthor\enspace\textbar\enspace\ProjectInstitute}
+
+\newcommand{\UBTSectionTag}{OVERVIEW}
+\newcommand{\UBTSetSectionTag}[1]{\gdef\UBTSectionTag{#1}}
+\newif\ifubtappendix
+\ubtappendixfalse
+\newcommand{\UBTBeginAppendix}{\appendix\ubtappendixtrue\UBTSetSectionTag{APPENDIX}}
+
+\newsavebox{\ubt@titlebox}
+\newsavebox{\ubt@sectionbox}
+\newdimen\ubt@maxtitlewd
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \sbox{\ubt@sectionbox}{\sffamily\bfseries\fontsize{5.2pt}{6pt}\selectfont\textcolor{UBTMuted}{\UBTSectionTag}}%
+  % Keep a visible breathing space between long frame titles and the section tag.
+  % The source deck uses the same right-anchored tag; the extra margin prevents
+  % a legitimate long title from visually touching it.
+  \ubt@maxtitlewd=\dimexpr\paperwidth-8.4mm-\wd\ubt@sectionbox-11mm\relax
+  \sbox{\ubt@titlebox}{\color{UBTBrand}\sffamily\bfseries\fontsize{12.6pt}{14.4pt}\selectfont\strut\insertframetitle}%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=7.2mm,dp=0mm,leftskip=0pt,rightskip=0pt]{frametitle}
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[white] (current page.north west) rectangle ([yshift=-7.2mm]current page.north east);
+      \fill[UBTBrand] (current page.north west) rectangle ([xshift=2.0mm,yshift=-4.4mm]current page.north west);
+      \fill[UBTAccent] ([yshift=-4.4mm]current page.north west) rectangle ([xshift=2.0mm,yshift=-7.2mm]current page.north west);
+      \node[anchor=west,inner sep=0pt]
+        at ([xshift=4.2mm,yshift=-3.4mm]current page.north west) {\ifdim\wd\ubt@titlebox>\ubt@maxtitlewd\resizebox{\ubt@maxtitlewd}{!}{\usebox{\ubt@titlebox}}\else\usebox{\ubt@titlebox}\fi};
+      \node[anchor=east,inner sep=0pt] at ([xshift=-4.2mm,yshift=-3.4mm]current page.north east) {\usebox{\ubt@sectionbox}};
+      \fill[UBTLine] ([yshift=-7.2mm]current page.north west) rectangle ([yshift=-6.8mm]current page.north east);
+      \ifnum\inserttotalframenumber>0
+        \pgfmathsetmacro{\ubtprogress}{min(1,max(0.02,\insertframenumber/\inserttotalframenumber))}
+        \fill[UBTAccent] ([yshift=-7.2mm]current page.north west) rectangle ([xshift=\ubtprogress\paperwidth,yshift=-6.8mm]current page.north west);
+      \fi
+    \end{tikzpicture}
+  \end{beamercolorbox}
+  \vspace{-1.2mm}
+}
+
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.8mm,dp=0mm]{footline}
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[UBTSurface] (current page.south west) rectangle ([yshift=2.8mm]current page.south east);
+      \node[anchor=west,inner sep=0pt,text=UBTMuted,font=\sffamily\fontsize{5.0pt}{5.8pt}\selectfont]
+        at ([xshift=4.2mm,yshift=1.4mm]current page.south west) {\ProjectFooter};
+      \node[anchor=east,inner sep=0pt] at ([xshift=-4.2mm,yshift=1.4mm]current page.south east) {\UBTUIDMark[UBTAccent]{\UBTCurrentUID}\hspace{2.0pt}\UBTUIDMark[UBTBrand]{\insertframenumber/\inserttotalframenumber}};
+    \end{tikzpicture}
+  \end{beamercolorbox}
+}
+
+\NewDocumentCommand{\UBTTitleSlide}{m m m m}{%
+  \begin{frame}[plain,noframenumbering]\UBTRegister{#1}%
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[white] (current page.south west) rectangle (current page.north east);
+      \fill[UBTBrand] (current page.south west) rectangle ([xshift=3.2mm]current page.north west);
+      \fill[UBTAccent] ([xshift=3.2mm]current page.south west) rectangle ([xshift=4.4mm]current page.north west);
+      \node[anchor=north west,inner sep=0pt,text=UBTBrand,font=\sffamily\bfseries\fontsize{18pt}{23pt}\selectfont,text width=142mm,align=left]
+        at ([xshift=14mm,yshift=-25mm]current page.north west) {#2};
+      \fill[UBTAccent,rounded corners=0.8pt] ([xshift=14mm,yshift=-50mm]current page.north west) rectangle ([xshift=48mm,yshift=-51.7mm]current page.north west);
+      \node[anchor=north west,inner sep=0pt,text=UBTInk,font=\sffamily\fontsize{10pt}{14pt}\selectfont,text width=142mm,align=left]
+        at ([xshift=14mm,yshift=-57mm]current page.north west) {#3};
+      \node[anchor=south west,inner sep=0pt,text=UBTMuted,font=\sffamily\fontsize{8.5pt}{11pt}\selectfont,text width=145mm,align=left]
+        at ([xshift=14mm,yshift=18mm]current page.south west) {\textbf{#4}\ifx\ProjectTagline\empty\else\\[2pt]\ProjectTagline\fi\\[3pt]\ProjectDate};
+      \node[anchor=north east,inner sep=0pt] at ([xshift=-13mm,yshift=-15mm]current page.north east) {\ifx\ProjectLogo\empty\else\includegraphics[height=9mm]{\ProjectLogo}\fi};
+      \node[anchor=south east,inner sep=0pt] at ([xshift=-10mm,yshift=7mm]current page.south east) {\UBTUIDMark[UBTAccent]{#1}};
+      \fill[UBTBrand] (current page.south west) rectangle ([xshift=.65\paperwidth,yshift=1.2mm]current page.south west);
+      \fill[UBTAccent] ([xshift=.65\paperwidth]current page.south west) rectangle ([yshift=1.2mm]current page.south east);
+    \end{tikzpicture}
+  \end{frame}}
+
+\NewDocumentCommand{\UBTSectionSlide}{m m m m}{%
+  \UBTSetSectionTag{#2}%
+  \begin{frame}[plain]\UBTRegister{#1}
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[UBTBrand] (current page.south west) rectangle ([xshift=54mm]current page.north west);
+      \fill[UBTAccent] ([xshift=53mm]current page.south west) rectangle ([xshift=54.2mm]current page.north west);
+      \node[anchor=north west,inner sep=0pt,text=white,font=\sffamily\bfseries\fontsize{7pt}{8.5pt}\selectfont,text width=42mm,align=left]
+        at ([xshift=6.5mm,yshift=-11mm]current page.north west) {\UBTSectionTag};
+      \node[anchor=south west,inner sep=0pt,text=white!75,font=\sffamily\fontsize{7pt}{9pt}\selectfont,text width=41mm,align=left]
+        at ([xshift=6.5mm,yshift=10mm]current page.south west) {\textbf{ROADMAP}\par\smallskip\textcolor{UBTAccent}{\rule{12mm}{0.7mm}}\\[2pt]Use one divider per major idea or chapter.};
+      \node[anchor=north west,inner sep=0pt,text=UBTBrand,font=\sffamily\bfseries\fontsize{18pt}{22pt}\selectfont,text width=93mm,align=left]
+        at ([xshift=61mm,yshift=-30mm]current page.north west) {#3};
+      \fill[UBTAccent,rounded corners=0.8pt] ([xshift=61mm,yshift=-62mm]current page.north west) rectangle ([xshift=90mm,yshift=-63.7mm]current page.north west);
+      \node[anchor=north west,inner sep=0pt,text=UBTMuted,font=\sffamily\fontsize{10pt}{14pt}\selectfont,text width=91mm,align=left]
+        at ([xshift=61mm,yshift=-70mm]current page.north west) {#4};
+      \node[anchor=south east,inner sep=0pt] at ([xshift=-7mm,yshift=7mm]current page.south east) {\UBTUIDMark[UBTAccent]{#1}};
+    \end{tikzpicture}
+  \end{frame}}
+
+\NewDocumentCommand{\UBTClosingSlide}{m m m}{%
+  \begin{frame}[plain]\UBTRegister{#1}
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[UBTBrand] (current page.south west) rectangle (current page.north east);
+      \fill[UBTAccent] (current page.south west) rectangle ([xshift=.52\paperwidth,yshift=1.2mm]current page.south west);
+      \node[anchor=center,text=white,font=\sffamily\bfseries\fontsize{25pt}{30pt}\selectfont,text width=145mm,align=center]
+        at (current page.center) {#2};
+      \node[anchor=north,text=white!78,font=\sffamily\fontsize{10pt}{14pt}\selectfont,text width=120mm,align=center]
+        at ([yshift=-21mm]current page.center) {#3};
+      \node[anchor=south east,inner sep=0pt] at ([xshift=-8mm,yshift=7mm]current page.south east) {\UBTUIDMark[UBTAccent]{#1}};
+    \end{tikzpicture}
+  \end{frame}}
+
+\makeatother
+

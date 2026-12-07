@@ -1,0 +1,20 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesFile{ubt-nav.sty}[2026/11/29 Universal Beamer Template navigation]
+
+\RequirePackage{xparse}
+\makeatletter
+
+\NewDocumentCommand{\UBTAppendixJump}{m m}{\UBTButtonTo{#1}{$\hookrightarrow$\ #2}}
+\NewDocumentCommand{\UBTMainJump}{m m}{\UBTReturnTo{#1}{#2}}
+
+\NewDocumentCommand{\UBTIndexEntry}{m m m}{%
+  \noindent\UBTButtonTo{#1}{#1}\hspace{2.5mm}\textbf{\color{UBTBrand}#2}\hfill{\fontsize{7pt}{8pt}\selectfont\color{UBTMuted}#3}\par\vspace{1.2mm}}
+
+\NewDocumentCommand{\UBTAppendixIndexSlide}{m m m}{%
+  \UBTSetSectionTag{APPENDIX INDEX}
+  \begin{frame}[t]{#2}\UBTRegister{#1}
+    \smallskip #3
+  \end{frame}}
+
+\makeatother
+

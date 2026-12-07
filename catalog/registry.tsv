@@ -1,0 +1,55 @@
+uid	kind	family	source	label	notes
+CMP-CORE-001	component	card	tex/ubt-components.sty	Card	Reusable component
+CMP-CORE-002	component	metric	tex/ubt-components.sty	Metric card	Reusable component
+CMP-CORE-003	component	callout	tex/ubt-components.sty	Callout	Reusable component
+CMP-CORE-004	component	quote	tex/ubt-components.sty	Quote	Reusable component
+CMP-CORE-005	component	equation	tex/ubt-components.sty	Equation	Reusable component
+CMP-CORE-006	component	uid-mark	tex/ubt-uid.sty	UID mark	Stable typed handle
+CMP-CORE-007	component	q-and-a	tex/ubt-components.sty	Q/E/O/A strip	Compact causal answer strip
+CMP-CORE-008	component	takeaway	tex/ubt-components.sty	Takeaway strip	One-line conclusion
+CMP-CORE-009	component	graphic-wrapper	tex/ubt-components.sty	Relative graphic wrapper	Optional local asset helper
+CMP-CORE-010	component	backup-header	tex/ubt-components.sty	Backup header	Appendix detail header
+FIG-CHART-001	figure	bar	deck/content/03_figures_tables.tex	Bar chart	Figure component UID
+FIG-CHART-002	figure	line-scatter	deck/content/03_figures_tables.tex	Line and scatter	Figure component UID
+FIG-CHART-003	figure	heatmap	deck/content/03_figures_tables.tex	Heatmap	Figure component UID
+FIG-CHART-004	figure	pareto	deck/content/03_figures_tables.tex	Pareto frontier	Figure component UID
+FIG-CHART-005	figure	cdf	deck/content/03_figures_tables.tex	Cumulative distribution	Figure component UID
+FIG-CHART-006	figure	ablation	deck/content/03_figures_tables.tex	Ablation bars	Figure component UID
+FIG-FULL-001	figure	vector-schematic	deck/content/03_figures_tables.tex	Full-bleed schematic	Figure component UID
+SLD-APP-001	frame	appendix-cover	deck/content/04_appendix_closing.tex	Appendix cover	Return link
+SLD-APP-002	frame	appendix-index	deck/content/04_appendix_closing.tex	Appendix index	UID-linked entries
+SLD-APP-003	frame	appendix-backup	deck/content/04_appendix_closing.tex	Backup detail	Main-deck return link
+SLD-APP-004	frame	references	deck/content/04_appendix_closing.tex	References and publications	Two-column bibliography surface
+SLD-APP-005	frame	component-catalog	deck/content/04_appendix_closing.tex	Component catalog	UIDs for reusable building blocks
+SLD-CLS-001	frame	closing	deck/content/04_appendix_closing.tex	Thank-you closing	Discussion prompt
+SLD-DAT-001	frame	full-bleed-figure	deck/content/03_figures_tables.tex	Full-bleed figure	Vector schematic with caption
+SLD-DAT-002	frame	bar-chart	deck/content/03_figures_tables.tex	Bar chart	Units and labels visible
+SLD-DAT-003	frame	line-scatter	deck/content/03_figures_tables.tex	Line and scatter chart	Observation and trend
+SLD-DAT-004	frame	heatmap-matrix	deck/content/03_figures_tables.tex	Heatmap and matrix	Color-encoded cells
+SLD-DAT-005	frame	small-multiples	deck/content/03_figures_tables.tex	Pareto, CDF, ablation	Three compact chart surfaces
+SLD-DAT-006	frame	equation-definition	deck/content/03_figures_tables.tex	Equation and definition	Formal statement with gloss
+SLD-DAT-007	frame	quote-source	deck/content/03_figures_tables.tex	Quote and source card	Citation surface
+SLD-DAT-008	frame	code-algorithm	deck/content/03_figures_tables.tex	Code and algorithm	Listing plus contract card
+SLD-DAT-009	frame	q-and-a-strip	deck/content/03_figures_tables.tex	Question/evidence/observation/answer	Compact oral-defense strip
+SLD-LYT-001	frame	card-grid-metrics	deck/content/02_narrative_layouts.tex	Card grid and metric row	Two card densities
+SLD-LYT-002	frame	before-after	deck/content/02_narrative_layouts.tex	Before and after	Contrast with directional bridge
+SLD-LYT-003	frame	progressive	deck/content/02_narrative_layouts.tex	Progressive step build	Three teaching steps
+SLD-LYT-004	frame	timeline	deck/content/02_narrative_layouts.tex	Timeline and process	Events with labels and notes
+SLD-LYT-005	frame	pipeline	deck/content/02_narrative_layouts.tex	Pipeline and hierarchy	Layered flow diagram
+SLD-LYT-006	frame	state-causal	deck/content/02_narrative_layouts.tex	State machine and causal loop	Explicit feedback edge
+SLD-OV-001	frame	cover	deck/content/01_orientation.tex	Template showcase cover	Uses configurable metadata
+SLD-OV-002	frame	agenda	deck/content/01_orientation.tex	Agenda and roadmap	Three-stage roadmap
+SLD-OV-003	frame	single-message	deck/content/01_orientation.tex	Single-message frame	Whitespace-first headline
+SLD-OV-004	frame	two-column	deck/content/01_orientation.tex	Two-column narrative	Question and answer panels
+SLD-TBL-001	frame	compact-table	deck/content/03_figures_tables.tex	Compact comparison table	Short evidence table
+SLD-TBL-002	frame	evidence-matrix	deck/content/03_figures_tables.tex	Long evidence matrix	Boundary column included
+LYT-CORE-001	layout	cover	tex/ubt-theme.sty	Cover surface	Public layout family
+LYT-CORE-002	layout	section	tex/ubt-theme.sty	Section divider	Public layout family
+LYT-CORE-003	layout	content-header	tex/ubt-theme.sty	Content header	Public layout family
+LYT-CORE-004	layout	footer	tex/ubt-theme.sty	Content footer	Public layout family
+SEC-APP-001	section	appendix	deck/content/04_appendix_closing.tex	Backup and closing divider	Appendix navigation family
+SEC-DAT-001	section	figures-tables	deck/content/03_figures_tables.tex	Figures and tables divider	Evidence surface family
+SEC-LYT-001	section	narrative-layouts	deck/content/02_narrative_layouts.tex	Narrative layouts divider	Reusable layout family
+SEC-OV-001	section	orientation	deck/content/01_orientation.tex	Orientation divider	First major section
+TAB-CMP-001	table	comparison	deck/content/03_figures_tables.tex	Compact comparison	Table component UID
+TAB-MATRIX-001	table	evidence-matrix	deck/content/03_figures_tables.tex	Evidence matrix	Table component UID

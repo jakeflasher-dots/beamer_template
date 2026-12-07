@@ -1,0 +1,164 @@
+\UBTSectionSlide{SEC-DAT-001}{FIGURES AND TABLES}{Put evidence on a consistent visual grid}{Each data surface carries its own UID, caption, and source note.}
+
+\begin{frame}{Full-bleed figure and caption}\UBTRegister{SLD-DAT-001}
+  \begin{UBTFigure}{FIG-FULL-001}{Full-bleed schematic}
+    \begin{tikzpicture}[x=1mm,y=1mm]
+      \fill[UBTSurface,rounded corners=1.2pt] (0,0) rectangle (150,58);
+      \foreach \x/\c/\name in {18/UBTBrand/A,54/UBTAccent/B,90/UBTTeal/C,126/UBTBrand/D}{
+        \fill[\c] (\x,29) circle (8);
+        \node[font=\sffamily\bfseries\large,text=white] at (\x,29) {\name};
+      }
+      \draw[-{Latex[length=3mm]},UBTLine,line width=1pt] (27,29)--(45,29);
+      \draw[-{Latex[length=3mm]},UBTLine,line width=1pt] (63,29)--(81,29);
+      \draw[-{Latex[length=3mm]},UBTLine,line width=1pt] (99,29)--(117,29);
+      \node[font=\sffamily\fontsize{7.5pt}{9pt}\selectfont,text=UBTMuted] at (75,10) {Replace this vector schematic with any project figure.};
+    \end{tikzpicture}
+  \end{UBTFigure}
+  \UBTSource{FIG-FULL-001 is a self-contained vector placeholder; no external asset is required.}
+\end{frame}
+
+\begin{frame}{Bar chart with explicit arithmetic}\UBTRegister{SLD-DAT-002}
+  \begin{UBTFigure}{FIG-CHART-001}{Bar chart / comparison}
+    \begin{tikzpicture}[x=1mm,y=1mm]
+      \draw[UBTLine] (15,9)--(15,52)--(140,52);
+      \foreach \y/\lab in {9/0,20/25,31/50,42/75,52/100}{\draw[UBTLine] (13,\y)--(15,\y);\node[anchor=east,font=\sffamily\fontsize{5.5pt}{6pt}\selectfont,text=UBTMuted] at (11,\y) {\lab};}
+      \foreach \x/\val/\c/\lab in {32/38/UBTBrand/One,60/67/UBTAccent/Two,88/52/UBTTeal/Three,116/84/UBTBrand/Four}{
+        \fill[\c,rounded corners=0.6pt] (\x,9) rectangle (\x+13,\val*.43+9);
+        \node[anchor=south,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont,text=\c] at (\x+6.5,\val*.43+11) {\val};
+        \node[anchor=north,font=\sffamily\fontsize{6pt}{7pt}\selectfont,text=UBTInk] at (\x+6.5,7) {\lab};
+      }
+      \node[anchor=west,font=\sffamily\bfseries\fontsize{6.5pt}{7.5pt}\selectfont,text=UBTBrand] at (16,58) {Show the unit before the number};
+    \end{tikzpicture}
+  \end{UBTFigure}
+  \UBTCallout[UBTAccent]{Reading cue}{The labels carry the comparison; the bars carry the magnitude.}
+\end{frame}
+
+\begin{frame}{Line, scatter, and trend chart}\UBTRegister{SLD-DAT-003}
+  \begin{UBTFigure}{FIG-CHART-002}{Line and scatter}
+    \begin{tikzpicture}[x=1mm,y=1mm]
+      \draw[UBTLine] (12,10)--(12,53)--(145,53);
+      \draw[UBTBrand,line width=1.1pt] plot[smooth] coordinates {(18,16)(37,23)(56,21)(75,35)(94,31)(113,44)(132,48)};
+      \foreach \xy in {(18,16),(37,23),(56,21),(75,35),(94,31),(113,44),(132,48)}{\fill[UBTAccent] \xy circle (1.4);}
+      \draw[UBTTeal,dashed,line width=0.9pt] (18,15)--(132,48);
+      \node[anchor=west,font=\sffamily\fontsize{6.4pt}{7.5pt}\selectfont,text=UBTBrand] at (18,57) {measured points};
+      \node[anchor=west,font=\sffamily\fontsize{6.4pt}{7.5pt}\selectfont,text=UBTTeal] at (67,57) {trend};
+    \end{tikzpicture}
+  \end{UBTFigure}
+  \UBTSource{Use the legend to distinguish observations, model, and uncertainty.}
+\end{frame}
+
+\begin{frame}{Heatmap and matrix}\UBTRegister{SLD-DAT-004}
+  \begin{UBTFigure}{FIG-CHART-003}{Heatmap / evidence matrix}
+    \begin{tikzpicture}[x=1mm,y=1mm]
+      \node[anchor=east,font=\sffamily\fontsize{6pt}{7pt}\selectfont,text=UBTMuted] at (22,46) {row A};
+      \node[anchor=east,font=\sffamily\fontsize{6pt}{7pt}\selectfont,text=UBTMuted] at (22,33) {row B};
+      \node[anchor=east,font=\sffamily\fontsize{6pt}{7pt}\selectfont,text=UBTMuted] at (22,20) {row C};
+      % Nine boundaries make eight cells; keep the final cell inside the grid.
+      \foreach \x in {30,44,58,72,86,100,114,128,142}{\draw[UBTLine] (\x,13)--(\x,51);}
+      \foreach \y in {13,26,39,51}{\draw[UBTLine] (30,\y)--(142,\y);}
+      \foreach \x/\v in {30/20,44/80,58/40,72/90,86/60,100/30,114/70,128/50}{\fill[UBTBrand!\v] (\x+1,40)--(\x+13,40)--(\x+13,50)--(\x+1,50)--cycle;}
+      \foreach \x/\v in {30/70,44/30,58/90,72/40,86/20,100/80,114/50,128/60}{\fill[UBTTeal!\v] (\x+1,27)--(\x+13,27)--(\x+13,37)--(\x+1,37)--cycle;}
+      \foreach \x/\v in {30/40,44/60,58/20,72/80,86/90,100/50,114/30,128/70}{\fill[UBTAccent!\v] (\x+1,14)--(\x+13,14)--(\x+13,24)--(\x+1,24)--cycle;}
+      \node[anchor=west,font=\sffamily\fontsize{6.5pt}{7.5pt}\selectfont,text=UBTMuted] at (30,7) {columns = conditions or time};
+    \end{tikzpicture}
+  \end{UBTFigure}
+\end{frame}
+
+\begin{frame}{Pareto, CDF, and ablation surfaces}\UBTRegister{SLD-DAT-005}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\linewidth}
+      \begin{UBTFigure}{FIG-CHART-004}{Pareto frontier}
+        \begin{tikzpicture}[x=1mm,y=1mm]
+          \draw[UBTLine] (9,8)--(9,48)--(45,48);\draw[UBTBrand,line width=1pt] plot[smooth] coordinates {(14,40)(20,31)(28,24)(38,17)};
+          \foreach \xy in {(14,40),(20,31),(28,24),(38,17)}{\fill[UBTAccent] \xy circle (1.5);}
+        \end{tikzpicture}
+      \end{UBTFigure}
+    \end{column}
+    \begin{column}{0.32\linewidth}
+      \begin{UBTFigure}{FIG-CHART-005}{Cumulative distribution}
+        \begin{tikzpicture}[x=1mm,y=1mm]
+          \draw[UBTLine] (9,8)--(9,48)--(45,48);\draw[UBTTeal,line width=1pt] plot coordinates {(10,10)(18,13)(25,23)(31,35)(38,43)(44,47)};
+        \end{tikzpicture}
+      \end{UBTFigure}
+    \end{column}
+    \begin{column}{0.32\linewidth}
+      \begin{UBTFigure}{FIG-CHART-006}{Ablation}
+        \begin{tikzpicture}[x=1mm,y=1mm]
+          \draw[UBTLine] (9,8)--(9,48)--(45,48);\fill[UBTBrand] (14,8) rectangle (20,32);\fill[UBTAccent] (25,8) rectangle (31,23);\fill[UBTTeal] (36,8) rectangle (42,16);
+        \end{tikzpicture}
+      \end{UBTFigure}
+    \end{column}
+  \end{columns}
+  \UBTSource{Small multiples keep chart grammar stable while changing the evidence.}
+\end{frame}
+
+\begin{frame}{Compact comparison table}\UBTRegister{SLD-TBL-001}
+  \begin{UBTTable}{TAB-CMP-001}{Compact comparison}
+    \rowcolors{2}{UBTSurface}{white}
+    \begin{tabularx}{\linewidth}{@{}L{0.28\linewidth}YYY@{}}
+      \toprule
+      \textbf{Option} & \textbf{Strength} & \textbf{Trade-off} & \textbf{Best use}\\
+      \midrule
+      A & Clear baseline & Less flexible & Opening\\
+      B & Rich mechanism & More speaking time & Methods\\
+      C & Dense evidence & Needs a backup & Appendix\\
+      \bottomrule
+    \end{tabularx}
+  \end{UBTTable}
+  \UBTCallout[UBTBrand]{Table rule}{Use a short header, aligned units, and one sentence below the table.}
+\end{frame}
+
+\begin{frame}{Long evidence matrix}\UBTRegister{SLD-TBL-002}
+  \begin{UBTTable}{TAB-MATRIX-001}{Evidence matrix}
+    \scriptsize
+    \rowcolors{2}{UBTSurface}{white}
+    \begin{tabularx}{\linewidth}{@{}L{0.20\linewidth}C{0.14\linewidth}C{0.14\linewidth}Y Y@{}}
+      \toprule
+      \textbf{Claim} & \textbf{Measure} & \textbf{Direction} & \textbf{Evidence note} & \textbf{Boundary}\\
+      \midrule
+      C1 & metric A & $\uparrow$ & One sentence that names the comparison. & Applies to the stated scope.\\
+      C2 & metric B & $\approx$ & A compact explanation of the uncertainty. & Needs a backup detail.\\
+      C3 & metric C & $\downarrow$ & A result tied to the mechanism. & Do not generalize past the sample.\\
+      C4 & metric D & $\uparrow$ & A source or experiment pointer. & State the next question.\\
+      \bottomrule
+    \end{tabularx}
+  \end{UBTTable}
+\end{frame}
+
+\begin{frame}{Equation, theorem, and definition}\UBTRegister{SLD-DAT-006}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\linewidth}\UBTEquation{y = f(x) + \varepsilon}{Name the variables before the formal statement.}\end{column}
+    \begin{column}{0.48\linewidth}\UBTDefinition{Definition}{A reusable term is a short contract between speaker and listener.}\end{column}
+  \end{columns}
+  \vspace{3mm}
+  \UBTCallout[UBTTeal]{Theorem-shaped takeaway}{If the assumption is visible, the conclusion can be tested or challenged.}
+\end{frame}
+
+\begin{frame}{Quote and source card}\UBTRegister{SLD-DAT-007}
+  \UBTQuote{A good figure lets the audience predict the next sentence.}{Template design principle}
+  \vspace{3mm}
+  \UBTSource{Keep references short on the slide; retain full bibliographic detail in the appendix or handout.}
+\end{frame}
+
+\begin{frame}[fragile]{Code and algorithm listing}\UBTRegister{SLD-DAT-008}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\linewidth}
+      \begin{lstlisting}[style=ubt-code,language=Python]
+for item in stream:
+    state = update(state, item)
+    if state.ready:
+        emit(state)
+      \end{lstlisting}
+    \end{column}
+    \begin{column}{0.39\linewidth}
+      \UBTCard[UBTBrand]{Algorithm contract}{Inputs, state transition, and output are visible together.\\[4pt]\textcolor{UBTMuted}{Use a listing only when the exact sequence matters.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Question, evidence, observation, answer}\UBTRegister{SLD-DAT-009}
+  \UBTQEOA{CMP-CORE-007}{What should the audience remember?}{Name the evidence that supports it.}{State the observation without overclaiming.}{Answer in one sentence and link to the next frame.}
+  \vspace{3mm}
+  \UBTTakeaway{CMP-CORE-008}{A reusable strip keeps the spoken causal chain visible without turning the slide into a paragraph.}
+\end{frame}
+

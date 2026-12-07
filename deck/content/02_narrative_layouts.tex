@@ -1,0 +1,80 @@
+\UBTSectionSlide{SEC-LYT-001}{NARRATIVE LAYOUTS}{Make relationships legible}{Cards, contrasts, process diagrams, and progressive builds share one spacing system.}
+
+\begin{frame}{Card grid and metric row}\UBTRegister{SLD-LYT-001}
+  \begin{UBTThreeColumn}
+    \begin{column}{0.31\linewidth}\UBTMetric{Reach}{84\%}{audience recalled the headline}\end{column}
+    \begin{column}{0.31\linewidth}\UBTMetric{Time}{12 min}{to explain the mechanism}\end{column}
+    \begin{column}{0.31\linewidth}\UBTMetric{Reuse}{4 ways}{same card in future decks}\end{column}
+  \end{UBTThreeColumn}
+  \vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\linewidth}\UBTCard[UBTBrand]{Card A}{Short title, one claim, and a supporting sentence.}\end{column}
+    \begin{column}{0.31\linewidth}\UBTCard[UBTAccent]{Card B}{Color separates roles; it does not encode a domain.}\end{column}
+    \begin{column}{0.31\linewidth}\UBTCard[UBTTeal]{Card C}{Equal widths keep scanning predictable.}\end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Before / after contrast}\UBTRegister{SLD-LYT-002}
+  \UBTBeforeAfter{Before}{Dense paragraph\\unclear emphasis\\no visible causal link}{After}{One sentence per step\\a highlighted mechanism\\a visible outcome}
+  \vfill\UBTCallout[UBTAccent]{Use when}{The audience must compare a baseline and an intervention.}
+\end{frame}
+
+\begin{frame}{Progressive step build}\UBTRegister{SLD-LYT-003}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.40\linewidth}
+      \UBTProgressiveStep{UBTBrand}{1}{Start with the physical object.}
+      \UBTProgressiveStep{UBTAccent}{2}{Add the transformation.}
+      \UBTProgressiveStep{UBTTeal}{3}{Name the result.}
+    \end{column}
+    \begin{column}{0.54\linewidth}
+      \begin{tikzpicture}[x=1mm,y=1mm]
+        \fill[UBTSoftBlue,rounded corners=1.2pt] (0,0) rectangle (78,48);
+        \foreach \x/\c/\t in {10/UBTBrand/Input,39/UBTAccent/Transform,68/UBTTeal/Output}{
+          \fill[\c] (\x,25) circle (7);
+          \node[font=\sffamily\bfseries\fontsize{6.3pt}{7pt}\selectfont,text=white] at (\x,25) {\t};
+        }
+        \draw[-{Latex[length=2.5mm]},UBTLine,line width=1pt] (18,25)--(31,25);
+        \draw[-{Latex[length=2.5mm]},UBTLine,line width=1pt] (47,25)--(60,25);
+        \node[font=\sffamily\fontsize{6.8pt}{8pt}\selectfont,text=UBTMuted,text width=67mm,align=center] at (39,9) {Reveal only the part being discussed.};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Timeline and process}\UBTRegister{SLD-LYT-004}
+  \vspace{2mm}
+  \UBTTimelineEvent{01}{Question}{State the decision the audience should be able to make.}{start}
+  \UBTTimelineEvent{02}{Mechanism}{Show the moving parts and the direction of causality.}{middle}
+  \UBTTimelineEvent{03}{Evidence}{Use one chart or table to support the claim.}{finish}
+  \vfill\UBTSource{Timeline events use the same labels whether the content is a project plan or an experiment.}
+\end{frame}
+
+\begin{frame}{Pipeline and layered architecture}\UBTRegister{SLD-LYT-005}
+  \begin{center}
+    \begin{tikzpicture}[node distance=9mm and 8mm]
+      \node[draw=UBTBrand,fill=UBTSoftBlue,rounded corners=1.2pt,minimum width=29mm,minimum height=12mm,align=center,font=\sffamily\bfseries\small] (a) {Input\\layer};
+      \node[draw=UBTAccent,fill=UBTSoftWarm,rounded corners=1.2pt,minimum width=29mm,minimum height=12mm,align=center,font=\sffamily\bfseries\small,right=of a] (b) {Process\\layer};
+      \node[draw=UBTTeal,fill=UBTSoftTeal,rounded corners=1.2pt,minimum width=29mm,minimum height=12mm,align=center,font=\sffamily\bfseries\small,right=of b] (c) {Decision\\layer};
+      \draw[-{Latex[length=2.5mm]},UBTLine,line width=1pt] (a)--(b);
+      \draw[-{Latex[length=2.5mm]},UBTLine,line width=1pt] (b)--(c);
+      \node[draw=UBTLine,fill=white,rounded corners=1.2pt,minimum width=104mm,minimum height=16mm,below=of b,align=center,font=\sffamily\fontsize{8pt}{10pt}\selectfont,text=UBTMuted] {Shared context band: assumptions, units, and boundary conditions};
+      \draw[-{Latex[length=2.5mm]},UBTLine,dashed] (b.south)--++(0,-8mm);
+    \end{tikzpicture}
+  \end{center}
+  \vfill\UBTCallout[UBTBrand]{Reading order}{Left to right for flow; top to bottom for hierarchy.}
+\end{frame}
+
+\begin{frame}{State machine and causal loop}\UBTRegister{SLD-LYT-006}
+  \begin{center}
+    \begin{tikzpicture}[node distance=19mm]
+      \node[circle,draw=UBTBrand,fill=UBTSoftBlue,minimum size=18mm,align=center,font=\sffamily\bfseries\fontsize{7pt}{8pt}\selectfont] (s1) {Observe};
+      \node[circle,draw=UBTAccent,fill=UBTSoftWarm,minimum size=18mm,align=center,font=\sffamily\bfseries\fontsize{7pt}{8pt}\selectfont,right=of s1] (s2) {Act};
+      \node[circle,draw=UBTTeal,fill=UBTSoftTeal,minimum size=18mm,align=center,font=\sffamily\bfseries\fontsize{7pt}{8pt}\selectfont,below=of s2] (s3) {Learn};
+      \draw[-{Latex[length=2.2mm]},UBTBrand,line width=0.9pt] (s1)--(s2);
+      \draw[-{Latex[length=2.2mm]},UBTAccent,line width=0.9pt] (s2)--(s3);
+      \draw[-{Latex[length=2.2mm]},UBTTeal,line width=0.9pt] (s3) -- ++(-19mm,0) |- (s1);
+      \node[font=\sffamily\fontsize{7pt}{8pt}\selectfont,text=UBTMuted] at (44mm,-17mm) {Feedback is explicit, not implied by proximity.};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+

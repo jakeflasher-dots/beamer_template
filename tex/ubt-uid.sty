@@ -1,0 +1,43 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesFile{ubt-uid.sty}[2026/11/29 Universal Beamer Template stable UIDs]
+
+\RequirePackage{xparse}
+\makeatletter
+
+\newcommand{\UBTCurrentUID}{UNSET}
+\newcommand{\UBTCurrentKind}{frame}
+\newcommand{\UBTAnchor}[1]{\hypertarget{uid:#1}{}}
+\newcommand{\UBTLinkTarget}[1]{uid:#1}
+
+% The visible mark is intentionally small.  It gives a presenter, editor, or
+% future deck author a stable handle without making page numbers part of the
+% content API.
+\NewDocumentCommand{\UBTUIDMark}{O{UBTBrand}m}{%
+  \tikz[baseline=(u.base)]\node[
+    rounded corners=0.8pt,
+    fill=#1!10,
+    draw=#1!45,
+    line width=0.3pt,
+    inner xsep=2.0pt,inner ysep=0.45pt,
+    font=\sffamily\bfseries\fontsize{4.8pt}{5.5pt}\selectfont,
+    text=#1!95!black
+  ] (u) {\texttt{#2}};}
+
+\NewDocumentCommand{\UBTRegister}{m O{frame}}{%
+  \gdef\UBTCurrentUID{#1}%
+  \gdef\UBTCurrentKind{#2}%
+  \UBTAnchor{#1}%
+}
+
+\NewDocumentCommand{\UBTComponentMark}{m O{component}}{%
+  % Components may be shown more than once (for example in a legend and a
+  % frame), so their visible UID mark does not create duplicate PDF targets.
+  \UBTUIDMark{#1}%
+}
+
+\NewDocumentCommand{\UBTLinkTo}{m m}{\hyperlink{uid:#1}{#2}}
+\NewDocumentCommand{\UBTButtonTo}{m m}{\hyperlink{uid:#1}{\tikz[baseline=(b.base)]\node[rounded corners=0.9pt,fill=UBTBrand,text=white,inner xsep=2.5pt,inner ysep=0.6pt,font=\sffamily\bfseries\fontsize{5.1pt}{6.0pt}\selectfont](b){#2};}}
+\NewDocumentCommand{\UBTReturnTo}{m m}{\UBTButtonTo{#1}{$\hookleftarrow$\ #2}}
+
+\makeatother
+

@@ -1,0 +1,89 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesFile{ubt-components.sty}[2026/11/29 Universal Beamer Template components]
+
+\RequirePackage{xparse}
+\makeatletter
+
+\NewDocumentCommand{\UBTPill}{O{UBTBrand}m}{%
+  \tikz[baseline=(p.base)]\node[rounded corners=1.1pt,fill=#1,text=white,inner xsep=3.2pt,inner ysep=0.8pt,font=\sffamily\bfseries\fontsize{6.3pt}{7.3pt}\selectfont](p){#2};}
+
+\NewDocumentCommand{\UBTCard}{O{UBTBrand}m m}{%
+  \begin{tcolorbox}[ubtbox,colback=white,colframe=#1!55,borderline west={1.7pt}{0pt}{#1},title={#2},colbacktitle=#1,coltitle=white,fonttitle=\sffamily\bfseries\fontsize{8.5pt}{10pt}\selectfont]
+    #3
+  \end{tcolorbox}}
+
+\NewDocumentCommand{\UBTCallout}{O{UBTAccent}m m}{%
+  \begin{tcolorbox}[ubtcompact,colback=#1!7,colframe=#1!65,borderline west={1.8pt}{0pt}{#1}]
+    \textbf{\textcolor{#1!95!black}{#2}}\enspace #3
+  \end{tcolorbox}}
+
+\NewDocumentCommand{\UBTMetric}{m m m}{%
+  \begin{tcolorbox}[ubtcompact,colback=white,colframe=UBTLine,borderline west={1.7pt}{0pt}{UBTAccent}]
+    {\sffamily\fontsize{6.5pt}{7.4pt}\selectfont\bfseries\color{UBTMuted}#1}\par
+    {\sffamily\fontsize{15pt}{16pt}\selectfont\bfseries\color{UBTBrand}#2}\par
+    {\sffamily\fontsize{6.2pt}{7.2pt}\selectfont\color{UBTInk}#3}
+  \end{tcolorbox}}
+
+\NewDocumentCommand{\UBTQuote}{m m}{%
+  \begin{tcolorbox}[ubtbox,colback=UBTSoftBlue,colframe=UBTBrand!45,borderline west={2.3pt}{0pt}{UBTBrand}]
+    {\fontsize{13pt}{17pt}\selectfont\color{UBTBrand}\textquotedblleft #1\textquotedblright}\par\vspace{1.5mm}
+    {\fontsize{7.4pt}{9pt}\selectfont\color{UBTMuted}\hfill--- #2}
+  \end{tcolorbox}}
+
+\NewDocumentCommand{\UBTDefinition}{m m}{%
+  \begin{tcolorbox}[ubtcompact,colback=UBTSoftTeal,colframe=UBTTeal!65]
+    \textbf{\color{UBTTeal!95!black}#1}\par\smallskip #2
+  \end{tcolorbox}}
+
+\NewDocumentCommand{\UBTEquation}{m m}{%
+  \begin{tcolorbox}[ubtbox,colback=UBTSoftWarm,colframe=UBTAccent!65,borderline west={2.0pt}{0pt}{UBTAccent}]
+    \centering {\Large $#1$}\par\smallskip
+    {\fontsize{7.4pt}{9pt}\selectfont\color{UBTMuted}#2}
+  \end{tcolorbox}}
+
+\NewDocumentCommand{\UBTSource}{m}{%
+  {\sffamily\fontsize{5.8pt}{6.8pt}\selectfont\color{UBTMuted}\textbf{Source:} #1\par}}
+
+\NewDocumentCommand{\UBTGraphic}{O{0.94\linewidth} m}{%
+  \includegraphics[width=#1,height=0.55\textheight,keepaspectratio]{#2}}
+
+\NewDocumentCommand{\UBTQEOA}{m m m m m}{%
+  \begin{tcolorbox}[ubtcompact,colback=white,colframe=UBTLine,borderline west={1.8pt}{0pt}{UBTBrand}]
+    \UBTComponentMark{#1}[component]\hspace{2.4pt}
+    \textbf{\color{UBTBrand}Q:} #2\hspace{0.55em}$\cdot$\hspace{0.55em}
+    \textbf{\color{UBTAccent}E:} #3\par\vspace{0.1mm}
+    \textbf{\color{UBTTeal}O:} #4\hspace{0.55em}$\cdot$\hspace{0.55em}
+    \textbf{\color{UBTAccent}A:} #5
+  \end{tcolorbox}}
+
+\NewDocumentCommand{\UBTTakeaway}{m m}{%
+  \begin{tcolorbox}[ubtcompact,colback=UBTSoftWarm,colframe=UBTAccent!70,borderline west={1.8pt}{0pt}{UBTAccent}]
+    \UBTComponentMark{#1}[component]\hspace{2.4pt}\textbf{\color{UBTAccent!95!black}Takeaway:}\enspace #2
+  \end{tcolorbox}}
+
+\NewDocumentCommand{\UBTBackupHeader}{m m}{%
+  \begin{tcolorbox}[ubtcompact,colback=UBTSoftWarm,colframe=UBTAccent!70]
+    \UBTComponentMark{#1}[component]\hspace{2.4pt}\textbf{\color{UBTAccent!95!black}Backup:}\enspace #2
+  \end{tcolorbox}}
+
+\NewDocumentCommand{\UBTFigureLabel}{m m}{%
+  \UBTComponentMark{#1}[figure]\hspace{3pt}{\sffamily\fontsize{6.7pt}{7.8pt}\selectfont\color{UBTMuted}#2}}
+
+\NewDocumentCommand{\UBTTableLabel}{m m}{%
+  \UBTComponentMark{#1}[table]\hspace{3pt}{\sffamily\fontsize{6.7pt}{7.8pt}\selectfont\color{UBTMuted}#2}}
+
+\NewDocumentEnvironment{UBTTable}{m m}{%
+  \UBTTableLabel{#1}{#2}\par\vspace{1mm}
+}{\par}
+
+\NewDocumentEnvironment{UBTFigure}{m m}{%
+  \UBTFigureLabel{#1}{#2}\par\vspace{1mm}\centering
+}{\par}
+
+\NewDocumentCommand{\UBTStepBadge}{m m}{%
+  \begin{tikzpicture}[baseline=(s.base)]
+    \node[rounded corners=1pt,fill=#1!11,draw=#1!60,line width=0.35pt,inner xsep=2.4pt,inner ysep=0.65pt,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont,text=#1!95!black](s){#2};
+  \end{tikzpicture}}
+
+\makeatother
+
