@@ -1,0 +1,186 @@
+% V6.7 streamlined formal deck: 02_tabrd.tex (PDF Pages 46..72)
+
+% PDF Page 46 (Slide 45 / 99): section cover
+\SectionCoverSlide{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)}{Memory Workload Synthesis Using Generative AI}{{\bfseries\color{hkustnavy}\texttt{Tab-RD}\enspace$\cdot$\enspace Compact Memory Trace Synthesis for Fast Cache \& DRAM Simulation}\\[3.2pt]{\fontsize{8.3pt}{11.5pt}\selectfont\color{micshl}\textbf{Thesis Chapter 3\enspace$\cdot$\enspace ACM MEMSYS 2023 Best Paper Award}}}{main:p46}
+
+% PDF Page 47 (Slide 46 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)}
+\begin{frame}{The Simulated Memory System (1/2): Compact 10$\times$ Trace Synthesis}
+  \hypertarget{main:p47}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_tabrd_mem_system_step1.pdf}
+\end{frame}
+
+% PDF Page 48 (Slide 47 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:M81}{M-81}\hspace{0.6pt}\AppJumpBtn{app:M86}{M-86}}
+\begin{frame}{The Simulated Memory System (2/2): Unmodified gem5 Hierarchy}
+  \hypertarget{main:p48}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_tabrd_mem_system_step2.pdf}
+\end{frame}
+
+% PDF Page 49 (Slide 48 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)}
+\begin{frame}{Five Coupled Trace Fields (1/2)}
+  \hypertarget{main:p49}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_stat_step1.pdf}
+\end{frame}
+
+% PDF Page 50 (Slide 49 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:M87}{M-87}}
+\begin{frame}{Prior Statistical Synthesis Breaks the Coupling (2/2)}
+  \hypertarget{main:p50}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_stat_step2.pdf}
+\end{frame}
+
+% PDF Page 51 (Slide 50 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)}
+\begin{frame}{A Trace as a Table (1/2)}
+  \hypertarget{main:p51}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_table_step1.pdf}
+\end{frame}
+
+% PDF Page 52 (Slide 51 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:A32}{A-32}\hspace{0.6pt}\AppJumpBtn{app:M88}{M-88}}
+\begin{frame}{GPT-2 Writes Rows Digit by Digit (2/2)}
+  \hypertarget{main:p52}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_table_step2.pdf}
+\end{frame}
+
+% PDF Page 53 (Slide 52 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)}
+\begin{frame}{Timing Needs Request Spacing (1/2)}
+  \hypertarget{main:p53}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_timing_step1.pdf}
+\end{frame}
+
+% PDF Page 54 (Slide 53 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:M89}{M-89}}
+\begin{frame}{Hits Need 64B Block Reuse (2/2)}
+  \hypertarget{main:p54}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_timing_step2.pdf}
+\end{frame}
+
+% PDF Page 55 (Slide 54 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)}
+\begin{frame}{Predicting Raw Instruction Counts (1/2)}
+  \hypertarget{main:p55}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_rawic_step1.pdf}
+\end{frame}
+
+% PDF Page 56 (Slide 55 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:M90}{M-90}}
+\begin{frame}{Why That Drains the Queues (2/2)}
+  \hypertarget{main:p56}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_rawic_step2.pdf}
+\end{frame}
+
+% PDF Page 57 (Slide 56 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)}
+\begin{frame}{Predicting Raw Addresses (1/2): A False Miss}
+  \hypertarget{main:p57}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_rawaddr_step1.pdf}
+\end{frame}
+
+% PDF Page 58 (Slide 57 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:M82}{M-82}}
+\begin{frame}{Predicting Raw Addresses (2/2): +149\% L1 Error}
+  \hypertarget{main:p58}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_rawaddr_step2.pdf}
+\end{frame}
+
+% PDF Page 59 (Slide 58 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)}
+\begin{frame}{Root Cause 1 (1/2): Binary Blocks vs.\ Decimal Digits}
+  \hypertarget{main:p59}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_rc1_step1.pdf}
+\end{frame}
+
+% PDF Page 60 (Slide 59 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:M83}{M-83}}
+\begin{frame}{Root Cause 1 (2/2): +100B = 64B + 36B}
+  \hypertarget{main:p60}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_rc1_step2.pdf}
+\end{frame}
+
+% PDF Page 61 (Slide 60 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)}
+\begin{frame}{Root Cause 2 (1/2): Every Digit Costs the Same}
+  \hypertarget{main:p61}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_rc2_step1.pdf}
+\end{frame}
+
+% PDF Page 62 (Slide 61 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:M16}{M-16}}
+\begin{frame}{Root Cause 2 (2/2): Hardware Misses Are a Step}
+  \hypertarget{main:p62}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_rc2_step2.pdf}
+\end{frame}
+
+% PDF Page 63 (Slide 62 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)}
+\begin{frame}{Reuse Distance Survives Relocation (1/2)}
+  \hypertarget{main:p63}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_reloc_step1.pdf}
+\end{frame}
+
+% PDF Page 64 (Slide 63 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:M91}{M-91}}
+\begin{frame}{One Stack Answers Every Cache Size (2/2)}
+  \hypertarget{main:p64}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_reloc_step2.pdf}
+\end{frame}
+
+% PDF Page 65 (Slide 64 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)}
+\begin{frame}{Worked Stack (1/2): Warm Locality \& MRU Promotion}
+  \hypertarget{main:p65}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_wstack_2step1.pdf}
+\end{frame}
+
+% PDF Page 66 (Slide 65 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:M92}{M-92}}
+\begin{frame}{Worked Stack (2/2): Five-Column Tab-RD Row}
+  \hypertarget{main:p66}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_wstack_step3.pdf}
+\end{frame}
+
+% PDF Page 67 (Slide 66 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:A26}{A-26}\hspace{0.6pt}\AppJumpBtn{app:M59}{M-59}}
+\begin{frame}{Why 64 Slots (1/2): 94.7\% Coverage}
+  \hypertarget{main:p67}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_64slots_step1.pdf}
+\end{frame}
+
+% PDF Page 68 (Slide 67 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:M46}{M-46}\hspace{0.6pt}\AppJumpBtn{app:M47}{M-47}}
+\begin{frame}{Why 64 Slots (2/2): Preserves Block Hits Across L1 Sizes}
+  \hypertarget{main:p68}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_64slots_step2.pdf}
+\end{frame}
+
+% PDF Page 69 (Slide 68 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)}
+\begin{frame}{Rebuilding Addresses (1/2): Stack \& Two-Way Mux}
+  \hypertarget{main:p69}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_rebuild_2step1.pdf}
+\end{frame}
+
+% PDF Page 70 (Slide 69 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:A28}{A-28}\hspace{0.6pt}\AppJumpBtn{app:A31}{A-31}\hspace{0.6pt}\AppJumpBtn{app:M17}{M-17}}
+\begin{frame}{Rebuilding Addresses (2/2): Exact Block Restored}
+  \hypertarget{main:p70}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_rebuild_step3.pdf}
+\end{frame}
+
+% PDF Page 71 (Slide 70 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:A24}{A-24}\hspace{0.6pt}\AppJumpBtn{app:A34}{A-34}\hspace{0.6pt}\AppJumpBtn{app:A29}{A-29}\hspace{0.6pt}\AppJumpBtn{app:A30}{A-30}\hspace{0.6pt}\AppJumpBtn{app:M60}{M-60}\hspace{0.6pt}\AppJumpBtn{app:M98}{M-98}}
+\begin{frame}{Evaluation (1/2): L1 Miss Ratio}
+  \hypertarget{main:p71}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_eval2_step1.pdf}
+\end{frame}
+
+% PDF Page 72 (Slide 71 / 99)
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:A25}{A-25}\hspace{0.6pt}\AppJumpBtn{app:A27}{A-27}\hspace{0.6pt}\AppJumpBtn{app:A33}{A-33}\hspace{0.6pt}\AppJumpBtn{app:M48}{M-48--51}\hspace{0.6pt}\AppJumpBtn{app:M85}{M-85}\hspace{0.6pt}\AppJumpBtn{app:M52}{M-52}}
+\begin{frame}{Evaluation (2/2): L2 \& Read Latency}
+  \hypertarget{main:p72}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_eval2_step2.pdf}
+\end{frame}

@@ -1,0 +1,503 @@
+% =============================================================================
+% Part II (Thesis Ch. 3 / ACM MEMSYS '23: Tab-RD) Visual Q&A Appendix — Frames A-24..A-34
+% Strictly ZERO footnotes, ZERO bottom strips, ZERO page overflows (11 frames = 11 pages).
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% A-24 (TAB-RD): Complete SPEC CPU2017 L1 Miss-Ratio Matrices (Tables 3.5 & 3.6)
+% -----------------------------------------------------------------------------
+\AppTag{TAB-RD}
+\begin{frame}[t]{A-24 $\cdot$ Complete SPEC CPU2017 L1 Miss-Ratio Matrices (Thesis Tables 3.5 \& 3.6)}
+\hypertarget{app:A24}{}
+\AppendixQABanner{What are the exact numerical L1 miss ratios across all 8 cache sizes and all 12 SPEC CPU2017 workloads---including \texttt{Tab-Base} and \texttt{Tab-IC} omitted from the main slide charts?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.46\linewidth}
+    \AppTableCard[hkustnavy]{Thesis Table 3.5: 8-Size L1 Miss Ratio \& Active-Knee MAE}{%
+      \fontsize{6.35pt}{7.35pt}\selectfont
+      \setlength{\tabcolsep}{2.0pt}%
+      \renewcommand{\arraystretch}{1.02}%
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+        \toprule
+        \textbf{L1 Size} & \textbf{Ref} & {\color{micsgray}\textbf{Base}} & \textbf{\color{micsteal}Tab-RD} & {\color{micsgray}\textbf{Tab-IC}} & \textbf{HRD} & {\color{micsgray}\textbf{STM}} \\
+        \midrule
+        \texttt{128B} & 0.479 & {\color{micsgray}0.905} & \textbf{\color{micsteal}0.460} & {\color{micsgray}0.738} & 0.561 & {\color{micsgray}0.648} \\
+        \texttt{256B} & 0.387 & {\color{micsgray}0.825} & \textbf{\color{micsteal}0.355} & {\color{micsgray}0.665} & 0.502 & {\color{micsgray}0.575} \\
+        \texttt{512B} & 0.284 & {\color{micsgray}0.691} & \textbf{\color{micsteal}0.269} & {\color{micsgray}0.553} & 0.430 & {\color{micsgray}0.445} \\
+        \texttt{1KB}  & 0.179 & {\color{micsgray}0.502} & \textbf{\color{micsteal}0.191} & {\color{micsgray}0.406} & 0.335 & {\color{micsgray}0.287} \\
+        \texttt{2KB}  & 0.084 & {\color{micsgray}0.267} & \textbf{\color{micsteal}0.104} & {\color{micsgray}0.236} & 0.198 & {\color{micsgray}0.137} \\
+        \texttt{4KB}  & 0.000 & {\color{micsgray}0.000} & \textbf{\color{micsteal}0.000} & \cellcolor{hkustsoftred}\textbf{\color{micscrimson}0.001} & \cellcolor{hkustsoftred}\textbf{\color{micscrimson}0.001} & {\color{micsgray}0.000} \\
+        \texttt{8KB}  & 0.000 & {\color{micsgray}0.000} & 0.000 & \cellcolor{hkustsoftred}\textbf{\color{micscrimson}0.001} & 0.000 & {\color{micsgray}0.000} \\
+        \texttt{16KB} & 0.000 & {\color{micsgray}0.000} & 0.000 & \cellcolor{hkustsoftred}\textbf{\color{micscrimson}0.001} & 0.000 & {\color{micsgray}0.000} \\
+        \midrule
+        \rowcolor{micsslatesoft}
+        \textbf{Geomean} & \textbf{0.227} & 0.566 & \textbf{\color{micsteal}0.261} & 0.490 & 0.402 & 0.391 \\
+        \rowcolor{hkustsoftteal}
+        \textbf{128B--2KB MAE} & --- & 0.355 & \PillGood{0.020} & 0.237 & 0.123 & 0.136 \\
+        \bottomrule
+      \end{tabular*}%
+    }
+    \vspace{0.5mm}
+    \AppFigCard[micsteal]{Active-Knee MAE (6.2$\times$--6.8$\times$ Lower) \& 9/12 App Lead}{%
+      \includegraphics[width=\linewidth,height=23.4mm,keepaspectratio]{\AppFigDir/fig_app_a15_l1_win_summary.pdf}%
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.525\linewidth}
+    \AppTableCard[hkustnavy]{Thesis Table 3.6: All 12 SPEC Workloads (L1 Miss Ratio)}{%
+      \fontsize{5.85pt}{6.80pt}\selectfont
+      \setlength{\tabcolsep}{1.20pt}%
+      \renewcommand{\arraystretch}{0.99}%
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrc@{}}
+        \toprule
+        \textbf{SPEC Workload} & \textbf{Ref} & {\color{micsgray}\textbf{Base}} & \textbf{\color{micsteal}Tab-RD} & {\color{micsgray}\textbf{Tab-IC}} & \textbf{HRD} & {\color{micsgray}\textbf{STM}} & \textbf{vs.\ HRD} \\
+        \midrule
+        \texttt{600.perlbench\_s} & 0.383 & {\color{micsgray}0.622} & \textbf{\color{micsteal}0.331} & {\color{micsgray}0.620} & 0.442 & {\color{micsgray}0.565} & \PillGood{Win} \\
+        \texttt{602.gcc\_s}       & 0.265 & {\color{micsgray}0.831} & 0.538 & {\color{micsgray}0.457} & \textbf{0.462} & {\color{micsgray}0.555} & \PillWarn{PC Skew} \\
+        \texttt{603.bwaves\_s}    & 0.400 & {\color{micsgray}0.677} & \textbf{\color{micsteal}0.715} & {\color{micsgray}0.630} & 0.727 & {\color{micsgray}0.617} & \PillGood{Win} \\
+        \texttt{605.mcf\_s}       & 0.283 & {\color{micsgray}0.756} & \textbf{\color{micsteal}0.297} & {\color{micsgray}0.450} & 0.385 & {\color{micsgray}0.580} & \PillGood{Win} \\
+        \texttt{607.cactuBSSN\_s} & 0.652 & {\color{micsgray}0.764} & \textbf{\color{micsteal}0.803} & {\color{micsgray}0.762} & 0.804 & {\color{micsgray}0.749} & \PillGood{Win} \\
+        \texttt{619.lbm\_s}       & 0.576 & {\color{micsgray}0.706} & 0.754 & {\color{micsgray}0.699} & \textbf{0.665} & {\color{micsgray}0.666} & \PillWarn{5.0\% $>$64} \\
+        \texttt{620.omnetpp\_s}   & 0.363 & {\color{micsgray}0.682} & \textbf{\color{micsteal}0.343} & {\color{micsgray}0.675} & 0.446 & {\color{micsgray}0.598} & \PillGood{Win} \\
+        \texttt{623.xalancbmk\_s} & 0.336 & {\color{micsgray}0.710} & \textbf{\color{micsteal}0.453} & {\color{micsgray}0.570} & 0.488 & {\color{micsgray}0.511} & \PillGood{Win} \\
+        \rowcolor{hkustsoftred}
+        \texttt{631.deepsjeng\_s} & 0.063 & 0.878 & \textbf{\color{micscrimson}0.879} & 0.498 & \textbf{0.063} & 0.061 & \hyperlink{app:A26}{\PillBad{See A-26}} \\
+        \texttt{638.imagick\_s}   & 0.198 & {\color{micsgray}0.582} & \textbf{\color{micsteal}0.116} & {\color{micsgray}0.475} & 0.530 & {\color{micsgray}0.287} & \PillGood{Win} \\
+        \texttt{641.leela\_s}     & 0.276 & {\color{micsgray}0.634} & \textbf{\color{micsteal}0.310} & {\color{micsgray}0.505} & 0.365 & {\color{micsgray}0.561} & \PillGood{Win} \\
+        \texttt{644.nab\_s}       & 0.464 & {\color{micsgray}0.777} & \textbf{\color{micsteal}0.788} & {\color{micsgray}0.684} & 0.830 & {\color{micsgray}0.640} & \PillGood{Win} \\
+        \midrule
+        \rowcolor{micsslatesoft}
+        \textbf{Geomean}          & \textbf{0.351} & 0.706 & 0.487 & 0.577 & \textbf{0.464} & 0.533 & \PillInfo{9/12 Wins} \\
+        \rowcolor{hkustsoftteal}
+        \textbf{11-App MAE (no 631)} & --- & 0.322 & \textbf{\color{micsteal}0.142} & 0.212 & 0.177 & 0.194 & \PillGood{Best MAE} \\
+        \textbf{12-App MAE}       & --- & 0.363 & 0.198 & 0.231 & \textbf{0.162} & 0.178 & \PillWarn{631 Skew} \\
+        \bottomrule
+      \end{tabular*}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-25 (TAB-RD): DDR3 Read-Latency & 256 KB Local L2 Matrices (Tables 3.3, 3.4, 3.7, 3.8)
+% -----------------------------------------------------------------------------
+\AppTag{TAB-RD}
+\begin{frame}[t]{A-25 $\cdot$ DDR3 Read-Latency \& 256\,KB Local L2 Matrices (Thesis Tables 3.3, 3.4, 3.7, 3.8)}
+\hypertarget{app:A25}{}
+\AppendixQABanner{Why does \texttt{Tab-IC} look close in 8-size latency geomean (12.38 vs.\ 11.93\,$\mu$s), why does \texttt{HRD} get 4.2\% workload latency error despite $0.123$ vs.\ $0.020$ L1 miss MAE, and what happens per benchmark?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.44\linewidth}
+    \AppFigCard[micsteal]{Thesis Fig.\ 3.2b: Signed Read Latency (128B--16KB)}{%
+      \includegraphics[width=\linewidth,height=31.2mm,keepaspectratio]{\AppFigDir/fig_app_a16_signed_lat_l2.pdf}%
+    }
+    \vspace{1.1mm}
+    \AppTableCard[hkustnavy]{Thesis Tables 3.3 \& 3.7: Latency MAE \& 4\,KB Local L2}{%
+      \fontsize{5.95pt}{6.85pt}\selectfont
+      \setlength{\tabcolsep}{1.35pt}%
+      \renewcommand{\arraystretch}{1.01}%
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+        \toprule
+        \textbf{Metric} & \textbf{Ref} & {\color{micsgray}\textbf{Base}} & \textbf{\color{micsteal}Tab-RD} & \textbf{Tab-IC} & \textbf{HRD} & {\color{micsgray}\textbf{STM}} \\
+        \midrule
+        \textbf{128B--1KB MAE} & --- & {\color{micsgray}3.32} & \PillGood{1.37} & \textbf{\color{micscrimson}7.31} & 2.13 & {\color{micsgray}3.92} \\
+        \textbf{128B--2KB MAE} & --- & {\color{micsgray}5.48} & \PillGood{2.72} & \textbf{\color{micscrimson}7.42} & 2.97 & {\color{micsgray}4.82} \\
+        \textbf{4KB Lat ($\mu$s)} & 2.14 & {\color{micsgray}4.80} & 4.81 & \textbf{\color{micscrimson}3.63} & \textbf{2.41} & {\color{micsgray}2.49} \\
+        \textbf{4KB L2 Miss} & 0.998 & {\color{micsgray}0.891} & \textbf{\color{micsteal}0.949} & 0.174 & \textbf{\color{micscrimson}0.033} & \textbf{1.000} \\
+        \textbf{4KB L2 Err} & --- & {\color{micsgray}10.7\%} & \PillGood{4.9\%} & 82.6\% & \PillBad{96.7\%} & \textbf{0.2\%} \\
+        \rowcolor{micsslatesoft}
+        \textbf{8-Size Lat Geo} & \textbf{11.93} & 17.83 & 17.06 & \cellcolor{micswarmbg}\textbf{\color{micshl}12.38} & \textbf{12.07} & 13.80 \\
+        \textbf{8-Size L2 Geo} & \textbf{0.999} & 0.297 & 0.434 & 0.072 & \cellcolor{hkustsoftred}0.182 & \textbf{1.000} \\
+        \bottomrule
+      \end{tabular*}%
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.545\linewidth}
+    \AppTableCard[hkustnavy]{Thesis Tables 3.4 \& 3.8: 12-Workload Latency ($\mu$s) / Local L2 Miss}{%
+      \fontsize{5.55pt}{6.55pt}\selectfont
+      \setlength{\tabcolsep}{0.60pt}%
+      \renewcommand{\arraystretch}{1.07}%
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l@{\hspace{2pt}}cccccc@{}}
+        \toprule
+        \textbf{Workload} & \textbf{Ref} & {\color{micsgray}\textbf{Base}} & \textbf{\color{micsteal}Tab-RD} & \textbf{Tab-IC} & \textbf{HRD} & {\color{micsgray}\textbf{STM}} \\
+        \midrule
+        \texttt{600.perlbench} & 32.7/0.13 & {\color{micsgray}41.0/0.21} & 38.2/0.21 & 23.9/0.22 & 35.4/\textcolor{micscrimson}{0.05} & {\color{micsgray}35.5/0.12} \\
+        \texttt{602.gcc}       & 30.5/0.14 & {\color{micsgray}38.4/0.16} & 36.7/0.17 & 35.4/\textcolor{micscrimson}{0.00} & 32.1/\textcolor{micscrimson}{0.05} & {\color{micsgray}34.6/0.11} \\
+        \texttt{603.bwaves}    & 38.5/0.14 & {\color{micsgray}39.3/0.17} & \textbf{\color{micsteal}35.0}/0.17 & 40.7/\textcolor{micscrimson}{0.00} & 37.3/\textcolor{micscrimson}{0.04} & {\color{micsgray}41.7/0.11} \\
+        \texttt{605.mcf}       & 32.2/0.13 & {\color{micsgray}40.6/0.17} & \textbf{\color{micsteal}37.8}/0.17 & 24.5/0.19 & 34.1/\textcolor{micscrimson}{0.07} & {\color{micsgray}38.6/0.11} \\
+        \texttt{607.cactuBSSN} & 35.7/0.11 & {\color{micsgray}38.9/0.16} & \textbf{\color{micsteal}35.4}/0.16 & 25.6/0.16 & 37.0/\textcolor{micscrimson}{0.03} & {\color{micsgray}41.3/0.10} \\
+        \texttt{619.lbm}       & 33.5/0.10 & {\color{micsgray}38.7/0.17} & \textbf{\color{micsteal}33.5}/0.16 & 23.9/0.17 & 34.5/\textcolor{micscrimson}{0.04} & {\color{micsgray}39.0/0.10} \\
+        \texttt{620.omnetpp}   & 34.2/0.12 & {\color{micsgray}40.2/0.17} & 39.2/0.18 & 24.2/0.18 & 35.4/\textcolor{micscrimson}{0.06} & {\color{micsgray}37.2/0.11} \\
+        \texttt{623.xalancbmk} & 33.9/0.13 & {\color{micsgray}39.1/0.17} & \textbf{\color{micsteal}37.7}/0.17 & 24.9/0.18 & 31.5/\textcolor{micscrimson}{0.04} & {\color{micsgray}38.7/0.11} \\
+        \rowcolor{hkustsoftred}
+        \texttt{631.deepsjeng} & 24.8/0.14 & 38.3/0.14 & \textbf{\color{micsteal}38.3}/0.10 & 23.5/0.15 & 24.8/\textcolor{micscrimson}{0.06} & \textbf{\color{micscrimson}7.20}/0.15 \\
+        \texttt{638.imagick}   & 26.6/0.20 & {\color{micsgray}33.7/0.18} & \textbf{\color{micsteal}33.2}/0.18 & 21.4/0.22 & 29.3/\textcolor{micscrimson}{0.05} & {\color{micsgray}39.5/0.16} \\
+        \texttt{641.leela}     & 30.3/0.14 & {\color{micsgray}40.4/0.19} & 38.7/0.19 & 22.2/0.21 & 33.9/\textcolor{micscrimson}{0.04} & {\color{micsgray}38.2/0.12} \\
+        \texttt{644.nab}       & 33.6/0.13 & {\color{micsgray}40.2/0.17} & \textbf{\color{micsteal}34.3}/0.16 & 22.5/0.18 & 32.9/\textcolor{micscrimson}{0.04} & {\color{micsgray}37.7/0.11} \\
+        \midrule
+        \rowcolor{micsslatesoft}
+        \textbf{Geomean}       & \textbf{32.46/0.138} & 38.99/0.167 & \textbf{\color{micsteal}36.36/0.163} & 25.05/0.072 & \textbf{33.83}/\textbf{\color{micscrimson}0.045} & 37.17/0.113 \\
+        \textbf{Verdict}       & \PillInfo{Ref} & \PillBad{+20\% lat} & \PillGood{7/12 Win} & \PillBad{$-$22.8\%} & \PillWarn{$-$67\% L2} & \PillBad{7.20\,$\mu$s} \\
+        \bottomrule
+      \end{tabular*}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-26 (TAB-RD): Why 631.deepsjeng_s Fails & Scaling RD <= 64 to 32 KB-2 MB Caches
+% -----------------------------------------------------------------------------
+\AppTag{TAB-RD}
+\begin{frame}[t]{A-26 $\cdot$ Why \texttt{631.deepsjeng\_s} Fails (0.879 vs.\ 0.063) \& Scaling to 2\,MB Caches}
+\hypertarget{app:A26}{}
+\AppendixQABanner{Why did \texttt{Tab-RD} mispredict \texttt{631.deepsjeng\_s} where 100\% of reuses occur at $\mathrm{RD}_0 = 0$, and how do we scale beyond the $\mathrm{RD} \le 64$ (4\,KB) cap to 32\,KB--2\,MB multi-level caches?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.45\linewidth}
+    \AppFigCard[micsteal]{\texttt{631.deepsjeng\_s} Collapse \& RD Scaling (Thesis Table 3.9)}{%
+      \includegraphics[width=\linewidth,height=58.5mm,keepaspectratio]{\AppFigDir/fig_app_a17_deepsjeng_scaling.pdf}%
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.535\linewidth}
+    \AppTableCard[hkustnavy]{Two-Part Audit: Exposure-Bias Fix \& 2\,MB Fenwick Stack}{%
+      \fontsize{6.25pt}{7.30pt}\selectfont
+      \setlength{\tabcolsep}{1.65pt}%
+      \renewcommand{\arraystretch}{1.14}%
+      \begin{tabular}{@{}L{16.2mm}L{20.8mm}L{18.2mm}L{19.2mm}@{}}
+        \toprule
+        \textbf{Issue} & \textbf{Root Cause} & \textbf{Impact} & \textbf{Exact Fix} \\
+        \midrule
+        \rowcolor{hkustsoftblue}
+        \multicolumn{4}{@{}p{\dimexpr 74.4mm+6\tabcolsep\relax}@{}}{{\textbf{\color{hkustnavy}Part 1: \texttt{631.deepsjeng\_s} Outlier Diagnosis \& Schema Fix}}} \\
+        \textbf{1. 10B Skip} & Lands in $+4\text{B}$ init sweep & $100\%$ $\mathrm{RD}_0{=}0$ ($0.063$ ref) & \texttt{SimPoint} phase \PillInfo{BBV} \\
+        \textbf{2. Addr Bias} & Decodes \texttt{RD} after 11 \texttt{Addr} tok & $88\%$ Path-0 ($+54\%$ WB lat) & \textbf{\texttt{(Op,Size,PC,RD)}} \PillGood{0 Bias} \\
+        \textbf{3. Path-1 Tok} & Emits \texttt{Addr} on $94.7\%$ hits & Wastes $11/21$ tok ($\sim\!2\times$ cost) & Drop Path-1 \texttt{Addr} \PillGood{$-$48\%} \\
+        \midrule
+        \rowcolor{hkustsoftteal}
+        \multicolumn{4}{@{}p{\dimexpr 74.4mm+6\tabcolsep\relax}@{}}{{\textbf{\color{micsteal!90!black}Part 2: Scaling Beyond $\mathrm{RD} \le 64$ (4\,KB) to 32\,KB--2\,MB Caches}}} \\
+        \textbf{4. Raw 5-Dig} & $\mathrm{RD} \le 32\text{K}$ + $\mathcal{O}(M)$/acc scan & $5.3\%$ tail stalls $100\text{M}+$ & Reject flat array \PillBad{O(M)/acc} \\
+        \textbf{5. Log-Far RD} & Exact $1..64$ + 15 bins $[2^k,2^{k+1})$ & Covers $32\text{K}$--$2\text{M}$ in \textbf{2 tok} & Intra-bin offset \PillGood{2 Tok} \\
+        \textbf{6. Fenwick} & Tree on $t_{\mathrm{last}}(B)$ (\texttt{Ding\,'03}) & $\mathcal{O}(\log M)$/acc ($\le 15$ ops) & Scales to $2\text{MB}$ \PillGood{O(log M)/acc} \\
+        \bottomrule
+      \end{tabular}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-27 (TAB-RD): Uncore Hardware Parameter Sweep Validity Matrix
+% -----------------------------------------------------------------------------
+\AppTag{TAB-RD}
+\begin{frame}[t]{A-27 $\cdot$ Uncore Hardware Parameter Sweep Validity Matrix (Single 1M Trace)}
+\hypertarget{app:A27}{}
+\AppendixQABanner{Once an external vendor receives one 1M-request \texttt{Tab-RD} trace across the privacy boundary, which microarchitectural knobs in \texttt{gem5} can they validly sweep, which degrade, and which break?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.375\linewidth}
+    \AppFigCard[micsteal]{3-Tier Uncore DSE Validity Chart}{%
+      \includegraphics[width=\linewidth,height=58.5mm,keepaspectratio]{\AppFigDir/fig_app_a18_knob_validity.pdf}%
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.61\linewidth}
+    \AppTableCard[hkustnavy]{9-Row \texttt{gem5} Uncore Parameter Sweep Validity Matrix (1M Trace)}{%
+      \fontsize{6.00pt}{6.95pt}\selectfont
+      \setlength{\tabcolsep}{1.85pt}%
+      \renewcommand{\arraystretch}{1.08}%
+      \begin{tabular}{@{}L{17.0mm}C{13.8mm}L{15.4mm}L{22.2mm}L{15.4mm}@{}}
+        \toprule
+        \textbf{Knob} & \textbf{Tier} & \textbf{Observed} & \textbf{Governing Rule} & \textbf{Extension} \\
+        \midrule
+        \textbf{1. L1 $\le 4\text{KB}$} & \PillGood{Supported} & \textbf{0.020} MAE & $94.7\%$ hits via $\mathcal{S}_{t-1}[1..64]$ & None inside $4\text{KB}$ \\
+        \textbf{2. 2/4/8-Way} & \PillGood{Supported} & \textbf{0.020} MAE & Global stack portable across ways & Keyed $4\text{KB}$ $\pi_K$ \\
+        \textbf{3. WB \& DDR3} & \PillGood{Supported} & \textbf{2.72\,$\mu$s} MAE & Coupled \texttt{(Op,Size)} queue load & Reorder schema \\
+        \textbf{4. LRU/PLRU} & \PillGood{Supported} & \textbf{4.9\%} L2 err & Exact $64\text{B}$ stream $\to$ \texttt{PLRU} & Fenwick $>64$ \\
+        \rowcolor{micswarmbg!55}
+        \textbf{5. L2 $>4\text{KB}$} & \PillWarn{Degraded} & \textbf{+18.1\%} L2 & $5.3\%$ tail ($\mathrm{RD}{>}64$) + warmup & Log-far + Fenwick \\
+        \rowcolor{micswarmbg!55}
+        \textbf{6. SRRIP} & \PillWarn{Degraded} & $>64$ scan & Streaming scan flushes slot 64 & Fenwick $M{\ge}4\text{K}$ \\
+        \rowcolor{micswarmbg!55}
+        \textbf{7. MSHR/IC} & \PillWarn{Degraded} & \textbf{+12.0\%} lat & Uniform $\Delta\mathrm{IC}{=}1$ request pacing & Log $\Delta\mathrm{IC}_t$ tok \\
+        \rowcolor{hkustsoftred}
+        \textbf{8. 32B/128B} & \PillBad{Unsupported} & No mask & $64\text{B}$ stack lacks sector bits & \texttt{Sectored HOTL} \\
+        \rowcolor{hkustsoftred}
+        \textbf{9. Prefetch} & \PillBad{Unsupported} & Breaks $\Delta$ & Path-0 \texttt{Addr} breaks $\Delta\mathrm{Addr}$ & Ch.\ 4 \texttt{VitaBeta} \\
+        \bottomrule
+      \end{tabular}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-28 (TAB-RD): Formal Privacy Threat Model & Keyed 4 KB Page Permutation
+% -----------------------------------------------------------------------------
+\AppTag{TAB-RD}
+\begin{frame}[t]{A-28 $\cdot$ Formal Privacy Threat Model \& Keyed 4\,KB Page Permutation}
+\hypertarget{app:A28}{}
+\AppendixQABanner{Since default \texttt{GPT-2} lacks formal differential privacy and Path~0 (5.3\%) emits sampled training addresses, why not just hash a raw 10M trace, and how do we guarantee zero address leakage?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.45\linewidth}
+    \AppFigCard[micsteal]{Keyed 4\,KB Page Bijection ($\mathrm{RD}'_t \equiv \mathrm{RD}_t$)}{%
+      \includegraphics[width=\linewidth,height=58.5mm,keepaspectratio]{\AppFigDir/fig_app_a19_privacy_pagehash.pdf}%
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.535\linewidth}
+    \AppTableCard[hkustnavy]{Threat Model: Raw Hash vs.\ Default, Hardened \& DP \texttt{Tab-RD}}{%
+      \fontsize{6.25pt}{7.30pt}\selectfont
+      \setlength{\tabcolsep}{1.45pt}%
+      \renewcommand{\arraystretch}{1.16}%
+      \begin{tabular}{@{}L{15.0mm}C{10.2mm}C{13.4mm}C{12.2mm}C{8.8mm}C{12.2mm}@{}}
+        \toprule
+        \textbf{Sharing Mode} & \textbf{PC / Op} & \textbf{Loop Graph} & \textbf{VA Prefix} & \textbf{Replay} & \textbf{L1 MAE} \\
+        \midrule
+        \textbf{1. Raw 10M} & \PillBad{Exposed} & \PillBad{Exact 1:1} & \PillBad{100\% Raw} & $10\text{M}$ & 0.000 \\
+        \textbf{2. Block-Hash} & \PillWarn{PRF PC} & \PillBad{1:1 Graph} & \PillGood{PRF Mask} & $10\text{M}$ & 0.000 \\
+        \textbf{3. Default \texttt{Tab-RD}} & \PillWarn{4-dig PC} & \PillGood{Resampled} & \PillWarn{5.3\% P0} & \textbf{1M} & \PillGood{0.020} \\
+        \rowcolor{hkustsoftteal!85}
+        \textbf{4. Hardened $+\,\pi_K$} & \PillGood{0\% PC} & \PillGood{Resampled} & \PillGood{0\% Leak} & \textbf{1M} & \PillGood{0.020} \\
+        \textbf{5. DP-SGD $+\,\pi_K$} & \PillGood{0\% PC} & \PillGood{$(\varepsilon,\delta)$-DP} & \PillGood{0\% Leak} & \textbf{1M} & \PillInfo{DP Bound} \\
+        \midrule
+        \multicolumn{6}{@{}p{\dimexpr 72.6mm+10\tabcolsep\relax}@{}}{%
+          \textbf{\color{micscrimson}Raw Hash Flaw:}\enspace 1-to-1 block isomorphism leaks exact loop trip counts \& $10\text{M}$ length ($1\times$ slow).%
+        } \\[2.2pt]
+        \multicolumn{6}{@{}p{\dimexpr 72.6mm+10\tabcolsep\relax}@{}}{%
+          \textbf{\color{micsteal!90!black}Post-Stack $\pi_K$:}\enspace Permutes $4\text{KB}$ pages ($64{\times}64\text{B}$) after stack walk $\Rightarrow$ \textbf{0\% VA leak, 0.000 MRC error}.%
+        } \\
+        \bottomrule
+      \end{tabular}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-29 (TAB-RD): Synthesis Runtime (Table 3.2), Neuro-Symbolic Role & Economics
+% -----------------------------------------------------------------------------
+\AppTag{TAB-RD}
+\begin{frame}[t]{A-29 $\cdot$ Synthesis Runtime (Thesis Table 3.2), Neuro-Symbolic Role \& A100 Economics}
+\hypertarget{app:A29}{}
+\AppendixQABanner{Why spend 2h\,43m\,42s on an A100 GPU when \texttt{HRD} takes 54.6s on CPU, and if the Mattson stack overwrites 94.7\% of addresses, what is \texttt{GPT-2} learning that hex/\texttt{Block\_ID} or \texttt{HRD}/\texttt{STM} cannot?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.48\linewidth}
+    \AppTableCard[hkustnavy]{Thesis Table 3.2 Runtime \& Scalar Token Audit}{%
+      \fontsize{6.20pt}{7.20pt}\selectfont
+      \setlength{\tabcolsep}{1.3pt}%
+      \renewcommand{\arraystretch}{1.04}%
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccc@{}}
+        \toprule
+        \textbf{Method} & \textbf{HW} & \textbf{Tok} & \textbf{Pairs} & \textbf{Train} & \textbf{Gen} & \textbf{Total} \\
+        \midrule
+        {\color{micsgray}\texttt{Tab-Base}} & {\color{micsgray}A100} & {\color{micsgray}\texttt{19}} & {\color{micsgray}190} & {\color{micsgray}\texttt{1:39:43}} & {\color{micsgray}\texttt{0:20:27}} & {\color{micsgray}\texttt{2:00:10}} \\
+        \rowcolor{hkustsoftteal!85}
+        \textbf{\color{micsteal}\texttt{Tab-RD}} & \textbf{A100} & \textbf{\texttt{21}} & \textbf{231} & \texttt{2:13:42} & \texttt{0:30:00} & \textbf{\color{micsteal}\texttt{2:43:42}} \\
+        {\color{micsgray}\texttt{Tab-IC}}   & {\color{micsgray}A100} & {\color{micsgray}\texttt{27}} & {\color{micsgray}378} & {\color{micsgray}\texttt{2:37:18}} & {\color{micsgray}\texttt{0:34:20}} & {\color{micsgray}\texttt{3:11:38}} \\
+        \midrule
+        \texttt{HRD}      & i9-12900 & --- & --- & \texttt{0:00:04} & \texttt{0:00:50} & \textbf{\texttt{0:00:55}} \\
+        {\color{micsgray}\texttt{STM}} & {\color{micsgray}i9-12900} & {\color{micsgray}---} & {\color{micsgray}---} & {\color{micsgray}\texttt{0:02:50}} & {\color{micsgray}\texttt{0:01:13}} & {\color{micsgray}\texttt{0:04:03}} \\
+        \bottomrule
+      \end{tabular*}%
+    }
+    \vspace{1.2mm}
+    \AppTableCard[micsteal]{Neuro-Symbolic Division of Labor \& Economics}{%
+      \fontsize{6.20pt}{7.20pt}\selectfont
+      \setlength{\tabcolsep}{1.5pt}%
+      \renewcommand{\arraystretch}{1.12}%
+      \begin{tabular}{@{}L{18.2mm}L{36.8mm}C{12.4mm}@{}}
+        \toprule
+        \textbf{Role} & \textbf{Key Mechanism \& Evidence} & \textbf{Verdict} \\
+        \midrule
+        \textbf{\texttt{GPT-2} Role} & Learns joint $P(\mathrm{RD} \mid \mathrm{Op},\mathrm{Size},\mathrm{PC})$; stack resolves ID ($0.020$ vs.\ $0.123$ \texttt{HRD}) & \PillGood{6.2$\times$ Err$\downarrow$} \\
+        \textbf{Hex Flaw} & 1 wrong digit $= 100\%$ block miss; 1-row \texttt{[BOS]..[EOS]} has 0 cross-row stack & \PillBad{0.566 Miss} \\
+        \textbf{Privacy Bound.} & Vendor pays \textbf{0s GPU cost} + $10\times$ faster \texttt{gem5} (raw 10M blocked) & \PillGood{0s Vendor} \\
+        \textbf{In-House} & Open break-even $n{=}60\text{--}100$; use \textbf{\texttt{VitaBeta}} ($n{=}2$) when local & \PillInfo{$n_{\mathrm{break}}{=}2$} \\
+        \bottomrule
+      \end{tabular}%
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.505\linewidth}
+    \AppFigCard[hkustnavy]{Accuracy--Cost Pareto \& Vendor vs.\ Producer Economics}{%
+      \includegraphics[width=\linewidth,height=58.5mm,keepaspectratio]{\AppFigDir/fig_app_a20_tabrd_economics.pdf}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-30 (TAB-RD — NEW A-TabRD-1): 128B-16KB L1D Scaling, 10x Warmup & 4 KB L2 Ratio
+% -----------------------------------------------------------------------------
+\AppTag{TAB-RD}
+\begin{frame}[t]{A-30 $\cdot$ Why Sweep \texttt{128B--16KB} L1D, $10\times$ Warmup Physics \& \texttt{4\,KB} L2 Ratio}
+\hypertarget{app:A30}{}
+\AppendixQABanner{Nobody builds a \texttt{128B} or \texttt{1KB} L1D! Did you shrink L1D just because a 10M trace fits in \texttt{4\,KB} (\texttt{0.000} miss at \texttt{8--16\,KB}), does $10\times$ compression distort L2 warmup, and isn't \texttt{HRD}'s \texttt{96.7\%} \texttt{4\,KB} L2 error a small-denominator artifact?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.45\linewidth}
+    \AppFigCard[micsteal]{$C / W_{\mathrm{act}}$ Capacity Ratio \& \texttt{4\,KB} L2 Trickle}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_tabrd_dq1_toy_l1.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.535\linewidth}
+    \AppTableCard[hkustnavy]{Capacity-Ratio Scaling, Warmup \& L2 Denominator Audit (Tables 3.3, 3.5, 3.7, 3.8)}{%
+      \fontsize{5.95pt}{6.95pt}\selectfont
+      \setlength{\tabcolsep}{1.50pt}%
+      \renewcommand{\arraystretch}{1.14}%
+      \begin{tabularx}{\linewidth}{@{}L{18.8mm} Y C{16.8mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Audit Item} & \textbf{\color{hkustnavy}Measured Physics \& Candid Explanation} & \textbf{\color{hkustnavy}Verdict} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ $C / W_{\mathrm{act}}$ Ratio}\par {\color{micsgray}(\texttt{MEMSYS\,'23} \S5)} & 10M Pin slice spans $W_{\mathrm{act}}{\approx}64$ lines ($4\,\text{KB}$); at $\ge 8\,\text{KB}$ even broken \texttt{Tab-Base} ($0.355$ MAE) hits $0.000$ & \PillGood{0.020 MAE} \\
+        \textbf{2.\ Small-L1}\par \textbf{Warmup} & 2--32 lines warm in $<100$ requests ($<0.01\%$ of 1M trace), avoiding $10\text{M}\to 1\text{M}$ cold-miss distortion & \PillGood{$<$0.01\% Warm} \\
+        \rowcolor{micsslatesoft!65}\textbf{3.\ \texttt{4\,KB} Local L2}\par {\color{micsgray}(Thesis \S3.4.3)} & \textbf{Candidly yes:} \texttt{HRD} leaks $0.001$ L1 misses ($99.9\%$ hit) absorbed in 20c L2 SRAM ($2.41\,\mu\text{s}$), pulling ratio to $0.033$ & \PillInfo{Denom.\ Effect} \\
+        \rowcolor{micswarmbg!70}\textbf{4.\ \texttt{256\,KB} L2}\par {\color{micsgray}(12-App Tbl.\ 3.8)} & $10\times$ shorter 4,096-line L2 amortization + $5.3\%$ Path-0 tail lifts \texttt{Tab-RD} to $0.163$ vs.\ $0.138$ Ref ($+18.1\%$) & \PillWarn{+18.1\% L2} \\
+        \rowcolor{hkustsoftblue!55}\textbf{5.\ Scaling to}\par \textbf{\texttt{32\,KB--2\,MB}} & Pair \texttt{SimPoint} phases with 2-token \texttt{Log-Far RD} + $\mathcal{O}(\log M)$/acc Fenwick stack, or in-house \texttt{VitaBeta} & \hyperlink{app:A26}{\PillGood{A-26 / Ch.\ 4}} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-31 (TAB-RD — NEW A-TabRD-2): Memorization Audit, Q_delta Critic & (eps,delta)-DP
+% -----------------------------------------------------------------------------
+\AppTag{TAB-RD}
+\begin{frame}[t]{A-31 $\cdot$ Memorization Audit: On-Premise Weights, $Q_\delta$ DCR Critic, \texttt{pagemap} \& $(\varepsilon,\delta)$-DP}
+\hypertarget{app:A31}{}
+\AppendixQABanner{Training a 6-layer \texttt{GPT-2} (\texttt{REaLTabFormer}) for 2h\,43m on one 10M trace has zero $(\varepsilon,\delta)$-DP guarantee---cannot membership inference or prefix prompting extract raw \texttt{PC}s, \texttt{pagemap} physical frames, and Path-0 seed addresses?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.45\linewidth}
+    \AppFigCard[micsteal]{On-Premise Asset Boundary \& $Q_\delta$ DCR Bootstrap Critic}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_tabrd_dq2_privacy_dp.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.535\linewidth}
+    \AppTableCard[hkustnavy]{5-Vector Attack Surface \& Defense Boundary Matrix}{%
+      \fontsize{5.95pt}{6.95pt}\selectfont
+      \setlength{\tabcolsep}{1.50pt}%
+      \renewcommand{\arraystretch}{1.14}%
+      \begin{tabularx}{\linewidth}{@{}L{18.8mm} Y C{17.0mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Attack Vector} & \textbf{\color{hkustnavy}Architectural \& Training Control} & \textbf{\color{hkustnavy}Status} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ Prefix Prompt}\par \textbf{/ Weight Theft} & \texttt{GPT-2} weights (6L, 12H, 768D) \textbf{never leave client site}; vendor gets only 1M static packets (0 query API) & \PillGood{0\% Wt Export} \\
+        \textbf{2.\ Verbatim Row}\par \textbf{Memorization} & $10\%$ \texttt{[RMASK]} token masking + $0.05$ label smoothing + $5\%$ left-tail $L_1$-DCR critic ($Q_\delta$ vs.\ $95\%$ bootstrap) & \PillGood{$Q_\delta$ Guard} \\
+        \rowcolor{hkustsoftteal!65}\textbf{3.\ \texttt{PC} Call-Site}\par \textbf{Leakage} & Unprefetched \texttt{gem5} \texttt{PacketTraceGen} never calls \texttt{setPC()}; train with \texttt{PC}, then \textbf{strip \texttt{PC} before export} & \PillGood{0\% PC Export} \\
+        \textbf{4.\ Path-0 \texttt{PFN}}\par \textbf{Seed Leakage} & Post-stack keyed $4\,\text{KB}$ PRP $\pi_K$ (\texttt{AES-128}) permutes \texttt{PFN} (\texttt{[47:12]}) while keeping \texttt{[11:0]} ($64{\times}64\text{B}$) & \PillGood{0\% PFN Leak} \\
+        \rowcolor{hkustsoftblue!55}\textbf{5.\ Curve MI /}\par \textbf{Weight Release} & Preserving \texttt{MRC(C)} implies $\mathrm{MI}>0$; add per-sample clipped \textbf{\texttt{DP-SGD}} (Ch.\ 6) if releasing weights & \PillInfo{DP-SGD Ext.} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-32 (TAB-RD — NEW A-TabRD-3): Causal GPT-2 + Symbolic RD vs. GAN / xVal / FoNE
+% -----------------------------------------------------------------------------
+\AppTag{TAB-RD}
+\begin{frame}[t]{A-32 $\cdot$ Why Causal \texttt{GPT-2} + Symbolic \texttt{RD} Over \texttt{HRD}, \texttt{GAN}/Diffusion \& \texttt{xVal}/\texttt{FoNE}}
+\hypertarget{app:A32}{}
+\AppendixQABanner{Why spend 2h\,43m on \texttt{GPT-2} over 55s \texttt{HRD}, \texttt{STM}, \texttt{Mocktails}, tabular \texttt{GAN}/diffusion, or continuous/Fourier number embeddings (\texttt{xVal}, \texttt{NTL}, \texttt{FoNE})---and how does \texttt{Tab-RD} track reuse across i.i.d.\ \texttt{[BOS..EOS]} rows?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.45\linewidth}
+    \AppFigCard[micsteal]{Discrete Recovery Collapse vs.\ 21-Tok \texttt{GPT-2} + Stack}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_tabrd_dq3_arch_numtok.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.535\linewidth}
+    \AppTableCard[hkustnavy]{Synthesizer \& Number-Representation Comparison Matrix}{%
+      \fontsize{5.85pt}{6.80pt}\selectfont
+      \setlength{\tabcolsep}{1.45pt}%
+      \renewcommand{\arraystretch}{1.08}%
+      \begin{tabularx}{\linewidth}{@{}L{18.8mm} Y C{17.2mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Family} & \textbf{\color{hkustnavy}Structural Limitation on 64B Cache Blocks} & \textbf{\color{hkustnavy}Outcome} \\
+        \midrule
+        \rowcolor{micswarmbg!65}\textbf{1.\ \texttt{HRD} (54.6s)} & Splits R/W, hardcodes \texttt{size=4}, omits \texttt{PC} $\to$ \textbf{0.123 L1 MAE} \& $96.7\%$ 4\,KB L2 error & \PillWarn{6.2$\times$ Worse} \\
+        \textbf{2.\ \texttt{STM} / \texttt{Mocktails}} & \texttt{STM} coin-flip R/W $\to 7.20\,\mu\text{s}$ \texttt{deepsjeng}; \texttt{Mocktails} (\texttt{ISCA'20}) is post-L2 NoC (0 L1 hits) & \PillBad{No L1 / R-W} \\
+        \rowcolor{hkustsoftred!55}\textbf{3.\ \texttt{CTGAN} / \texttt{TVAE}}\par {\color{micsgray}(\& Tab.\ Diff.)} & VGM / Gaussian denoising smears discrete 64B block walls (\texttt{Blk 56/58}) with 0 cross-row stack & \PillBad{64B Wall Blur} \\
+        \textbf{4.\ \texttt{xVal} / \texttt{NTL}}\par {\color{micsgray}(\texttt{ICLR'24/'26})} & \texttt{xVal} \texttt{[NUM]+MSE} gets $\mathbf{6\%}$ exact 3-digit lookup; \texttt{NTL} distance loss drops $\mathbf{97.4\%\to 5.3\%}$ & \PillBad{6\% / 5.3\%} \\
+        \rowcolor{hkustsoftred!55}\textbf{5.\ \texttt{FoNE} / \texttt{GReaT}}\par {\color{micsgray}(Fourier / BPE)} & \texttt{FoNE} $10^i$ fails on $2^6$ walls ($0.12\text{--}16.4\%$); raw binary $2^i$ memorizes non-relocatable addresses & \PillBad{No Reloc.} \\
+        \rowcolor{hkustsoftteal!80}\textbf{6.\ \texttt{Tab-RD}}\par {\color{micsgray}(\texttt{GPT-2}+Stack)} & Intra-row $P_\theta(\mathrm{Op},\mathrm{Addr},\mathrm{Sz},\mathrm{PC},\mathrm{RD})$ (21 tok); persistent $\mathcal{S}_t$ threads cross-row 64B IDs & \PillGood{0.020 / 0s} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-33 (TAB-RD — NEW A-TabRD-4): 2-Way Set Conflicts, Dirty Write-Backs & DDR3
+% -----------------------------------------------------------------------------
+\AppTag{TAB-RD}
+\begin{frame}[t]{A-33 $\cdot$ 2-Way Set Conflicts, Dirty Write-Backs (\texttt{ReadExReq}) \& \texttt{DDR3-1600} \texttt{FR-FCFS}}
+\hypertarget{app:A33}{}
+\AppendixQABanner{Mattson's stack is strictly fully-associative and read/write-agnostic---how does \texttt{Tab-RD} survive \texttt{2-way} set-conflict misses, write-allocate dirty evictions (\texttt{WriteQueue}), and \texttt{DDR3-1600} open-row hits, and why is read latency \texttt{32.46}\,$\mu$s?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.45\linewidth}
+    \AppFigCard[micsteal]{2-Way \texttt{gem5} Replay \& Open-Loop \texttt{DDR3} Regimes}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_tabrd_dq4_assoc_wb_dram.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.535\linewidth}
+    \AppTableCard[hkustnavy]{\texttt{gem5} \texttt{BaseCache} \& \texttt{MemCtrl} Microarchitectural Audit}{%
+      \fontsize{5.95pt}{6.95pt}\selectfont
+      \setlength{\tabcolsep}{1.50pt}%
+      \renewcommand{\arraystretch}{1.14}%
+      \begin{tabularx}{\linewidth}{@{}L{18.8mm} Y C{17.0mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Mechanism} & \textbf{\color{hkustnavy}Physical \texttt{gem5} Queueing \& Cache Behavior} & \textbf{\color{hkustnavy}Measured} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ \texttt{2-Way} L1D \&}\par \textbf{\texttt{8-Way} L2 Sets} & Path 1 ($94.7\%$) replays exact 64B block sequences (\texttt{A[11:6]} intact under $\pi_K$), preserving set-hash collisions & \PillGood{0.020 2-Way} \\
+        \textbf{2.\ Why \texttt{32.46\,$\mu$s}}\par \textbf{(Not $\sim$60\,ns)?} & Open-loop \texttt{PacketTraceGen} has 0 \texttt{ROB} stall backpressure; misses saturate 4 MSHRs + \texttt{ReadQ(32)}/\texttt{WriteQ(64)} & \PillInfo{Queue Backlog} \\
+        \rowcolor{hkustsoftteal!65}\textbf{3.\ Unified R/W}\par \textbf{\& \texttt{WriteQueue}} & Joint \texttt{(Op,Size,PC,RD)} preserves store$\to$load dirty coalescing across 8 writeback buffers (vs.\ \texttt{STM} $7.20\,\mu\text{s}$) & \PillGood{1.37\,$\mu$s MAE} \\
+        \rowcolor{micswarmbg!70}\textbf{4.\ Path-0 Dirty}\par \textbf{WB Storm (\texttt{631})} & $88\%$ Path-0 cold writes scatter 4B stores into \texttt{ReadExReq} RFOs + \texttt{WritebackDirty} watermarks ($38.28\,\mu\text{s}$) & \PillWarn{+54\% WB Lat} \\
+        \rowcolor{micswarmbg!55}\textbf{5.\ \texttt{FR-FCFS} Row}\par \textbf{Floor ($>4\,\text{KB}$)} & $5.3\%$ Path-0 page scatter + uniform $\mathrm{IC}{=}t$ loses open-row \texttt{tCAS} hits, lifting plateau $2.14\to 4.80\,\mu\text{s}$ & \PillWarn{4.80 vs 2.14} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-34 (TAB-RD — NEW A-TabRD-5): Per-App Residual Audit, gcc/Stencils & 1-vs-0 RD
+% -----------------------------------------------------------------------------
+\AppTag{TAB-RD}
+\begin{frame}[t]{A-34 $\cdot$ Per-App Residual Audit: Path-0 Accidental Hits, \texttt{gcc}/Stencils \& 1-vs-0-Based \texttt{RD}}
+\hypertarget{app:A34}{}
+\AppendixQABanner{Why did \texttt{Tab-RD} \emph{under-predict} L1 misses on \texttt{perlbench\_s} (\texttt{0.331} vs.\ \texttt{0.383}) and \texttt{imagick\_s} (\texttt{0.116} vs.\ \texttt{0.198}), why is suite MAE \texttt{0.020} vs.\ \texttt{0.142} per-app, and doesn't 1-based $\mathrm{RD}_1 \le 64$ vs.\ $\mathrm{RD}_0 \le 64$ skew \texttt{94.7\%}?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.45\linewidth}
+    \AppFigCard[micsteal]{Signed 12-App Residuals \& $\mathrm{RD}_1$ vs.\ $\mathrm{RD}_0$ Gap}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_tabrd_dq5_outliers_rdcap.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.535\linewidth}
+    \AppTableCard[hkustnavy]{Per-Cohort Residual \& Indexing Audit (Tables 3.5, 3.6, 3.9)}{%
+      \fontsize{5.95pt}{6.95pt}\selectfont
+      \setlength{\tabcolsep}{1.50pt}%
+      \renewcommand{\arraystretch}{1.14}%
+      \begin{tabularx}{\linewidth}{@{}L{18.8mm} Y C{17.0mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Cohort / Check} & \textbf{\color{hkustnavy}Root Cause \& Remedies} & \textbf{\color{hkustnavy}Audit} \\
+        \midrule
+        \rowcolor{hkustsoftblue!55}\textbf{1.\ \texttt{imagick} ($-.082$)}\par \textbf{\& \texttt{perl} ($-.052$)} & Path-0 ($\widehat{\mathrm{RD}}{>}64$) did not rejection-sample $\lfloor\tilde{A}_t/64\rfloor \notin \mathcal{S}_{t-1}$, creating occasional accidental stack hits & \PillInfo{Reject-Sample} \\
+        \rowcolor{hkustsoftteal!65}\textbf{2.\ \texttt{0.020} Curve vs.}\par \textbf{\texttt{0.142} 11-App MAE} & Table 3.5 takes cross-app geomean per size (signs cancel); Table 3.6 averages unsigned $|\mathrm{MR}-\mathrm{Ref}|$ ($0.142 < 0.177$ \texttt{HRD}) & \PillGood{9/12 Wins} \\
+        \textbf{3.\ Pointer / OO}\par {\color{micsgray}(\texttt{mcf, omnet, leela})} & Joint \texttt{(Op,Size,PC,RD)} captures irregular pointer chasing ($0.297$ vs.\ $0.283$ \texttt{mcf}; $0.343$ vs.\ $0.363$ \texttt{omnetpp}) & \PillGood{.014--.034 Err} \\
+        \rowcolor{micswarmbg!70}\textbf{4.\ \texttt{gcc} \& 3D}\par \textbf{Stencils} & \texttt{gcc} ($+.273$) over-samples thousands of AST \texttt{PC}s under $10\times$ i.i.d.\ sampling; \texttt{Tab-RD} still wins \textbf{3/4 stencils} vs.\ \texttt{HRD} & \PillWarn{PC / Tail Skew} \\
+        \rowcolor{hkustsoftteal!65}\textbf{5.\ 1-Based $\mathrm{RD}_1{\le}64$}\par \textbf{vs.\ $\mathrm{RD}_0{\le}64$} & Stack caps at 64 lines ($\mathrm{RD}_1{\le}64 \iff \mathrm{RD}_0{\le}63$); Table 3.9's $\mathrm{RD}_0{\le}64$ (65 lines $=94.7\%$) differs by \textbf{$<$0.2\,pp} ($\sim\!94.5\%$) & \PillGood{$<$0.2\,pp Gap} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}

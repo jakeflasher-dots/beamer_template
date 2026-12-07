@@ -1,0 +1,108 @@
+\SectionCoverSlide
+  {CATEGORY I\quad$\cdot$\quad HUMAN DETERMINED Q\&A}
+  {Human Determined Q\&A}
+  {{\bfseries\color{hkustnavy}Real Committee Questions Asked by Human Reviewers}\\[3.2pt]{\fontsize{8.3pt}{11.5pt}\selectfont\color{micsmuted}Self-Explanatory Audit Tables + 60--120s Verbal Answers}}
+\SetSectionTag{HUMAN DETERMINED Q\&A}
+
+\QAEntry
+  {DQ-1: \code{GPUsim} Locality Baseline Fairness}
+  {In the \code{GPUsim} locality comparison across \code{Whole-Line}, \code{Warp-Tick}, and \code{Sectored HOTL}, how is using flat \code{128B} fair? Shouldn't we change baseline cacheline sizes (\code{32B}, \code{64B}, \code{128B}) and run individual simulations for each?}
+  {%
+    \fontsize{7.5pt}{9.1pt}\selectfont\setlength{\tabcolsep}{2.1pt}\renewcommand{\arraystretch}{1.28}%
+    \begin{tabularx}{\linewidth}{@{}P{20.8mm} P{13.6mm} P{14.8mm} P{10.2mm} P{13.2mm} P{12.6mm} P{13.6mm} P{13.6mm} Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Method / Variant} &
+      \QAThdr{Line \& Tags} &
+      \QAThdr{Sector State} &
+      \QAThdr{Clock} &
+      \QAThdr{Passes} &
+      \QAThdr{Trace ($c=2$)} &
+      \QAThdr{128B MAE} &
+      \QAThdr{32B MAE} &
+      \QAThdr{Fairness Verdict \& Mechanism} \\
+      \midrule
+      \textbf{\code{Whole-Line 128B}} (Unsectored) &
+      \code{128B} line ($c$ tags) &
+      Implicit $v=\texttt{1111}$ &
+      Vol.\ $V_t$ &
+      $1$ or $21$ &
+      \textcolor{micscrimson}{\textbf{$-41.7\text{ pp}$}} ($6/12$) &
+      $0.84 / 0.79\text{ pp}$ \textit{(128B)} &
+      Biased ($v=\texttt{1111}$) &
+      Fabricates sibling hits on $\langle A_0,B_0,C_0,A_0,A_1\rangle$. \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{Flat-32B}} (Equal Bytes $C$) &
+      \code{32B} line ($4c$, \textbf{$4\times$ tags}) &
+      $1$ bit / \code{32B}-line tag &
+      \code{32B} Vol. &
+      $1$ or $21$ &
+      \textcolor{micscrimson}{\textbf{$-25.0\text{ pp}$}} ($8/12$) &
+      N/A (\code{32B}) &
+      Biased ($\pm$ signs) &
+      Misses \code{128B} line-tag starvation \& sibling MRU refresh. \\
+      \textbf{\code{Flat-32B}} (Equal Tags $c$) &
+      \code{32B} line ($c$, \textbf{$C/4$ bytes}) &
+      $1$ bit / \code{32B}-line tag &
+      \code{32B} Vol. &
+      $1$ or $21$ &
+      Fails dense warps &
+      N/A (\code{32B}) &
+      Biased ($4\times$ loss) &
+      Self-evicts contiguous \code{128B} warps ($\langle A_{0..3},A_0\rangle$, $c=2$). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Multi-Line / \code{HRD}} (\code{32B+64B+128B}) &
+      Separate $4c,2c,c$ &
+      Uncoupled runs &
+      Volume &
+      $3$ or $63$ &
+      Fails Type~II refill &
+      Exact on \code{128B} &
+      Breaks Thm.~5.5.1 &
+      On $\langle A_0,B_0,C_0,A_2,A_0\rangle$ ($c=2$), $\mathrm{RD}=(3,3,0)$ say HIT; HW MISSES. \\
+      \textbf{\code{Naive Warp-Tick}} ($\Delta t = 1$) &
+      \code{128B} line ($c$ tags) &
+      Coupled / uncoupled &
+      \textbf{Tick $\Delta t=1$} &
+      $1$ ($+1.6\%$) &
+      \textcolor{micscrimson}{\textbf{$-25.0\text{ pp}$}} ($8/12$) &
+      \textcolor{micscrimson}{\textbf{$15.65 / 19.56\text{ pp}$}} &
+      \textcolor{micscrimson}{\textbf{$16.72 / 18.17\text{ pp}$}} &
+      Breaks $fp(1)=1$ ($b_r>1$); \code{32B} raises $b_r$ ($1\to 4..32$), worsening error. \\
+      \rowcolor{micssoftteal!80}
+      \textbf{\color{micsteal!90!black}\code{Sectored HOTL} --- Ours} &
+      \textbf{\code{128B} line ($c$ tags)} &
+      \textbf{$4\times\code{32B}$ coupled} &
+      \textbf{Vol.\ $V_t$} &
+      \textbf{$1$ pass} ($+2\%$) &
+      \textbf{\color{micsteal!90!black}$0.0\text{ pp}$} ($91.7\%$) &
+      \textbf{\color{micsteal!90!black}$0.84 / 0.79\text{ pp}$} &
+      \textbf{\color{micsteal!90!black}$0.44 / 0.41\text{ pp}$} &
+      \textbf{Matches sectored LRU within $0.30$--$0.40\text{ pp}$ band in $<2\text{ s}$ ($\sim 6\%$ for $G=3$).} \\
+      \textbf{Exact Sectored LRU} (Fenwick) &
+      \code{128B} line ($c$ tags) &
+      $4\times\code{32B}$ coupled &
+      Exact stack &
+      $1$ ($10$--$20\times$) &
+      $0.0\text{ pp}$ (Oracle) &
+      $0.00\text{ pp}$ (Oracle) &
+      $0.00\text{ pp}$ (Oracle) &
+      Offline ground-truth oracle ($+1.5$--$3.1\text{ h}$); $500\times+$ too slow online. \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Individual Cache Sims} (Fixed-$C$) &
+      \code{128B} + set + \code{.EF} &
+      $4\times\code{32B}$ + MSHR &
+      Cycle / Evt &
+      \textbf{$21\times G$} &
+      $0.0\text{ pp}$ &
+      $0.00\text{ pp}$ / pt &
+      $6.07\% / 1.70\%$ \code{NCU} &
+      $36\text{ min}$--$2+\text{ h}$ sweep; run \textit{after} \code{HOTL} picks top $1$--$2$ Pareto knees. \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Every unsectored size (\code{128B}, \code{32B}, \code{HRD}) violates coupled tag-sector eviction, and \code{Warp-Tick} errs by \hl{$15.65$--$19.56\text{ pp}$} even on matched flat \code{128B} lines.}
+  {That fairness question goes right to the physical structure of modern GPU caches. From Volta through Blackwell, NVIDIA L1 and L2 caches are neither flat 128-byte caches nor flat 32-byte caches: hardware allocates and evicts shared 128-byte-line tags ($c = C / 128\text{B}$) to cut tag SRAM area fourfold, while demand-fetching four independent 32-byte sectors with zero sibling over-fetch.\par\vspace{1.4mm}%
+  Changing an unsectored baseline's block size cannot capture that coupled state. Unsectored 128-byte lines assume all four sectors are valid ($v = \texttt{1111}$), fabricating sibling hits for a $-41.7$ percentage-point error on our worked trace. Equal-byte flat 32-byte lines silently quadruple tag count to $4c$, missing 128-byte line-tag starvation ($-25.0$ points) and sibling MRU refresh, whereas $c$-tag flat 32-byte lines lose fourfold byte capacity ($C/4$) and self-evict contiguous coalesced warps. Even running 32-byte, 64-byte, and 128-byte \code{HRD} stacks together fails Theorem~5.5.1 on $\langle A_0, B_0, C_0, A_2, A_0 \rangle$ at $c=2$: all three marginal distances predict a hit after $C_0$ evicts tag $A$ and $A_2$ reloads only sector 2, yet hardware misses on $A_0$.\par\vspace{1.4mm}%
+  \code{Warp-Tick} ($\Delta t = 1$) is not failing from a block-size mismatch either. On strictly matched flat 128-byte lines across all 625 workloads with zero sectoring, \code{Warp-Tick} still errs by $15.65$ to $19.56$ points versus $0.84$ and $0.79$ for ours, and loses $25.0$ points on the coupled trace. Shrinking blocks to 32 bytes raises warp burst multiplicity $b_r$ from $1$ to $4\text{--}32$, further violating \code{HOTL} unit slope $fp(1)=1$.\par\vspace{1.4mm}%
+  Running 21 individual sectored simulations gives $0.00$ offline error at $21\times$ replay cost, whereas one-pass \code{Sectored HOTL} reaches $0.34$ to $0.44$ points---inside our $0.30\text{--}0.40$ point coalescing bound---at $2\%$ overhead, under 2 seconds on 12 threads, or about $6\%$ with 3 parallel shadow tables across 3 unbuilt tag-to-sector ratios instead of 63 replays.}

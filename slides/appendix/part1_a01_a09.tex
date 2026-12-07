@@ -1,0 +1,501 @@
+% =============================================================================
+% Visual Q&A Appendix Slice 1: Slides A-01 .. A-12 (PDF Pages 139 .. 150)
+% Cross-Thesis & Chair Primers (A-01..A-07) + Part I: GPUsim (A-08..A-12)
+% Strictly ZERO footnotes, ZERO bottom strips, exact 12 Beamer frames.
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% A-01 (CROSS-THESIS): End-to-End Preprocessing, Replay & Break-Even
+% -----------------------------------------------------------------------------
+\AppTag{CROSS-THESIS}
+\begin{frame}[t]{A-01 $\cdot$ End-to-End Preprocessing Cost, Replay Speedup \& Break-Even ($n_{\mathrm{break}}$)}
+\hypertarget{app:A01}{}
+\AppendixQABanner{Once trace capture, neural or convex preprocessing, and warmup are included, when does each framework (\texttt{GPUsim}, \texttt{Tab-RD}, \texttt{VitaBeta}) break even across an $N$-configuration architectural sweep?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.445\linewidth}
+    \AppFigCard[micsteal]{Cumulative DSE Wall-Clock Hours vs.\ Sweep Size $N$}{%
+      \includegraphics[width=0.99\linewidth,height=56.0mm,keepaspectratio]{\AppFigDir/fig_app_a01_breakeven.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.54\linewidth}
+    \AppTableCard[hkustnavy]{End-to-End Amortization Audit Across All Three Thesis Pillars}{%
+      \setlength{\tabcolsep}{1.2pt}%
+      \renewcommand{\arraystretch}{1.06}%
+      \fontsize{6.25pt}{7.20pt}\selectfont%
+      \begin{tabularx}{\linewidth}{@{}L{12.6mm} L{13.4mm} L{10.4mm} L{12.6mm} C{12.8mm} Y@{}}
+        \toprule
+        \textbf{Pillar} & \textbf{1-Time Prep} & \textbf{Per-Cfg} & \textbf{Replay Gain} & \textbf{Break-Even} & \textbf{Regime} \\
+        \midrule
+        \rowcolor{hkustsoftteal!75}\textbf{GPUsim}\par \textit{(12T)} & \textbf{$\sim$8.3h} \texttt{NVBit}\par \textcolor{micsgray}{(shared)} & \textbf{101.9s}\par \textcolor{micsgray}{(0.028h)} & \textbf{21.3$\times$} MICRO'25\par \textbf{573$\times$} NCU & \PillGood{n = 1} & Multi-SM GPU \& online \texttt{HOTL} \\
+        \arrayrulecolor{micsborder}\midrule
+        \rowcolor{hkustsoftteal!55}\textbf{VitaBeta-$\bm{\beta}$}\par \textit{(1D-TV)} & \textbf{4.42h} CPU\par \textcolor{micsgray}{(\textbf{0h} GPU)} & \textbf{0.91h} ($4\times$)\par 0.38h ($10\times$) & \textbf{3.8--9.2$\times$}\par vs.\ ChampSim & \PillGood{n = 1--2} & Long-trace OoO CPU (0h GPU) \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{VitaBeta-$\bm{\alpha}$}\par \textit{(Frozen IF)} & \textbf{4.92h}\par \textcolor{micsgray}{(+0.5h GPU)} & \textbf{0.91h} ($4\times$)\par 0.38h ($10\times$) & \textbf{3.9--9.2$\times$}\par vs.\ ChampSim & \PillGood{n = 2} & Oscillatory \& prefetch DSE \\
+        \arrayrulecolor{micsborder}\midrule
+        \textcolor{micsgray}{\textbf{VitaBeta}}\par \textcolor{micsgray}{\textit{(SFT Abl.)}} & \textcolor{micsgray}{\textbf{40.42h}}\par \textcolor{micsgray}{(36.9h GPU)} & \textcolor{micsgray}{0.91h ($4\times$)}\par \textcolor{micsgray}{0.63h ($8\times$)} & \textcolor{micsgray}{3.9$\times$ ($4\times$)} & \PillBad{n = 10} & \textcolor{micsgray}{Per-trace SFT baseline} \\
+        \arrayrulecolor{micsborder}\midrule
+        \rowcolor{hkustsoftblue!60}\textbf{Tab-RD}\par \textit{(GPT-2+RD)} & \textbf{2h 43m}\par \textcolor{micsgray}{(A100)} & \textbf{1M} reqs\par \textcolor{micsgray}{($10\times$ len)} & \textbf{10$\times$} shorter\par \textcolor{micsgray}{(0s vendor)} & \PillInfo{n=1} \PillWarn{60--100} & IP-bound / open \texttt{gem5} \\
+        \arrayrulecolor{black}\bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-02 (CROSS-THESIS): Engine Throughput & 770-Workload Error Scope
+% -----------------------------------------------------------------------------
+\AppTag{CROSS-THESIS}
+\begin{frame}[t]{A-02 $\cdot$ Engine Throughput (\texttt{KIPS} vs.\ Effective \texttt{MIPS}) \& \texttt{770}-Workload Error Audit}
+\hypertarget{app:A02}{}
+\AppendixQABanner{Why does \texttt{GPUsim} run at \texttt{552.6 KIPS} while \texttt{VitaBeta} reaches \texttt{$\sim$1.7 MIPS} effective throughput, and where across all \texttt{770} evaluated workloads (\texttt{625} GPU + \texttt{133} CPU + \texttt{12} \texttt{SPEC17}) does simulation error exceed \texttt{10\%}?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.44\linewidth}
+    \AppFigCard[micsteal]{Throughput Scaling \& Scope Parity}{%
+      \centering\includegraphics[width=0.99\linewidth,height=58.0mm,keepaspectratio]{\AppFigDir/fig_app_a02_throughput_scope.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.545\linewidth}
+    \AppTableCard[hkustnavy]{Complete 770-Workload Validation Scope \& $>10\%$ Edge-Regime Audit}{%
+      \setlength{\tabcolsep}{1.7pt}%
+      \renewcommand{\arraystretch}{1.20}%
+      \fontsize{6.40pt}{7.55pt}\selectfont%
+      \begin{tabularx}{\linewidth}{@{}L{14.2mm} L{18.2mm} L{16.8mm} L{14.2mm} Y@{}}
+        \toprule
+        \textbf{Pillar} & \textbf{Headline Error} & \textbf{$>10\%$ Tail} & \textbf{Root Cause} & \textbf{Mitigation} \\
+        \midrule
+        \textbf{GPUsim}\par 625 wklds\par \PillInfo{17.7M op/s} &
+        \textbf{9.20\%} SM86 / \textbf{9.94\%} SM120 IPC; \textbf{0.41 pp} MRC\par \PillGood{$<$10\% Core} &
+        Boost \textbf{16.5\%}; \texttt{FI} \textbf{14.1\%}; \texttt{CUTLASS} \textbf{16.4\%}; 96M \textbf{17.0\%} &
+        Clock drift; async \texttt{TMA} \& 96M L2 cliff &
+        Lock clocks; dual-issue + \texttt{HtoD} warm \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{VitaBeta}\par 133 traces\par \PillInfo{$\sim$1.7 MIPS} &
+        \textbf{3.46--5.47\%} 1C IPC; \textbf{1.06\%} $\Delta$IPC; \textbf{9.57\%} 4C\par \PillGood{$\tau = 1.00$} &
+        \texttt{Server} $10\times$ TLB (\textbf{30.5--40.1\%}); \texttt{LU} \texttt{MESI} (\textbf{37.5\%}) &
+        Sparse page walks; \texttt{LU} wavefronts &
+        Cap $\rho \le 4\times$ or add \texttt{TLB} / \texttt{MESI} anchor \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{Tab-RD}\par 12 \texttt{SPEC17}\par \PillInfo{10$\times$ uncore} &
+        \textbf{0.020} L1 MAE; \textbf{2.72\,$\mu$s} $\le$2KB lat MAE\par \PillGood{0 IP Leak} &
+        \texttt{deepsjeng\_s} (\textbf{0.879}); $>4$\,KB L2 (\textbf{+18.1\%}) &
+        \texttt{Addr}$\to$\texttt{RD} bias; $\mathrm{RD}{\le}64$ cap &
+        \texttt{Op, Size, PC, RD} + Fenwick log-\texttt{RD} \\
+        \arrayrulecolor{black}\bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-03 (CROSS-THESIS): Worked rt_t vs RD_t & Cross-Domain Matrix
+% -----------------------------------------------------------------------------
+\AppTag{CROSS-THESIS}
+\begin{frame}[t]{A-03 $\cdot$ Worked $rt_t$ vs.\ $\mathrm{RD}_t$ Walkthrough (Table 2.1) \& Cross-Domain Limits}
+\hypertarget{app:A03}{}
+\AppendixQABanner{How do forward reuse time ($rt_t$) and stack reuse distance ($\mathrm{RD}_t$) differ step-by-step on the same trace, and why cannot \texttt{Tab-RD}, \texttt{VitaBeta}, and \texttt{GPUsim} simply swap domains?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.44\linewidth}
+    \AppFigCard[micsteal]{Reuse Time vs.\ Stack Distance}{%
+      \centering\includegraphics[width=0.99\linewidth,height=58.0mm,keepaspectratio]{\AppFigDir/fig_app_a03_rt_vs_rd.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.545\linewidth}
+    \AppTableCard[hkustnavy]{Table 2.1 $\langle A,B,C,A,B,D,A,C\rangle$ ($rt_0 = \Delta t - 1$, $\mathrm{RD}_0 < C$)}{%
+      \setlength{\tabcolsep}{1.35pt}%
+      \renewcommand{\arraystretch}{1.06}%
+      \fontsize{6.15pt}{7.15pt}\selectfont%
+      \begin{tabularx}{\linewidth}{@{}c c c l l l c Y@{}}
+        \toprule
+        $\bm{t}$ & \textbf{Blk} & \textbf{Prev} & $\bm{rt_0}$ & \textbf{Intervening} & \textbf{LRU Stack} & $\bm{\mathrm{RD}_0}$ & \textbf{LRU Verdict} \\
+        \midrule
+        \textcolor{micsgray}{1..3} & \textcolor{micsgray}{$A,B,C$} & \textcolor{micsgray}{---} & \textcolor{micsgray}{$\infty$} & \textcolor{micsgray}{$\emptyset$} & \textcolor{micsgray}{$[C,B,A]$} & \textcolor{micsgray}{$\infty$} & \textcolor{micsgray}{3 cold misses} \\
+        \textbf{4} & $\bm{A}$ & 1 & \textbf{2} & $\{B,C\}$ & $[A,C,B]$ & \textbf{2} & $C{=}2$ Miss, $C{=}3$ Hit \\
+        \textcolor{micsgray}{5,6} & \textcolor{micsgray}{$B,D$} & \textcolor{micsgray}{2,---} & \textcolor{micsgray}{2,$\infty$} & \textcolor{micsgray}{$\{C,A\},\emptyset$} & \textcolor{micsgray}{$[D,B,A,C]$} & \textcolor{micsgray}{2,$\infty$} & \textcolor{micsgray}{$B$ $\mathrm{RD}_0{=}2$; $D$ cold} \\
+        \textbf{7} & $\bm{A}$ & 4 & \textbf{2} & $\{B,D\}$ & $[A,D,B,C]$ & \textbf{2} & Same $rt_0{=}2$, set $\{B,D\}$ \\
+        \rowcolor{hkustsoftteal!75}\textbf{8} & $\bm{C}$ & 3 & \textbf{4} & $\{A,B,D\}$ & $[C,A,D,B]$ & \textbf{3} & \PillGood{$\mathrm{RD}_0{=}3 < rt_0{=}4$} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+    \vspace{1.1mm}
+    \AppTableCard[micscrimson]{Cross-Domain Failure Audit: Why Methods Cannot Swap Domains}{%
+      \setlength{\tabcolsep}{1.55pt}%
+      \renewcommand{\arraystretch}{1.14}%
+      \fontsize{6.30pt}{7.35pt}\selectfont%
+      \begin{tabularx}{\linewidth}{@{}L{17.8mm} Y C{16.8mm}@{}}
+        \toprule
+        \textbf{Domain Swap} & \textbf{Broken Hardware Invariant} & \textbf{Verdict} \\
+        \midrule
+        \textbf{Tab-RD} $\to$ CPU/GPU & 1024-tok cap misses 32-lane warps \& 250M \texttt{ROB} ($\sim$3h/trace) & \PillBad{Window Cap} \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{VitaBeta} $\to$ IP/GPU & Real trace leaks \texttt{x86} IP; warp cuts break CTA barriers \& L2 atomics & \PillBad{IP / Barrier} \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{GPUsim} $\to$ IP/CPU & \texttt{NVBit} leaks binary; \texttt{HOTL} lacks OoO \texttt{ROB}, branch \& \texttt{DDR} timing & \PillBad{No OoO ROB} \\
+        \arrayrulecolor{black}\bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-04 (CROSS-THESIS): Practitioner Decision Guide & Composition
+% -----------------------------------------------------------------------------
+\AppTag{CROSS-THESIS}
+\begin{frame}[t]{A-04 $\cdot$ Practitioner Decision Guide (Table 6.2) \& Orthogonal Composition}
+\hypertarget{app:A04}{}
+\AppendixQABanner{Which framework should an architect select under concrete IP, trace-length, and hardware-sweep requirements, and how do these methods compose with orthogonal sampling tools?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.44\linewidth}
+    \AppFigCard[micsteal]{Multiplicative Speedup Stacking Across Orthogonal Layers}{%
+      \includegraphics[width=0.99\linewidth,height=56.0mm,keepaspectratio]{\AppFigDir/fig_app_a04_composition.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.545\linewidth}
+    \AppTableCard[hkustnavy]{Practitioner Matrix (Table 6.2 \& \S6.4 Extensions)}{%
+      \setlength{\tabcolsep}{1.7pt}%
+      \renewcommand{\arraystretch}{1.16}%
+      \fontsize{6.25pt}{7.35pt}\selectfont%
+      \begin{tabularx}{\linewidth}{@{}L{16.2mm} L{14.8mm} L{14.8mm} L{12.6mm} Y@{}}
+        \toprule
+        \textbf{Scenario} & \textbf{Swept Knobs} & \textbf{Method} & \textbf{Speedup} & \textbf{Validated Accuracy} \\
+        \midrule
+        \textbf{1.\ IP Restriction}\par {\color{micsgray}(Cross-vendor)} & Uncore L1/L2, MSHR, DDR3 & \textbf{Tab-RD}\par ($\mathrm{RD} \le 64$) & \textbf{10$\times$} len\par \PillInfo{N = 1 IP} & \textbf{0.020} L1 MAE; \textbf{1.37\,$\mu$s} $\le$1KB lat \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{2.\ 1C OoO CPU}\par {\color{micsgray}(\texttt{ChampSim})} & Prefetchers, ROB, caches & \textbf{VitaBeta}\par ($4\times$--$10\times$) & \textbf{3.9--9.2$\times$}\par \PillGood{n = 1--2} & \textbf{4.3--5.5\%} IPC; \textbf{1.06\%} $\Delta$IPC ($\tau{=}1$) \\
+        \arrayrulecolor{micsborder}\midrule
+        \rowcolor{hkustsoftteal!65}\textbf{3.\ 4C Full-Sys}\par {\color{micsgray}(\texttt{Ruby MESI})} & Shared LLC, MESI, NoC & \texttt{LoopPoint} $\times$\par \textbf{VitaBeta} & \textbf{23.91$\times$}\par {\color{micsgray}($5.55\times$)} & \textbf{9.57\%} 4C IPC across 7 \texttt{NPB} apps \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{4.\ Multi-SM GPU}\par {\color{micsgray}(SM86 / SM120)} & SMSPs, Tensor, L1/SMEM/L2 & \textbf{GPUsim}\par {\color{micsgray}(+\S6.4 wave)} & \textbf{21.3$\times$}\par {\color{micsgray}(100$\times$+)} & \textbf{9.20 / 9.94\%} IPC; \textbf{1.70\%} L1 hit \\
+        \arrayrulecolor{micsborder}\midrule
+        \rowcolor{hkustsoftteal!65}\textbf{5.\ Online GPU}\par \textbf{Sectored MRC} & L1--L2 curve\par {\color{micsgray}(128B--128M)} & \textbf{Sectored}\par \textbf{HOTL} & \textbf{10--20$\times$}\par {\color{micsgray}($\mathcal{O}(1)$/acc)} & \textbf{0.44 / 0.41 pp} MRC \PillGood{0 Viol.} \\
+        \arrayrulecolor{black}\bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-05 (CROSS-THESIS — NEW A-CT1): Unified Locality Thesis vs. Pairwise Swap
+% -----------------------------------------------------------------------------
+\AppTag{CROSS-THESIS}
+\begin{frame}[t]{A-05 $\cdot$ Unified Locality Thesis vs.\ Pairwise Replacement \& Composition Boundaries}
+\hypertarget{app:A05}{}
+\AppendixQABanner{Are \texttt{GPUsim}, \texttt{Tab-RD}, and \texttt{VitaBeta} one unified thesis or three separate papers---and can you swap \texttt{Tab-RD} into \texttt{ChampSim}, run \texttt{VitaBeta} on GPU warps, or embed \texttt{HOTL} inside \texttt{Tab-RD}?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.455\linewidth}
+    \AppFigCard[micsteal]{Regime Phase Map \& Swap vs.\ Composition Matrix}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_act1.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.53\linewidth}
+    \AppTableCard[hkustnavy]{Pairwise Swap Failure Modes vs.\ Orthogonal Compositions (Ch.\ 6 \S6.3--6.4)}{%
+      \setlength{\tabcolsep}{1.5pt}%
+      \renewcommand{\arraystretch}{1.14}%
+      \fontsize{6.05pt}{7.05pt}\selectfont%
+      \begin{tabularx}{\linewidth}{@{}L{22.8mm} C{15.8mm} Y@{}}
+        \toprule
+        \textbf{Pairing / Composition} & \textbf{Verdict} & \textbf{Governing Microarchitectural Mechanism} \\
+        \midrule
+        \textbf{\texttt{Tab-RD} $\to$ \texttt{ChampSim}}\par {\color{micsgray}(or \texttt{GPUsim})} & \PillBad{Impossible} & 11-column memory trace omits opcodes, branches, and register IDs needed for \texttt{ROB} / SIMT scoreboarding \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{\texttt{VitaBeta} $\to$ GPU Warps}\par {\color{micsgray}(Intra-CTA loops)} & \PillBad{Impossible} & Dropping warp loop iterations deadlocks \texttt{BAR.SYNC} barriers and breaks 4-bit sector \texttt{MSHR} coalescing \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{\texttt{HOTL} Hist.\ $\to$ \texttt{Tab-RD}}\par {\color{micsgray}(No 64-slot stack)} & \PillBad{Impossible} & Aggregate \texttt{MRC} loses per-step 64-slot stack order $\mathcal{S}_{t-1}[\mathrm{RD}_t]$ needed for next-address decode \\
+        \arrayrulecolor{micsborder}\midrule
+        \rowcolor{hkustsoftteal!75}\textbf{\texttt{LoopPoint} $\times$ \texttt{VitaBeta}}\par {\color{micsgray}(4-Core \texttt{gem5})} & \PillGood{23.91$\times$ Meas.} & Outer region clustering ($4.31\times$) multiplies intra-region phase pruning ($5.55\times$) on \texttt{Ruby MESI} \\
+        \arrayrulecolor{micsborder}\midrule
+        \rowcolor{hkustsoftblue!60}\textbf{\texttt{PELT} + \texttt{HOTL} + \texttt{GPUsim}}\par {\color{micsgray}(CTA-wave stack)} & \PillGood{100$\times$+ Stack} & \texttt{AR(1)-PELT} prunes repetitive CTA waves while \texttt{HOTL} $vt(C_{\mathrm{L2}})$ warms shared L2 instantly (\S6.4.3) \\
+        \arrayrulecolor{black}\bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-06 (CHAIR PRIMER — NEW A-BC1): Virtual Page Walks, VIPT 48 KB L1D & MESI
+% -----------------------------------------------------------------------------
+\AppTag{CHAIR PRIMER}
+\begin{frame}[t]{A-06 $\cdot$ Chair Primer: Virtual Page Walks (\texttt{TLB}), \texttt{VIPT} \texttt{48\,KB} L1D \& \texttt{MESI} vs.\ GPU}
+\hypertarget{app:A06}{}
+\AppendixQABanner{For non-specialists: what physically happens during a virtual-to-physical \texttt{TLB} miss, why is Sunny Cove's L1D \texttt{48\,KB} (12-way), and why do multi-core CPUs need \texttt{MESI} coherence while GPUs do not?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.46\linewidth}
+    \AppFigCard[micsteal]{Virtual Radix Walk ($\sim$236c), \texttt{VIPT} L1D \& Coherence}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_abc1.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.525\linewidth}
+    \AppTableCard[hkustnavy]{Hardware Translation, \texttt{VIPT} Cache Geometry \& Coherence Primer}{%
+      \setlength{\tabcolsep}{1.55pt}%
+      \renewcommand{\arraystretch}{1.18}%
+      \fontsize{6.10pt}{7.15pt}\selectfont%
+      \begin{tabularx}{\linewidth}{@{}L{22.6mm} C{15.8mm} Y@{}}
+        \toprule
+        \textbf{Hardware Structure} & \textbf{Latency / Rule} & \textbf{Plain-English Physical Mechanism} \\
+        \midrule
+        \rowcolor{hkustsoftblue!55}\textbf{L1 \texttt{DTLB} (64) /}\par \textbf{L2 \texttt{STLB} (1,536)} & \PillGood{1c / $\sim$7c Hit} & Caches $4\,\text{KB}$ ($6\,\text{MB}$ span) and $2\,\text{MB}$ page translations; $>99\%$ hit rate in steady loops \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{4-Level \texttt{x86-64}}\par \textbf{Page-Table Walk} & \PillWarn{$\sim$236c Stall} & 4 chained memory reads (\texttt{CR3}$\to$\texttt{PML4}$\to$\texttt{PDPT}$\to$\texttt{PD}$\to$\texttt{PT}) triggered by JVM GC pointer chasing \\
+        \arrayrulecolor{micsborder}\midrule
+        \rowcolor{hkustsoftteal!65}\textbf{Sunny Cove \texttt{48\,KB}}\par \textbf{12-Way \texttt{VIPT} L1D} & \PillInfo{4\,KB / Way} & $64\text{ sets}\times 64\text{B}=4\,\text{KB}$; index bits \texttt{[11:6]} sit inside the untranslated page offset for parallel lookup \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{CPU \texttt{Ruby MESI} vs.}\par \textbf{GPU \texttt{L1TEX} + L2} & \PillInfo{Dir.\ vs.\ Sync} & 4--64 CPU cores invalidate per-64B sharers; 170 GPU SMs avoid directory storms via barrier sync \& L2 write-validate \\
+        \arrayrulecolor{black}\bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-07 (CHAIR PRIMER — NEW A-BC2): Causal GPT-2 vs. Bidirectional Router & Metrics
+% -----------------------------------------------------------------------------
+\AppTag{CHAIR PRIMER}
+\begin{frame}[t]{A-07 $\cdot$ Chair Primer: Causal \texttt{GPT-2} vs.\ Bidirectional \texttt{ImputeFormer} \& Fair Metrics}
+\hypertarget{app:A07}{}
+\AppendixQABanner{Why does \texttt{Tab-RD} use a causal \texttt{GPT-2} decoder while \texttt{VitaBeta} uses a bidirectional router Transformer (or 0-GPU taut-string), and why switch between geometric mean, harmonic mean, \texttt{pp MAE}, and percent error?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.46\linewidth}
+    \AppFigCard[micsteal]{Forward Generation vs.\ Offline Denoising \& Fair Metrics}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_abc2.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.525\linewidth}
+    \AppTableCard[hkustnavy]{Transformer Masking Direction \& Zero-Denominator-Safe Aggregation}{%
+      \setlength{\tabcolsep}{1.45pt}%
+      \renewcommand{\arraystretch}{1.18}%
+      \fontsize{6.10pt}{7.15pt}\selectfont%
+      \begin{tabularx}{\linewidth}{@{}L{22.8mm} C{17.8mm} Y@{}}
+        \toprule
+        \textbf{Design / Metric Choice} & \textbf{Governing Law} & \textbf{Why Required for Scientific Fairness} \\
+        \midrule
+        \rowcolor{hkustsoftblue!55}\textbf{\texttt{Tab-RD}: Causal \texttt{GPT-2}}\par {\color{micsgray}(+ 64-Slot Stack)} & \PillGood{Forward Gen.} & Generates $t{+}1$ strictly from $\le t$; symbolic \texttt{RD} prevents teacher-forced 64B address drift in open-loop rollouts \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{\texttt{VitaBeta}: Bidir.\ $\mathcal{O}(WC)$}\par {\color{micsgray}(or 0-GPU \texttt{1D-TV})} & \PillGood{Offline $W{=}512$} & Sees past \& future instructions via $C{=}8$ routers ($64\times$ cheaper than $\mathcal{O}(W^2)$) with $15\%$ masked pre-training \\
+        \arrayrulecolor{micsborder}\midrule
+        \rowcolor{hkustsoftteal!65}\textbf{Geomean (Speedup) vs.}\par \textbf{Harmonic Mean (IPC)} & \PillInfo{Cycle-Exact} & Geomean is baseline-invariant for ratios; equal-instruction slices average IPC via harmonic mean ($\sum N / \sum C$) \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{\texttt{pp MAE} (Ch.\ 3, 5) vs.}\par \textbf{\texttt{\% APE} (Ch.\ 4)} & \PillGood{0-Denom.\ Safe} & At 8--16\,KB L1 ($\mathrm{MR}{=}0.000$), a $0.001$ miss would yield infinite $\%$ error; \texttt{pp MAE} ($0.020$, $<\!0.5$\,pp) stays exact \\
+        \arrayrulecolor{black}\bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-08 (GPUSIM — DQ-1 FLAGSHIP): Locality Baseline Fairness Audit
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-08 $\cdot$ \texttt{GPUsim} Locality Baseline Fairness: Unsectored \texttt{32B/128B} vs.\ Sectored \texttt{HOTL}}
+\hypertarget{app:A08}{}
+\AppendixQABanner{Why not model GPU caches as unsectored \texttt{32B}, \texttt{64B}, or \texttt{128B} LRU lines under equal-byte or equal-tag normalization---or run individual cache simulations per size---instead of coupled sectored \texttt{HOTL}?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.432\linewidth}
+    \AppFigCard[micsteal]{Sectored MRC \& Baseline Fairness Audit}{%
+      \centering\includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_a05_dq1_fairness.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.553\linewidth}
+    \AppTableCard[hkustnavy]{Apples-to-Apples Fairness \& Cost Audit (7 Locality \& Replay Schemes)}{%
+      \setlength{\tabcolsep}{1.15pt}%
+      \renewcommand{\arraystretch}{0.92}%
+      \fontsize{5.65pt}{6.45pt}\selectfont%
+      \begin{tabularx}{\linewidth}{@{}L{13.4mm} Y L{14.4mm} C{15.2mm} C{17.2mm}@{}}
+        \toprule
+        \textbf{Scheme} & \textbf{Tag \& Sector Model} & \textbf{MRC Error (pp)} & \textbf{Cost/Acc} & \textbf{Verdict} \\
+        \midrule
+        \textbf{Warp-Tick}\par {\color{micsgray}($\Delta t{=}1$)} & $c$ line tags + $4{\times}32\text{B}$; 1 tick/burst & \textbf{16.72 / 18.17} Sec\par {\color{micsgray}($38\text{--}44\times$ err)} & $\mathcal{O}(1)$/acc\par {\color{micsgray}(+2\%)} & \PillBad{Burst Collapse} \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{Warp-Tick}\par {\color{micsgray}(128B Ctrl)} & Unsectored 128B lines; tick collapse & \textbf{15.65 / 19.56} Ln\par {\color{micsgray}(vs.\ 0.84/0.79)} & $\mathcal{O}(1)$/acc\par {\color{micsgray}(+2\%)} & \PillBad{19--25x Worse} \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{Flat-128B}\par {\color{micsgray}(Whole-Line)} & $c$ line tags, $v{=}\texttt{1111}$ (false sib hits) & \textbf{41.7} sec ($c{=}2$)\par {\color{micsgray}0.84/0.79 ln} & $\mathcal{O}(1)$/acc\par {\color{micsgray}(+2\%)} & \PillBad{No Sector Bits} \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{Flat-32B /}\par {\color{micsgray}Indep.\ HRD} & $4c$ bogus tags or $C/4$ byte loss & \textbf{25.0} sec ($c{=}2$)\par {\color{micsgray}(41.7 vs.\ 66.7\%)} & $\mathcal{O}(1)$/acc\par {\color{micsgray}(+2\%)} & \PillBad{Uncoupled Tags} \\
+        \arrayrulecolor{micsborder}\midrule
+        \rowcolor{hkustsoftteal!85}\textbf{Sectored}\par \textbf{HOTL (Ours)} & \textbf{$c$ 128B + $4{\times}32\text{B}$ coupled, vol $V_t$} & \textbf{0.44 / 0.41} Sec\par \textbf{0.84 / 0.79} Ln & \textbf{$\bm{\mathcal{O}(1)}$/acc}\par \textbf{+2\% (1.8s)} & \PillGood{Exact Physics} \\
+        \arrayrulecolor{micsborder}\midrule
+        \textcolor{micsgray}{\textbf{Exact Stack}}\par \textcolor{micsgray}{\textbf{Tree (Olken)}} & \textcolor{micsgray}{Coupled 128B/32B exact tree} & \textcolor{micsgray}{\textbf{0.00} ref}\par \textcolor{micsgray}{(exact LRU)} & \textbf{$\mathcal{O}(\log M)$/acc}\par {\color{micsgray}(10--20$\times$)} & \PillWarn{O(N log M)} \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{Indiv.\ Sims}\par {\color{micsgray}($21{\times}G$ Runs)} & \texttt{128B+$4{\times}32$B+.EF} ($G{=}3$ geom.) & \textbf{0.00} ($1.70\%$ NCU)\par {\color{micsgray}(vs.\ 3 HOTL +6\%)} & $21\text{--}63\times$ replay\par {\color{micsgray}(36m--2h)} & \PillInfo{Post-HOTL} \\
+        \arrayrulecolor{black}\bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-09 (GPUSIM): Online Sectored HOTL Monotonicity & 64-Bin Exactness
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-09 $\cdot$ Online Sectored \texttt{HOTL}: Finite-Trace Monotonicity \& \texttt{64}-Bin Exactness}
+\hypertarget{app:A09}{}
+\AppendixQABanner{Why does classic finite-trace footprint differencing $\Delta fp(w)$ produce non-monotone MRCs on short GPU kernels, and how much quantization error do \texttt{64} logarithmic histogram bins introduce?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.445\linewidth}
+    \AppFigCard[micsteal]{Counterexample \& Empirical L1 Sector MRC}{%
+      \centering\includegraphics[width=0.99\linewidth,height=58.0mm,keepaspectratio]{\AppFigDir/fig_app_a06_hotl_theory.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.54\linewidth}
+    \AppTableCard[hkustnavy]{Monotone Fill-Time Estimator \& Proposition 3 Quantization Audit}{%
+      \setlength{\tabcolsep}{1.9pt}%
+      \renewcommand{\arraystretch}{1.22}%
+      \fontsize{6.35pt}{7.45pt}\selectfont%
+      \begin{tabularx}{\linewidth}{@{}L{15.2mm} Y L{16.5mm} C{14.5mm}@{}}
+        \toprule
+        \textbf{Mechanism} & \textbf{Core Formula \& Intuition} & \textbf{Bound} & \textbf{Audit} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{Fill-Time}\par $\widehat{mr}_{\mathrm{sec}}(c)$ &
+        $\Delta fp(w)/(n{-}w)$ jumps to $1.00$; $\widehat{mr}(c) = \frac{m_{\mathrm{cold}}}{n} + \frac{1}{n}\sum \mathbf{1}[rt \ge \tau(c)]$ &
+        $\tau(c)$ $\uparrow \implies$ $\widehat{mr}_{\mathrm{sec}}(c)$ $\downarrow$ &
+        \PillGood{0 / 23,950}\par viol. \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{64-Bin Log}\par \textbf{Histogram} &
+        8 sub-bins/octave; stores count $C_b$ \& exact integer sum $S_b = \sum rt$ &
+        $\mathcal{O}(1)$/acc \texttt{clz} ($V_t = \sum b_r$) &
+        \PillInfo{Exact $C_b, S_b$} \\
+        \arrayrulecolor{micsborder}\midrule
+        \rowcolor{hkustsoftteal!65}\textbf{Prop.\ 3}\par \textbf{Exactness} &
+        Linear $\sum_{k\in b}(k{-}w{+}1) = S_b - (w{-}1)C_b$ is \textbf{exact on 63 bins} &
+        Straddling $b^*$: $\le \frac{\Delta_{b^*} C_{b^*}}{4(n-w+1)}$ &
+        \PillGood{$<$ 0.05 pp} \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{Host L1D}\par \textbf{Footprint} &
+        \textbf{2\,KiB} line+sector hist + 5-int shadow (vs.\ GB trees, $10\text{--}20\times$ slower) &
+        $\mathcal{O}(B)$ MRC eval ($B{=}64$) &
+        \PillGood{+1.6--2.1\%} \\
+        \arrayrulecolor{black}\bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-10 (GPUSIM): Theorem 5.5.1 Path-Max & Theorem 5.5.2 Batch Envelope
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-10 $\cdot$ Theorem 5.5.1 Coupled Path-Max \& Theorem 5.5.2 Batch Envelope}
+\hypertarget{app:A10}{}
+\AppendixQABanner{Why does \texttt{HRD}'s independent \texttt{(128B, 32B)} reuse-distance pair fail on sectored GPU L1 caches, and how much stack-order ambiguity can \texttt{32}-lane warp coalescing create without per-lane stacks?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.438\linewidth}
+    \AppFigCard[micsteal]{Coupled Path-Max \& Batch Error Proofs}{%
+      \centering\includegraphics[width=0.99\linewidth,height=58.0mm,keepaspectratio]{\AppFigDir/fig_app_a07_theorems.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.547\linewidth}
+    \AppTableCard[hkustnavy]{Coupled vs.\ Uncoupled Accuracy (\texttt{Global}/\texttt{Local}) \& Envelope Audit}{%
+      \setlength{\tabcolsep}{1.7pt}%
+      \renewcommand{\arraystretch}{1.16}%
+      \fontsize{6.30pt}{7.35pt}\selectfont%
+      \begin{tabularx}{\linewidth}{@{}L{15.4mm} L{12.8mm} L{12.8mm} Y C{13.0mm}@{}}
+        \toprule
+        \textbf{Model / Bound} & \textbf{SM86} & \textbf{SM120} & \textbf{Governing Law} & \textbf{Audit} \\
+        \midrule
+        \textbf{Uncoupled HRD}\par {\color{micsgray}\texttt{(128B, 32B)}} & 15.65 ln\par 16.72 sec & 19.56 ln\par 18.17 sec & Drops intermediate tag eviction ($v_\ell \leftarrow \texttt{0000}$) & \PillBad{Fails 5.5.1} \\
+        \arrayrulecolor{micsborder}\midrule
+        \rowcolor{hkustsoftteal!75}\textbf{Coupled HOTL}\par \textbf{Global} & \textbf{0.44 pp} sec\par {\color{micsgray}0.84 pp ln} & \textbf{0.41 pp} sec\par {\color{micsgray}0.79 pp ln} & $rd_{\mathrm{sec}} = \max_{k} rd_{\mathrm{line}}(\ell,t_k)$ (0 / 23,950 viol.) & \PillGood{38--44x$\downarrow$} \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{Coupled HOTL}\par \textbf{Local Spills} & \textbf{1.80\%} ld\par \textbf{0.34\%} st & \textbf{0.00\%} ld\par \textbf{0.00\%} st & 32b word-interleaved warp spill $\to 4{\times}32\text{B}$ & \PillGood{Exact Spill} \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{Thm.\ 5.5.2}\par \textbf{Batch Spread} & \textbf{0.30 pp}\par \textcolor{micsgray}{2.52 max} & \textbf{0.40 pp}\par \textcolor{micsgray}{3.07 max} & $b_r \le 32$ lines; $[d_0{-}k_{\mathrm{after}},$\par $d_0{+}b_r{-}1{-}k_{\mathrm{after}}]$ & \PillInfo{Noise Floor} \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{Co-Bundle}\par \textbf{Stamp Cost} & Max \textbf{37}\par {\color{micsgray}47 loc} & Max \textbf{37}\par {\color{micsgray}48 loc} & Envelope $\le b_r + b_{\mathrm{prev}} - 2$; $\mathcal{O}(b_r)$ stamp & \PillGood{32x Faster} \\
+        \arrayrulecolor{black}\bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-11 (GPUSIM): Complete 14-Row Hardware Table & Zero-Leakage Audit
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-11 $\cdot$ Calibrated Hardware Parameters (\texttt{SM86} vs.\ \texttt{SM120}) \& Zero-Leakage Audit}
+\hypertarget{app:A11}{}
+\AppendixQABanner{Which architectural parameters in \texttt{GPUsim} come from public specs versus \texttt{clock64()} microbenchmarks, and how do you guarantee zero test-set leakage across real workloads?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.615\linewidth}
+    \AppTableCard[hkustnavy]{Declarative Architecture Profiles (Thesis Table 5.5: \texttt{sm\_86} vs.\ \texttt{sm\_120})}{%
+      \setlength{\tabcolsep}{1.5pt}%
+      \renewcommand{\arraystretch}{1.04}%
+      \fontsize{5.75pt}{6.60pt}\selectfont%
+      \begin{tabularx}{\linewidth}{@{}L{17.2mm} L{21.2mm} L{22.8mm} C{12.4mm} Y@{}}
+        \toprule
+        \textbf{Parameter} & \textbf{RTX 3090 Ti (SM86)} & \textbf{RTX 5090 (SM120)} & \textbf{Source} & \textbf{Role} \\
+        \midrule
+        \rowcolor{hkustsoftblue!45}\textbf{SMs \& Clock} & 84 SMs, 1,350\,MHz & \textbf{\color{hkustnavy}170 SMs, 2,602\,MHz} & \PillInfo{Spec/Lock} & Wave grid \\
+        \textcolor{micsgray}{Sub-Cores} & \textcolor{micsgray}{4 SMSPs, 48 warps} & \textcolor{micsgray}{4 SMSPs, 48 warps} & \PillInfo{Spec} & \textcolor{micsgray}{12w / SMSP} \\
+        \textcolor{micsgray}{Issue \& RF} & \textcolor{micsgray}{1/clk/SMSP; 2b RF (+3c)} & \textcolor{micsgray}{1/clk/SMSP; 2b RF (+3c)} & \PillWarn{clock64()} & \hyperlink{app:A17}{\textcolor{hkustnavy}{See A-17}} \\
+        \rowcolor{hkustsoftblue!45}\textbf{ALU / Tensor} & 4c ALU, 16c \texttt{HMMA} & \textbf{\color{hkustnavy}2c ALU, 12--16c \texttt{HMMA}} & \PillWarn{clock64()} & Pipe $\tau_{\mathrm{pipe}}$ \\
+        \textcolor{micsgray}{L1 / SMEM} & \textcolor{micsgray}{128\,KiB ($4{\times}32\text{B}$)} & \textcolor{micsgray}{128\,KiB (max 100K SM)} & \PillInfo{Spec} & \textcolor{micsgray}{SRAM split} \\
+        \textcolor{micsgray}{L1 Hit \& MSHR} & \textcolor{micsgray}{33c, 256 sec MSHRs} & \textcolor{micsgray}{32c, 256 sec MSHRs} & \PillWarn{clock64()} & \textcolor{micsgray}{4b merge} \\
+        \rowcolor{hkustsoftteal!65}\textbf{L1 Write Pol.} & 512-line write dir (\texttt{.CA}) & \textbf{\color{micsteal}\texttt{LDG.EF} + \texttt{STG} alloc} & \PillWarn{clock64()} & \texttt{STG}$\to$\texttt{LDG} \\
+        \rowcolor{hkustsoftblue!45}\textbf{SMEM Banks} & 32b, 2c/wf (29c \texttt{LDS}) & \textbf{\color{hkustnavy}32b, 1c/wf (20c \texttt{LDSM})} & \PillWarn{clock64()} & Bank split \\
+        \rowcolor{hkustsoftteal!65}\textbf{Async / TMA} & \texttt{LDGSTS} $\to$ SMEM & \textbf{\color{micsteal}\texttt{UTMALDG} + \texttt{mbarrier}} & \PillWarn{clock64()} & Tile copy \\
+        \rowcolor{hkustsoftblue!45}\textbf{L2 Capacity} & 6\,MB (48 slices) & \textbf{\color{hkustnavy}96\,MB (11 GPCs, $16\times$)} & \PillInfo{Spec} & L2 working \\
+        \rowcolor{hkustsoftteal!65}\textbf{L2 Min RTT} & 210c \texttt{PDES} floor & \textbf{\color{micsteal}160c min} (260c avg) & \PillWarn{clock64()} & Floor $\underline{t}(u)$ \\
+        \textcolor{micsgray}{L2 Write} & \textcolor{micsgray}{8c coal + 32B write-val} & \textcolor{micsgray}{8c coal + 0 RFO} & \PillWarn{clock64()} & \textcolor{micsgray}{Store coal} \\
+        \rowcolor{hkustsoftblue!45}\textbf{DRAM BW} & 1,008\,GB/s GDDR6X & \textbf{\color{hkustnavy}1,792\,GB/s GDDR7} & \PillInfo{Spec} & BW FIFO \\
+        \textcolor{micsgray}{DRAM Lat} & \textcolor{micsgray}{466c unloaded} & \textcolor{micsgray}{550c unloaded} & \PillWarn{clock64()} & \textcolor{micsgray}{Cold fill} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+  \begin{column}{0.37\linewidth}
+    \AppFigCard[micsteal]{42 Probes $\to$ 471 Real \& 154 Stress}{%
+      \includegraphics[width=0.99\linewidth,height=56.0mm,keepaspectratio]{\AppFigDir/fig_app_a08_calibration_firewall.pdf}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-12 (GPUSIM): 3-Family KIPS, RSS & 21.3x Factorization
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-12 $\cdot$ 3-Family Throughput (\texttt{KIPS}), Host \texttt{RSS} \& \texttt{21.3$\times$} Factorization}
+\hypertarget{app:A12}{}
+\AppendixQABanner{How do simulation speed (\texttt{KIPS}) and memory footprint (\texttt{RSS}) break down across the 3 parameterized kernel families (\texttt{BF16 GEMM}, \texttt{RMSNorm}, \texttt{SiLU}) and full corpora, and how much of the \texttt{21.3$\times$} gain is algorithmic vs.\ Rust?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.445\linewidth}
+    \AppFigCard[micsteal]{3-Family Speed, Controlled Rust Factorization \& RSS}{%
+      \includegraphics[width=0.99\linewidth,height=56.0mm,keepaspectratio]{\AppFigDir/fig_app_a09_speedup_rss.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.54\linewidth}
+    \AppTableCard[hkustnavy]{3-Family Parity, 625-Workload Corpus \& Overhead Audit}{%
+      \setlength{\tabcolsep}{1.6pt}%
+      \renewcommand{\arraystretch}{1.10}%
+      \fontsize{6.20pt}{7.20pt}\selectfont%
+      \begin{tabularx}{\linewidth}{@{}L{18.6mm} C{5.4mm} C{8.6mm} C{11.6mm} C{9.2mm} Y@{}}
+        \toprule
+        \textbf{Engine / Mode} & \textbf{SM} & \textbf{Time} & \textbf{Speed} & \textbf{RSS} & \textbf{Delta / Note} \\
+        \midrule
+        \textcolor{micsgray}{\textbf{MICRO'25}} & \textcolor{micsgray}{84} & \textcolor{micsgray}{37.30s} & \textcolor{micsgray}{25.9 KIPS} & \textcolor{micsgray}{641M} & \textcolor{micsgray}{$1.0\times$ C++ baseline} \\
+        \textcolor{micsgray}{\textbf{Accel-Sim} (84)} & \textcolor{micsgray}{84} & \textcolor{micsgray}{15.77s} & \textcolor{micsgray}{54.3 KIPS} & \textcolor{micsgray}{533M} & \textcolor{micsgray}{$2.1\times$ (76 latch arrays)} \\
+        \textcolor{micsgray}{\textbf{Accel-Sim} (46)} & \textcolor{micsgray}{46} & \textcolor{micsgray}{11.64s} & \textcolor{micsgray}{73.9 KIPS} & \textcolor{micsgray}{412M} & \textcolor{micsgray}{$2.8\times$ (fewer SMs)} \\
+        \textbf{GPUsim $\Delta t{=}1$} & 84 & 7.56s & 115.1 KIPS & 59.4M & \PillInfo{4.4x Data} same Rust \\
+        \rowcolor{hkustsoftteal!85}\textbf{GPUsim Event} & \textbf{84} & \textbf{1.59s} & \textbf{552.6 KIPS} & \textbf{59.4M} & \PillGood{21.3x} ($4.4{\times}4.8\times$) \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{Corpus SM86 (1T)} & 84 & 271.1s & 315.2 KIPS & 61.2M & 286 wklds $\cdot$ 85.5M inst \\
+        \textbf{Corpus SM120 (1T)} & 170 & 287.0s & 555.5 KIPS & 68.4M & 339 wklds $\cdot$ 159.4M inst \\
+        \rowcolor{hkustsoftblue!50}\textbf{Corpus SM86 (12T)} & 84 & \textbf{44.1s} & \textbf{1.94 MIPS} & $<$0.7G & \PillGood{573x vs NCU} \\
+        \rowcolor{hkustsoftblue!50}\textbf{Corpus SM120 (12T)} & 170 & \textbf{57.8s} & \textbf{2.76 MIPS} & $<$0.8G & \PillGood{529x vs NCU} \\
+        \arrayrulecolor{micsborder}\midrule
+        \textbf{\texttt{PDES} Heap $\mathcal{Q}$} & 170 & +3.9s & $\underline{t}(u)$ floor & +0.4M & \PillGood{+1.37\%} 0\% drift \\
+        \textbf{Online \texttt{HOTL}} & All & $\sim$1.8s & Full MRC & +2\,KiB & \PillGood{+1.6--2.1\%} 12T \\
+        \arrayrulecolor{black}\bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}

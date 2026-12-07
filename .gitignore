@@ -1,0 +1,63 @@
+# Python caches & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Generated audio & TTS caches
+*.mp3
+*.wav
+*.ogg
+*.m4a
+/audio/
+/qa_defense/audio/
+
+# Generated video & PowerPoint exports
+*.mp4
+*.pptx
+
+# Slide rasterization caches & intermediate figure previews/backups
+/slides/preview/
+/slides/preview_4k/
+/figures/v2_png/
+/figures/v2_backup_orig/
+*.orig
+
+# LaTeX build & compilation middle files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.pdfsync
+*.run.xml
+*.snm
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.vrb
+*.xdv
+texput.log
+
+# Personal/administrative post-defense docs & local thesis artifacts
+/custom_results/
+*.docx
+/ChengaoSHI_20783828_thesis.pdf
+
+# OS & editor temporary files
+.DS_Store
+*~
+*.swp
+*.swo

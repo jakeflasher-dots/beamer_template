@@ -1,0 +1,814 @@
+% =============================================================================
+% Final Defense Visual Q&A Appendix — Slice 4: A-35 .. A-47 (PDF Pages 173..185)
+% Part III: VitaBeta (Thesis Chapter 4)
+% Strictly 13 frames, zero footnotes, zero bottom strips, exact verified Ch. 4 data.
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% A-35 (VITABETA): Three-Tier Microarchitecture Portability & Source Invariance
+% -----------------------------------------------------------------------------
+\AppTag{VITABETA}
+\begin{frame}[t]{A-35 $\cdot$ Three-Tier Portability Matrix \& Pre-Training Source Invariance}
+\hypertarget{app:A35}{}
+\AppendixQABanner{When sweeping prefetchers, caches, or \code{ROB}/issue widths, when must \code{VitaBeta}'s Stage~1 profiling ($3.54\text{h}$) or neural weights be recomputed, and does training on \code{bfs-10} bias non-graph workloads?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.545\linewidth}
+    \AppTableCard[hkustnavy]{Unified Three-Tier Hardware Portability Matrix}{
+      \setlength{\tabcolsep}{1.7pt}
+      \renewcommand{\arraystretch}{1.20}
+      \fontsize{6.30pt}{7.40pt}\selectfont
+      \begin{tabularx}{\linewidth}{@{}L{21.8mm} L{12.6mm} C{15.4mm} L{10.0mm} Y@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Swept Axis} &
+        \textbf{\color{hkustnavy}Stage 1?} &
+        \textbf{\color{hkustnavy}Retrain?} &
+        \textbf{\color{hkustnavy}Prep} &
+        \textbf{\color{hkustnavy}Validated Fidelity} \\
+        \midrule
+        \rowcolor{hkustsoftblue!55}
+        \textbf{Tier 1a: \code{VitaBeta-$\beta$}}\par {\color{micsgray}(\code{1D-TV}, CPU-only)} &
+        $1\times$ / trace &
+        \PillGood{Convex 0h} &
+        \textbf{0.00h} GPU &
+        \textbf{2.78\%} IPC ($4\times$ no-pref) \\
+        \textbf{Tier 1b: \code{VitaBeta-$\alpha$}}\par {\color{micsgray}(Frozen \code{IF})} &
+        $1\times$ / trace &
+        \PillGood{0h (bfs-10)} &
+        \textbf{0.50h} once &
+        \textbf{0.23\,pp} max IPC spread \\
+        \rowcolor{hkustsoftteal!75}
+        \textbf{Tier 2a: Prefetchers}\par {\color{micsgray}(\code{SPP, Bingo, BERTI})} &
+        \textbf{\color{micsteal}0h} (Reuse $\mathcal{T}'$) &
+        \textbf{0h} &
+        \textbf{\color{micsteal}0.00h} &
+        \textbf{1.06\%} $\Delta\text{IPC}$ err, $\bm{\tau{=}1.00}$ \\
+        \rowcolor{hkustsoftteal!50}
+        \textbf{Tier 2b: Cache Sizes}\par {\color{micsgray}($16\text{K}$--$2\text{M}$)} &
+        \textbf{\color{micsteal}0h} (Reuse $\mathcal{T}'$) &
+        \textbf{0h} &
+        \textbf{\color{micsteal}0.00h} &
+        \textbf{3.5--5.5\%} (proj.\ $\le\!8.6\%$ @ $16\text{K}$) \\
+        \rowcolor{micswarmbg!65}
+        \textbf{Tier 3: Core / \code{ROB}}\par {\color{micsgray}(Width / Branch)} &
+        \PillWarn{1x (3.54h)} &
+        \textbf{0h} &
+        \textbf{4.42h} ($n{=}2$) &
+        Re-captures core CPI bounds \\
+        \bottomrule
+      \end{tabularx}
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.44\linewidth}
+    \AppTableCard[hkustnavy]{Pre-Training Source Sensitivity ($2\times$, Thesis Table~4.6)}{
+      \setlength{\tabcolsep}{1.20pt}
+      \renewcommand{\arraystretch}{1.14}
+      \fontsize{6.30pt}{7.35pt}\selectfont
+      \begin{tabularx}{\linewidth}{@{}Y R{8.0mm} R{7.8mm} R{8.8mm} R{9.2mm} R{8.6mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Source Trace} &
+        \textbf{\color{hkustnavy}IPC} &
+        \textbf{\color{hkustnavy}Miss} &
+        \textbf{\color{hkustnavy}Lat} &
+        \textbf{\color{hkustnavy}TLB} &
+        \textbf{\color{hkustnavy}Speed} \\
+        \midrule
+        \code{astar-313B} (06) & \textbf{3.22\%} & 2.63\% & \textbf{1.78\%} & 3.66\% & 1.97$\times$ \\
+        \rowcolor{hkustsoftteal!75}
+        \textbf{\code{bfs-10} (GAP)} & 3.46\% & \textbf{2.37\%} & 1.93\% & 3.28\% & 1.95$\times$ \\
+        \code{gcc-13B} (17) & 3.23\% & 2.46\% & 2.09\% & \textbf{2.79\%} & \textbf{1.99$\times$} \\
+        \midrule
+        \rowcolor{micsslatesoft}
+        \textbf{Max Spread ($\Delta$)} & \textbf{\color{micsteal}0.23\,pp} & 0.25\,pp & 0.31\,pp & 0.87\,pp & \textbf{0.04$\times$} \\
+        \bottomrule
+      \end{tabularx}
+    }
+    \vspace{1.1mm}
+    \AppFigCard[micsteal]{Zero-Shot Source Invariance Across 3 Regimes}{
+      \includegraphics[width=\linewidth,height=29.2mm,keepaspectratio]{\AppFigDir/fig_app_a21_portability_source.pdf}
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-36 (VITABETA): 8-Backbone & CPD Ablation (Why Keep VitaBeta-alpha?)
+% -----------------------------------------------------------------------------
+\AppTag{VITABETA}
+\begin{frame}[t]{A-36 $\cdot$ 8-Backbone \& \code{CPD} Ablation: Neural vs.\ Convex Stall Recovery}
+\hypertarget{app:A36}{}
+\AppendixQABanner{Why use a Transformer at all---does \code{VitaBeta} work without Transformers/LLMs via CPU-only \code{1D-TV} (\code{VitaBeta-$\beta$}, $2.78\%$ IPC error), and what does frozen \code{ImputeFormer} (\code{VitaBeta-$\alpha$}) add across all $8$ backbones?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.545\linewidth}
+    \AppTableCard[hkustnavy]{$4\times$ No-Prefetch 8-Backbone Comparison (Thesis Fig.~4.10, $126$ Traces)}{
+      \setlength{\tabcolsep}{1.7pt}
+      \renewcommand{\arraystretch}{1.10}
+      \fontsize{6.25pt}{7.25pt}\selectfont
+      \begin{tabularx}{\linewidth}{@{}Y C{10.6mm} R{15.0mm} R{7.6mm} R{7.6mm} R{8.4mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Model Backbone} &
+        \textbf{\color{hkustnavy}GPU} &
+        \textbf{\color{hkustnavy}IPC $\pm$ SD} &
+        \textbf{\color{hkustnavy}Miss} &
+        \textbf{\color{hkustnavy}Lat} &
+        \textbf{\color{hkustnavy}Speed} \\
+        \midrule
+        \rowcolor{hkustsoftblue!65}
+        \textbf{\color{micsblue}VitaBeta-$\beta$ (\code{1D-TV})} & \PillGood{0.00h} & \textbf{2.78 $\pm$ 2.20\%} & 1.38\% & 1.92\% & 3.80$\times$ \\
+        \textcolor{micsgray}{\code{SAITS} (SFT)} & \textcolor{micsgray}{36.88h} & \textcolor{micsgray}{2.82 $\pm$ 1.50\%} & \textcolor{micsgray}{1.30\%} & \textcolor{micsgray}{1.42\%} & \textcolor{micsgray}{3.90$\times$} \\
+        \textcolor{micsgray}{\code{ImputeFormer} (SFT)} & \textcolor{micsgray}{36.88h} & \textcolor{micsgray}{2.95 $\pm$ 1.50\%} & \textcolor{micsgray}{1.40\%} & \textcolor{micsgray}{1.35\%} & \textcolor{micsgray}{3.80$\times$} \\
+        \textcolor{micsgray}{\code{TimeMixer} (SFT)} & \textcolor{micsgray}{36.88h} & \textcolor{micsgray}{3.68 $\pm$ 2.50\%} & \textcolor{micsgray}{1.34\%} & \textcolor{micsgray}{1.55\%} & \textcolor{micsgray}{3.93$\times$} \\
+        \rowcolor{hkustsoftteal!80}
+        \textbf{\color{micsteal}VitaBeta-$\alpha$ (Frozen \code{IF})} & \PillGood{0.50h} & 3.70 $\pm$ \textbf{1.80\%} & 2.10\% & \textbf{\color{micsteal}1.61\%} & 3.89$\times$ \\
+        \textcolor{micsgray}{\code{TimesNet} (SFT)} & \textcolor{micsgray}{36.88h} & \textcolor{micsgray}{3.75 $\pm$ 1.70\%} & \textcolor{micsgray}{1.18\%} & \textcolor{micsgray}{1.41\%} & \textcolor{micsgray}{3.97$\times$} \\
+        \rowcolor{hkustsoftred!55}
+        \code{TEFN} (Basis, SFT) & 36.88h & 3.75 $\pm$ 1.70\% & \textbf{\color{micscrimson}5.45\%} & 6.67\% & 3.98$\times$ \\
+        \rowcolor{hkustsoftred!55}
+        \code{ModernTCN} (CNN, SFT) & 36.88h & 4.25 $\pm$ 3.20\% & \textbf{\color{micscrimson}4.55\%} & 6.40\% & \textbf{4.01$\times$} \\
+        \bottomrule
+      \end{tabularx}
+    }
+    \vspace{1.0mm}
+    \AppTableCard[hkustnavy]{Detector-to-Backbone Pairing ($2\times$ \texttt{BERTI}, Thesis Table~4.7)}{
+      \setlength{\tabcolsep}{1.7pt}
+      \renewcommand{\arraystretch}{1.10}
+      \fontsize{6.25pt}{7.25pt}\selectfont
+      \begin{tabularx}{\linewidth}{@{}Y R{7.8mm} R{7.8mm} R{10.4mm} R{7.8mm} R{8.6mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Backbone + \code{PELT}} &
+        \textbf{\color{hkustnavy}IPC} &
+        \textbf{\color{hkustnavy}Miss} &
+        \textbf{\color{hkustnavy}CacheLat} &
+        \textbf{\color{hkustnavy}TLB} &
+        \textbf{\color{hkustnavy}Speed} \\
+        \midrule
+        \rowcolor{hkustsoftteal!75}
+        \textbf{\color{micsteal}\code{TimeMixer + AR-CPD}} & \textbf{2.18\%} & \textbf{1.25\%} & \textbf{1.40\%} & \textbf{2.70\%} & 1.96$\times$ \\
+        \textcolor{micsgray}{\code{TimeMixer + L2-CPD}} & \textcolor{micsgray}{2.87\%} & \textcolor{micsgray}{1.39\%} & \textcolor{micsgray}{1.42\%} & \textcolor{micsgray}{3.31\%} & \textcolor{micsgray}{2.04$\times$} \\
+        \midrule
+        \textcolor{micsgray}{\code{TimesNet + AR-CPD}} & \textcolor{micsgray}{3.51\%} & \textcolor{micsgray}{1.92\%} & \textcolor{micsgray}{2.68\%} & \textcolor{micsgray}{3.22\%} & \textcolor{micsgray}{2.00$\times$} \\
+        \rowcolor{hkustsoftblue!60}
+        \textbf{\color{hkustnavy}\code{TimesNet + L2-CPD}} & \textbf{3.03\%} & \textbf{1.79\%} & \textbf{2.36\%} & \textbf{3.50\%} & 1.99$\times$ \\
+        \bottomrule
+      \end{tabularx}
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.44\linewidth}
+    \AppFigCard[micsteal]{8-Backbone Pareto \& Neural Multi-Metric Advantage}{
+      \includegraphics[width=\linewidth,height=58.0mm,keepaspectratio]{\AppFigDir/fig_app_a22_backbone_cpd.pdf}
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-37 (VITABETA): Baseline Fairness vs SimPoint, Re-SimPoint, SMARTS, ML
+% -----------------------------------------------------------------------------
+\AppTag{VITABETA}
+\begin{frame}[t]{A-37 $\cdot$ Baseline Fairness: \code{Re-SimPoint}, \code{SMARTS} \& ML Surrogates}
+\hypertarget{app:A37}{}
+\AppendixQABanner{How does \code{VitaBeta} compare against intra-region \code{Re-SimPoint} ($5.6 / 11.9 / 26.4\%$ IPC error on $500\text{M}$ \code{GAP} traces) with or without warmup, and against \code{SMARTS}, \code{Constable}, and ML cycle surrogates?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.435\linewidth}
+    \AppFigCard[micsteal]{\texttt{Re-SimPoint} ($500\text{M}$ \texttt{GAP}) \& Paradigm Map}{
+      \includegraphics[width=\linewidth,height=58.0mm,keepaspectratio]{\AppFigDir/fig_app_a23_sampling_fairness.pdf}
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.55\linewidth}
+    \AppTableCard[hkustnavy]{CPU Acceleration Matrix ($10\text{M}$ Warm + $500\text{M}$ Sim, Thesis Tables~2.2 \& 4.5)}{
+      \setlength{\tabcolsep}{1.4pt}
+      \renewcommand{\arraystretch}{1.12}
+      \fontsize{6.25pt}{7.25pt}\selectfont
+      \begin{tabularx}{\linewidth}{@{}L{14.0mm} L{10.2mm} C{11.4mm} C{11.8mm} C{7.4mm} Y@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Method} &
+        \textbf{\color{hkustnavy}Scope} &
+        \textbf{\color{hkustnavy}Real Sim} &
+        \textbf{\color{hkustnavy}Pref DSE} &
+        \textbf{\color{hkustnavy}4C} &
+        \textbf{\color{hkustnavy}Key Result / Limit} \\
+        \midrule
+        \textbf{\code{SimPoint/LP}} &
+        Outer &
+        \PillGood{Yes} &
+        \PillGood{Yes} &
+        \textbf{4.3$\times$} &
+        Orthogonal outer selector \\
+        \rowcolor{hkustsoftred!50}
+        \textbf{\code{Re-SimPoint}} &
+        $1\text{M}{+}50\text{K}$ &
+        \PillGood{Yes} &
+        \PillBad{26.4\%} &
+        No &
+        \code{GAP}: \textbf{5.6 / 11.9 / 26.4\%} err \\
+        \rowcolor{micswarmbg!70}
+        \textbf{\code{Re-SimPt+}} &
+        $1\text{M}{+}30\text{M}$ &
+        \PillGood{Yes} &
+        \PillWarn{$<$1.5$\times$} &
+        No &
+        $>960\text{M}$ warm $> 500\text{M}$ trace \\
+        \textbf{\code{SMARTS}} &
+        Ckpt &
+        \PillWarn{Live FF} &
+        \PillWarn{Tied} &
+        Hard &
+        Breaks fixed $500\text{M}$ traces \\
+        \rowcolor{micswarmbg!50}
+        \textbf{\code{Constable}} &
+        PC loop &
+        \PillWarn{Patched} &
+        \PillBad{No Stride} &
+        No &
+        uArch-tied; $<\!1.08\times$ \code{GSL} \\
+        \rowcolor{hkustsoftred!50}
+        \textbf{\code{SimNet}} &
+        ML reg. &
+        \PillBad{No MESI} &
+        \PillBad{No DSE} &
+        No &
+        IPC-only; \textbf{30h+} GPU / uArch \\
+        \rowcolor{hkustsoftteal!85}
+        \textbf{\color{micsteal}\code{VitaBeta}} &
+        \textbf{Intra} &
+        \PillGood{CS+gem5} &
+        \textbf{1.06\%} &
+        \textbf{\color{micsteal}23.9$\times$} &
+        \textbf{4.2 / 6.5 / 9.6\%} @ \textbf{2--9.9$\times$} \\
+        \bottomrule
+      \end{tabularx}
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-38 (VITABETA): Complete 126-Trace Single-Core Accuracy Matrix (504 Runs)
+% -----------------------------------------------------------------------------
+\AppTag{VITABETA}
+\begin{frame}[t]{A-38 $\cdot$ Single-Core 126-Trace Accuracy Matrix (504 Runs Across 4 Configs)}
+\hypertarget{app:A38}{}
+\AppendixQABanner{How do \code{VitaBeta}'s errors distribute across quartiles (\code{Q1 / Median / Q3}), all $4$ prefetcher configurations ($504$ runs/budget), and all $4$ benchmark suites including branch and \code{TLB} metrics?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.455\linewidth}
+    \AppFigCard[micsteal]{\texttt{BERTI} Quartiles ($126$ Runs) vs.\ $504$-Run Suite Accuracy}{
+      \includegraphics[width=\linewidth,height=58.0mm,keepaspectratio]{\AppFigDir/fig_app_a24_singlecore_504.pdf}
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.53\linewidth}
+    \AppTableCard[hkustnavy]{Consolidated $504$-Run Single-Core Matrix (Thesis Table~4.5 \& Figs.~4.6--4.9)}{
+      \setlength{\tabcolsep}{1.15pt}
+      \renewcommand{\arraystretch}{1.12}
+      \fontsize{6.05pt}{7.05pt}\selectfont
+      \begin{tabularx}{\linewidth}{@{}Y C{11.4mm} C{9.6mm} C{11.6mm} L{11.4mm} C{14.8mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Metric} &
+        \textbf{\color{hkustnavy}2$\times$} &
+        \textbf{\color{hkustnavy}4$\times$} &
+        \textbf{\color{hkustnavy}10$\times$} &
+        \textbf{\color{hkustnavy}Scope} &
+        \textbf{\color{hkustnavy}Status} \\
+        \midrule
+        \rowcolor{hkustsoftteal!75}
+        \textbf{Replay Speed} & \textbf{1.95$\times$} & \textbf{3.90$\times$} & \textbf{\color{micsteal}9.23$\times$} & 4 Suites & \PillGood{Near-Linear} \\
+        \textbf{504-Run IPC} & \textbf{3.46\%} & \textbf{4.32\%} & \textbf{5.47\%} & 4 Configs & \PillGood{$<$5.5\%} \\
+        \rowcolor{hkustsoftblue!55}
+        \textbf{\code{BERTI} Mean} & 2.28/1.30 & 3.18/2.14 & 3.70/2.51 & 126 Runs & \PillGood{Tight IQR} \\
+        \textbf{\code{BERTI} Q1--Q3} & 0.5--2.8\% & 0.8--4.3\% & 0.9--5.1\% & 126 Runs & \PillGood{$\le$10.8\% Wh.} \\
+        \rowcolor{hkustsoftblue!45}
+        \textbf{Cache Miss} & \textbf{2.37\%} & \textbf{3.08\%} & \textbf{4.01\%} & 504 Runs & \PillGood{$<$4.1\%} \\
+        \textbf{Cache Lat.} & \textbf{1.93\%} & \textbf{2.41\%} & \textbf{2.97\%} & 504 Runs & \PillGood{$<$3.0\%} \\
+        \rowcolor{micsslatesoft}
+        \textbf{Server Miss} & 3.50\% & \textbf{4.70\%} & 9.77\% & Server (10) & \PillGood{$<$10\%} \\
+        \textbf{Branch Acc.} & 0.12--0.49\% & --- & --- & SPEC/GAP & \PillGood{$<$0.5\%} \\
+        \rowcolor{micsslatesoft}
+        \textbf{DTLB Miss} & \textbf{2.8--3.7\%} & --- & --- & SPEC/GAP & \PillGood{4.2\% Lat} \\
+        \rowcolor{micswarmbg!80}
+        \textbf{Server TLB} & --- & $\le\!4\times$ Rec. & \textbf{\color{micshl}30.5--40.1\%} & $<\!0.05$ MPKI & \PillWarn{Use $\le$4$\times$} \\
+        \bottomrule
+      \end{tabularx}
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-39 (VITABETA): Unseen Hardware Prefetcher Exploration & Boundary Behavior
+% -----------------------------------------------------------------------------
+\AppTag{VITABETA}
+\begin{frame}[t]{A-39 $\cdot$ Unseen Hardware Prefetcher DSE (\code{SPP}, \code{Bingo}, \code{BERTI}) \& Boundary Behavior}
+\hypertarget{app:A39}{}
+\AppendixQABanner{Can one no-prefetch keep-list $\mathcal{T}'$ accurately rank unseen prefetchers (\code{SPP}, \code{Bingo}, \code{BERTI}) up to $10\times$ pruning without re-profiling, and why does coverage error stay $\le\!0.66\%$ mean while accuracy drifts $5.80\%$ at $10\times$?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.46\linewidth}
+    \AppFigCard[micsteal]{Prefetcher $\Delta\text{IPC}$ Fidelity \& Boundary Behavior}{
+      \includegraphics[width=\linewidth,height=58.0mm,keepaspectratio]{\AppFigDir/fig_app_a25_prefetcher_dse.pdf}
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.525\linewidth}
+    \AppTableCard[hkustnavy]{Unseen Prefetcher $\Delta\text{IPC}$ Error on Reuse $\mathcal{T}'$ (Thesis Table~4.4)}{
+      \setlength{\tabcolsep}{1.4pt}
+      \renewcommand{\arraystretch}{1.15}
+      \fontsize{6.20pt}{7.20pt}\selectfont
+      \begin{tabularx}{\linewidth}{@{}Y R{14.4mm} R{7.2mm} R{7.2mm} R{7.2mm} R{8.0mm} C{11.4mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Prefetcher} &
+        \textbf{\color{hkustnavy}$1\times$/$10\times$ $\Delta$IPC} &
+        \textbf{\color{hkustnavy}2$\times$} &
+        \textbf{\color{hkustnavy}4$\times$} &
+        \textbf{\color{hkustnavy}8$\times$} &
+        \textbf{\color{hkustnavy}10$\times$} &
+        \textbf{\color{hkustnavy}Rank} \\
+        \midrule
+        \textbf{\code{SPP}} & +34.5/+34.8\% & \textbf{0.23\%} & \textbf{0.41\%} & \textbf{0.72\%} & \textbf{0.73\%} & \PillGood{\#1} \\
+        \rowcolor{hkustsoftblue!50}
+        \textbf{\code{Bingo}} & +27.8/+28.2\% & 0.39\% & 0.82\% & 1.14\% & 1.43\% & \PillGood{\#2} \\
+        \textbf{\code{BERTI}} & +20.3/+20.5\% & 0.35\% & 0.64\% & 0.84\% & 1.01\% & \PillGood{\#3} \\
+        \midrule
+        \rowcolor{hkustsoftteal!85}
+        \textbf{\color{micsteal}Mean (Max)} &
+        \textbf{+27.5/+27.8\%} &
+        \textbf{0.32} &
+        \textbf{0.62} &
+        \textbf{0.90} &
+        \textbf{\color{micsteal}1.06} {\color{micsgray}(1.43)} &
+        \PillGood{$\bm{\tau{=}1.00}$} \\
+        \bottomrule
+      \end{tabularx}
+    }
+    \vspace{1.2mm}
+    \AppTableCard[micsteal]{Coverage vs.\ Accuracy Error Across $2\times$--$10\times$ (Thesis Table~4.4)}{
+      \setlength{\tabcolsep}{1.4pt}
+      \renewcommand{\arraystretch}{1.18}
+      \fontsize{6.25pt}{7.30pt}\selectfont
+      \begin{tabularx}{\linewidth}{@{}L{18.0mm} R{9.4mm} R{9.4mm} R{9.4mm} R{10.0mm} Y@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Metric (Max)} &
+        \textbf{\color{hkustnavy}2$\times$} &
+        \textbf{\color{hkustnavy}4$\times$} &
+        \textbf{\color{hkustnavy}8$\times$} &
+        \textbf{\color{hkustnavy}10$\times$} &
+        \textbf{\color{hkustnavy}Boundary Behavior} \\
+        \midrule
+        \rowcolor{hkustsoftteal!75}
+        \textbf{\color{micsteal}Coverage (\%)} &
+        \textbf{0.23} &
+        \textbf{0.40} &
+        \textbf{0.60} &
+        \textbf{\color{micsteal}0.66} {\color{micsgray}(1.2)} &
+        Keeps miss shifts \\
+        \rowcolor{micswarmbg!75}
+        \textbf{\color{micshl}Accuracy (\%)} &
+        2.33 &
+        3.91 &
+        5.52 &
+        \textbf{\color{micshl}5.80} {\color{micsgray}(6.2)} &
+        Boundary orphan pref. \\
+        \textbf{$1\times$ Suite $\Delta$IPC} &
+        \multicolumn{4}{c}{\code{GAP} \textbf{+63.3\%} $\cdot$ \code{SPEC17} \textbf{+29.8\%}} &
+        \code{06} \textbf{+20.2\%} (\textbf{0h}) \\
+        \bottomrule
+      \end{tabularx}
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-40 (VITABETA): Why Stage 1 Runs OoO ROB Pass & 64B Window Concatenation
+% -----------------------------------------------------------------------------
+\AppTag{VITABETA}
+\begin{frame}[t]{A-40 $\cdot$ Why Stage~1 Needs OoO \code{ROB} Anchors \& \code{64B} Window Concatenation}
+\hypertarget{app:A40}{}
+\AppendixQABanner{Since Stage~1 already computes $64\text{B}$ stack reuse distance (\code{RD}), why spend $3.54\text{h}$ on an out-of-order \code{ROB} pass instead of segmenting functional \code{RD} directly---and why doesn't concatenating \code{64B} windows corrupt \code{x86} decode, branches, or \code{LLC} state?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.545\linewidth}
+    \AppTableCard[hkustnavy]{Why Functional \texttt{RD} Alone Fails vs.\ Stage~1 OoO \texttt{ROB} ($3.54\text{h}$)}{
+      \setlength{\tabcolsep}{1.5pt}
+      \renewcommand{\arraystretch}{1.14}
+      \fontsize{6.25pt}{7.30pt}\selectfont
+      \begin{tabularx}{\linewidth}{@{}L{17.8mm} L{22.4mm} Y C{14.2mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}OoO Effect} &
+        \textbf{\color{hkustnavy}Pure \code{RD} Flaw} &
+        \textbf{\color{hkustnavy}Stage~1 \code{ROB} Anchor} &
+        \textbf{\color{hkustnavy}Verdict} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}
+        \textbf{1.\ \code{MLP} vs.\ Serial} &
+        Treats 16 parallel misses as serial &
+        512-\code{ROB} hides \code{MLP}; isolates serial stalls &
+        \PillGood{Splits MLP} \\
+        \textbf{2.\ Hidden L2}\par {\color{micsgray}(\code{602.gcc})} &
+        Flags L1D swings as false cuts &
+        ROB hides $9\text{c}$ L2 hits $\Rightarrow$ 0 false cuts &
+        \PillGood{0 False Cuts} \\
+        \rowcolor{hkustsoftblue!50}
+        \textbf{3.\ Branch / L1I} &
+        Blind to squashes \& $1.6\%$ L1I miss &
+        Captures squashes (\textbf{96.8\%} \code{BWAcc}) &
+        \PillGood{>95\% BWAcc} \\
+        \textbf{4.\ \code{DDR5} \& SQ} &
+        Ignores 32-bank \& 114-SQ stalls &
+        Head-of-ROB $\Delta C_k$ weights DRAM &
+        \PillInfo{$n_{\text{break}}{=}2$} \\
+        \bottomrule
+      \end{tabularx}
+    }
+    \vspace{1.1mm}
+    \AppTableCard[micsteal]{\texttt{64B} Window Concatenation \& Boundary Audit ($126$ Traces)}{
+      \setlength{\tabcolsep}{1.5pt}
+      \renewcommand{\arraystretch}{1.14}
+      \fontsize{6.25pt}{7.30pt}\selectfont
+      \begin{tabularx}{\linewidth}{@{}L{18.2mm} Y C{14.2mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Subsystem} &
+        \textbf{\color{hkustnavy}Window Concatenation \& Fidelity} &
+        \textbf{\color{hkustnavy}Audit} \\
+        \midrule
+        \textbf{\code{x86} Decode} &
+        Pre-decoded \code{64B} struct $\Rightarrow$ exact \code{fseek(64B)} &
+        \PillGood{0 Crashes} \\
+        \rowcolor{hkustsoftteal!65}
+        \textbf{Branch \& ROB} &
+        $2w_{\min}{=}256$ windows $\Rightarrow$ \textbf{0.12--0.49\%} br err &
+        \PillGood{$<$0.5\% Br} \\
+        \rowcolor{micswarmbg!70}
+        \textbf{$>2\text{\,MB}$ LLC} &
+        Cyclic $>2\text{\,MB}$ arrays rotate LLC tags (\code{bwaves, mcf}) &
+        \PillWarn{$<$17.5\% Tail} \\
+        \bottomrule
+      \end{tabularx}
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.44\linewidth}
+    \AppFigCard[micsteal]{\texttt{64B} Concatenation, \texttt{ROB} Filtering \& \texttt{BWAcc} Fidelity}{
+      \includegraphics[width=\linewidth,height=58.0mm,keepaspectratio]{\AppFigDir/fig_app_a26_cache_splicing.pdf}
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-41 (VITABETA): 4-Core Full-System gem5 (SkyLakeCPU + Ruby MESI) NPB-A
+% -----------------------------------------------------------------------------
+\AppTag{VITABETA}
+\begin{frame}[t]{A-41 $\cdot$ 4-Core Full-System \code{gem5} (\code{SkyLakeCPU} + \code{Ruby MESI}) on \code{NPB-A}}
+\hypertarget{app:A41}{}
+\AppendixQABanner{How does \code{VitaBeta} reach $23.91\times$ speedup ($5.55\times$ over \code{LoopPoint}) in 4-core full-system \code{gem5} without breaking OS threads or \code{Ruby MESI} coherence, and why is \code{LU} miss error $37.5\%$ while \code{IPC} error is $9.0\%$?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.56\linewidth}
+    \AppTableCard[hkustnavy]{4-Core \texttt{gem5} Full-System \texttt{NPB-A} Matrix (Thesis Fig.~4.12 \& Table~4.8)}{
+      \setlength{\tabcolsep}{1.65pt}
+      \renewcommand{\arraystretch}{1.14}
+      \fontsize{6.25pt}{7.30pt}\selectfont
+      \begin{tabularx}{\linewidth}{@{}L{21.2mm} R{12.4mm} R{7.4mm} R{8.2mm} R{8.8mm} Y@{}}
+        \toprule
+        \textbf{\color{hkustnavy}NPB-A App} &
+        \textbf{\color{hkustnavy}Speedup} &
+        \textbf{\color{hkustnavy}IPC} &
+        \textbf{\color{hkustnavy}Miss} &
+        \textbf{\color{hkustnavy}Lat} &
+        \textbf{\color{hkustnavy}4-Core Regime} \\
+        \midrule
+        \code{BT} (Block Tri) & 6.9$\times$ & \textbf{6.9\%} & 16.8\% & 8.9\% & Dense stencil \\
+        \rowcolor{hkustsoftteal!65}
+        \code{CG} (Conj.\ Grad) & 35.3$\times$ & 7.6\% & \textbf{\color{micsteal}0.1\%} & \textbf{\color{micsteal}0.9\%} & Sparse SpMV \\
+        \code{EP} (Embarrass.) & \textbf{\color{micsteal}245.2$\times$} & 12.4\% & 25.2\% & 7.7\% & Monte Carlo \\
+        \rowcolor{micsslatesoft}
+        \code{FT} (3D FFT) & \textbf{\color{micsteal}115.4$\times$} & 9.9\% & 26.8\% & 17.2\% & All-to-all \\
+        \rowcolor{micswarmbg!80}
+        \textbf{\code{LU} (Lower-Up)} & 3.7$\times$ & \textbf{\color{hkustnavy}9.0\%} & \textbf{\color{micshl}37.5\%} & 21.9\% & Wavefront \code{MESI} \\
+        \code{MG} (Multi-Grid) & 11.6$\times$ & 12.3\% & 7.7\% & 23.2\% & Hierarchy grid \\
+        \rowcolor{micsslatesoft}
+        \code{SP} (Pentadiag) & 15.1$\times$ & 13.4\% & 14.2\% & \textbf{3.8\%} & Stencil solver \\
+        \midrule
+        \rowcolor{hkustsoftteal!85}
+        \textbf{7-App Geomean} & \textbf{\color{micsteal}23.91$\times$} {\fontsize{5.60pt}{6.45pt}\selectfont(5.55$\times$)} & 9.93\% & 8.96\% & 7.97\% & Full \code{NPB-A} \\
+        \textbf{5-App (no EP/FT)} & \textbf{11.0$\times$} {\fontsize{5.60pt}{6.45pt}\selectfont(3.87$\times$)} & 9.51\% & 5.86\% & 6.88\% & Memory / sync \\
+        \rowcolor{hkustsoftblue!65}
+        \textbf{Inst-Weighted} & \textbf{\color{hkustnavy}23.91$\times$} & \textbf{9.57\%} & \textbf{16.3\%} & \textbf{8.3\%} & 18-region wtd \\
+        \bottomrule
+      \end{tabularx}
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.425\linewidth}
+    \AppFigCard[micsteal]{Per-App Speedup \& \texttt{PcCountTracker} \texttt{MESI} Sync}{
+      \includegraphics[width=\linewidth,height=58.0mm,keepaspectratio]{\AppFigDir/fig_app_a27_multicore_npb.pdf}
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-42 (VITABETA): Cluster Wall-Clock Amortization (Eq. 4.10) & Scope Boundaries
+% -----------------------------------------------------------------------------
+\AppTag{VITABETA}
+\begin{frame}[t]{A-42 $\cdot$ Cluster Wall-Clock Amortization (Thesis Eq.~4.10) \& Operational Boundaries}
+\hypertarget{app:A42}{}
+\AppendixQABanner{Counting cluster preparation ($\sim\!10.75\text{h}$) and per-trace Stage~1--\code{PELT} cost ($4.42\text{h}$), how much wall-clock time does \code{VitaBeta} $10\times$ save on a $64$-worker $504$-run campaign, and what are its scope boundaries?}
+
+\begin{columns}[T,onlytextwidth]
+  \begin{column}{0.46\linewidth}
+    \AppFigCard[micsteal]{$504$-Run $10\times$ Cluster Savings \& Eq.~4.10 Break-Even}{
+      \includegraphics[width=\linewidth,height=58.0mm,keepaspectratio]{\AppFigDir/fig_app_a28_vitabeta_amortization.pdf}
+    }
+  \end{column}
+  \hfill
+  \begin{column}{0.525\linewidth}
+    \AppTableCard[hkustnavy]{Per-Trace $S_{\text{net}}(N)$ (Thesis Eq.~4.10, $T_{\text{base}}{=}5\text{h}$) \& $64$-Worker Campaign}{
+      \setlength{\tabcolsep}{1.5pt}
+      \renewcommand{\arraystretch}{1.10}
+      \fontsize{6.20pt}{7.20pt}\selectfont
+      \begin{tabularx}{\linewidth}{@{}Y R{7.4mm} R{7.4mm} R{8.0mm} R{12.4mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Pipeline ($T_{\text{prep}}$, Break-Even)} &
+        \textbf{\color{hkustnavy}$N{=}1$} &
+        \textbf{\color{hkustnavy}$N{=}2$} &
+        \textbf{\color{hkustnavy}$N{=}4$} &
+        \textbf{\color{hkustnavy}$N{=}10$/$20$} \\
+        \midrule
+        \rowcolor{hkustsoftblue!60}
+        \textbf{\code{VitaBeta-$\beta$} $4\times$} ($4.42\text{h}, n_{\text{b}}{=}2$) & 0.88$\times$ & \textbf{1.43$\times$} & 2.09$\times$ & 2.90 / \textbf{3.33$\times$} \\
+        \rowcolor{hkustsoftteal!80}
+        \textbf{\code{VitaBeta-$\beta$} $10\times$} ($4.42\text{h}, n_{\text{b}}{=}1$) & \textbf{1.01$\times$} & \textbf{1.82$\times$} & \textbf{3.04$\times$} & 5.08 / \textbf{\color{micsteal}6.56$\times$} \\
+        \textbf{\code{VitaBeta-$\alpha$} $10\times$} ($4.92\text{h}, n_{\text{b}}{=}2$) & 0.92$\times$ & \textbf{1.67$\times$} & 2.82$\times$ & 4.84 / \textbf{6.35$\times$} \\
+        \rowcolor{hkustsoftred!45}
+        \textcolor{micsgray}{\textbf{Custom SFT $10\times$} ($40.4\text{h}, n_{\text{b}}{=}10$)} & \textcolor{micsgray}{0.12$\times$} & \textcolor{micsgray}{0.24$\times$} & \textcolor{micsgray}{0.47$\times$} & \textcolor{micsgray}{\textbf{1.09} / 1.95$\times$} \\
+        \midrule
+        \rowcolor{hkustsoftteal!90}
+        \textbf{64W $10\times$ ($504$)} &
+        \multicolumn{4}{r@{}}{$78.69\text{h} \to \mathbf{19.28\text{h}}$ (\textbf{\color{micsteal}4.08$\times$, $-$59.4h})} \\
+        \bottomrule
+      \end{tabularx}
+    }
+    \vspace{1.0mm}
+    \AppTableCard[micshl]{Four Operational Scope Boundaries \& Mitigations}{
+      \setlength{\tabcolsep}{1.45pt}
+      \renewcommand{\arraystretch}{1.12}
+      \fontsize{6.20pt}{7.20pt}\selectfont
+      \begin{tabularx}{\linewidth}{@{}L{18.6mm} L{14.8mm} C{9.0mm} L{12.6mm} Y@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Boundary} &
+        \textbf{\color{hkustnavy}Drift} &
+        \textbf{\color{hkustnavy}IPC} &
+        \textbf{\color{hkustnavy}Cause} &
+        \textbf{\color{hkustnavy}Mitigation} \\
+        \midrule
+        \textbf{1.\ Server TLB} & $30.5\text{--}40\%$ & $\le\!4.0\%$ & $<\!0.05$ MPKI & Cap $\bm{\rho \le 4\times}$ ($4.7\%$) \\
+        \rowcolor{micswarmbg!65}
+        \textbf{2.\ Sub-Tile L1D} & $4.85{\to}8.55\%$ & \textbf{8.55\%} {\color{micsgray}(proj.)} & $16\text{K}{<}48\text{K}$ tile & Re-profile Stage~1 ($3.54\text{h}$) \\
+        \textbf{3.\ \code{LU MESI}} & $37.5\%$ miss & \textbf{9.0\%} & $M{\to}S$ sync & \code{Ruby} inv.\ anchor \\
+        \rowcolor{micswarmbg!65}
+        \textbf{4.\ Latent Stall} & $k > 1$ & Bounded & Rank-1 CPI & Rank-2 \code{(CPI, MPKI)} \\
+        \bottomrule
+      \end{tabularx}
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-43 (VITABETA — NEW A-VB1): ChampSim 64B fseek Concatenation Safety & >2 MB Tail
+% -----------------------------------------------------------------------------
+\AppTag{VITABETA}
+\begin{frame}[t]{A-43 $\cdot$ \texttt{ChampSim} \texttt{64B} \texttt{fseek} Concatenation Safety \& $>2\text{\,MB}$ Streaming Tail}
+\hypertarget{app:A43}{}
+\AppendixQABanner{Jumping 500,000 instructions via \texttt{fseek} teleports the \texttt{PC}, severs register chains, and leaves stale \texttt{BTB}, \texttt{Perceptron}, \texttt{MSHR}, and prefetcher state---why doesn't \texttt{ChampSim} deadlock, and when DOES concatenation fail?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.46\linewidth}
+    \AppFigCard[micsteal]{\texttt{64B} \texttt{input\_instr} Drain vs.\ $>2\text{\,MB}$ Cyclic Sweep}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_avb1.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.525\linewidth}
+    \AppTableCard[hkustnavy]{Window-Boundary Drain Safety \& Cyclic Streaming Boundary (Ch.\ 4 \S4.3--4.5)}{%
+      \fontsize{6.05pt}{7.05pt}\selectfont
+      \setlength{\tabcolsep}{1.50pt}%
+      \renewcommand{\arraystretch}{1.18}%
+      \begin{tabularx}{\linewidth}{@{}L{21.2mm} C{15.8mm} Y@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Subsystem} & \textbf{\color{hkustnavy}Measured} & \textbf{\color{hkustnavy}Physical Trace-Mode Behavior} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ Register / VA}\par \textbf{Integrity} & \PillGood{0 Crashes} & \texttt{64B} \texttt{input\_instr} stores pre-resolved VAs; register IDs only drive scoreboarding ($\le 512$-inst drain) \\
+        \textbf{2.\ \texttt{Perceptron} /}\par \textbf{\texttt{BTB} / \texttt{RAS}} & \PillGood{0.12--0.49\%} & Branch MPKI error across $2\times$--$10\times$ ($126$ traces); $\ge 256$-inst floor ($<0.7\%$ boundary instructions) \\
+        \rowcolor{hkustsoftteal!65}\textbf{3.\ \texttt{Bingo} / \texttt{SPP} /}\par \textbf{\texttt{BERTI} Tables} & \PillGood{$\rho = 1.000$} & \texttt{Bingo} commits \texttt{AT}$\to$\texttt{PHT} on $16\,\text{KB}$ region eviction; kept phase shifts fire evictions cleanly \\
+        \rowcolor{micswarmbg!75}\textbf{4.\ $>2\text{\,MB}$ Cyclic}\par \textbf{Streaming Arrays} & \PillWarn{$\le$17.5\% Tail} & Skipping interior chunks of cyclic $>2\,\text{MB}$ arrays leaves tags warm on \texttt{bwaves, GemsFDTD, roms, mcf} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-44 (VITABETA — NEW A-VB2): Neural vs. 0-GPU Condat 1D-TV & JVM TLB Outlier
+% -----------------------------------------------------------------------------
+\AppTag{VITABETA}
+\begin{frame}[t]{A-44 $\cdot$ Neural vs.\ 0-GPU \texttt{Condat 1D-TV}, Zero-Shot Physics \& $10\times$ JVM \texttt{TLB} Outlier}
+\hypertarget{app:A44}{}
+\AppendixQABanner{Why use \texttt{ImputeFormer} ($3.70\%$) if 20 lines of 0-GPU \texttt{Condat 1D-TV} gets $2.78\%$ at $4\times$---and how can one \texttt{bfs-10} graph trace transfer zero-shot while Server $10\times$ \texttt{TLB} error hits $30\text{--}40\%$?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.46\linewidth}
+    \AppFigCard[micsteal]{In-Domain \texttt{1D-TV} vs.\ Zero-Shot \texttt{IF} \& Server \texttt{TLB}}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_avb2.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.525\linewidth}
+    \AppTableCard[hkustnavy]{Denoising Trade-Off, Seed Spread \& Server \texttt{TLB} Audit (Thesis Tables~4.5--4.7)}{%
+      \fontsize{5.95pt}{6.95pt}\selectfont
+      \setlength{\tabcolsep}{1.50pt}%
+      \renewcommand{\arraystretch}{1.14}%
+      \begin{tabularx}{\linewidth}{@{}L{21.2mm} C{15.8mm} Y@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Comparison} & \textbf{\color{hkustnavy}Error} & \textbf{\color{hkustnavy}Governing Signal Property} \\
+        \midrule
+        \rowcolor{hkustsoftblue!55}\textbf{1.\ CPU-Only}\par \textbf{(\texttt{Condat 1D-TV})} & \PillGood{2.78 $\pm$ 2.2\%} & 0 GPU ($4.42\text{h}$ prep); denoises each trace's exact Stage-1 $\tilde{r}_k$ directly in-domain ($1.92\%$ Lat) \\
+        \rowcolor{hkustsoftteal!65}\textbf{2.\ \texttt{ImputeFormer}}\par \textbf{(SFT vs.\ \texttt{bfs-10})} & \PillGood{1.61\% Lat} & $+0.75\,\text{pp}$ zero-shot IPC gap ($2.95\to 3.70\%$), but tighter $\pm 1.80\%$ SD \& best $1.61\%$ latency \\
+        \rowcolor{hkustsoftred!55}\textbf{3.\ \texttt{1D-CNN} / \texttt{TEFN}}\par \textbf{(Smooth Kernels)} & \PillBad{4.55--5.45\%} & Local convolutions blur step cliffs, doubling cache-miss error vs.\ \texttt{ImputeFormer} \\
+        \textbf{4.\ Single-Trace}\par \textbf{Seed (\texttt{astar/gcc})} & \PillGood{0.23\,pp $\Delta$} & $3.22 / 3.46 / 3.23\%$ across 116 traces ($\mathrm{RD}{=}\infty \to$ DRAM stall physics is workload-invariant) \\
+        \rowcolor{micswarmbg!75}\textbf{5.\ Server $10\times$}\par \textbf{JVM GC \texttt{TLB}} & \PillWarn{30.5--40.1\%} & $>99\%$ \texttt{STLB} hits mask $\sim 236\text{c}$ walks ($\le 4.0\%$ IPC err); cap $\rho \le 4\times$ ($2.50\%$ IPC, $4.70\%$ miss) \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-45 (VITABETA — NEW A-VB3): Empirical vs. Analytical Scope & Core-Width Contract
+% -----------------------------------------------------------------------------
+\AppTag{VITABETA}
+\begin{frame}[t]{A-45 $\cdot$ Empirical vs.\ Analytical Cache Scope \& Core-Width Re-Anchoring Contract}
+\hypertarget{app:A45}{}
+\AppendixQABanner{You anchored \texttt{ROB} rates on one \texttt{512-ROB}, \texttt{48\,KB} L1D core and used analytical power-law formulas for \texttt{16--128\,KB} L1D---does one pruned trace actually transfer across \texttt{ROB} depth, issue width, or tile cliffs?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.46\linewidth}
+    \AppFigCard[micsteal]{Measured Anchor, Power-Law Proj.\ \& \texttt{32\,KB} Cliff}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_avb3.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.525\linewidth}
+    \AppTableCard[hkustnavy]{Three-Tier Epistemic Scope \& Core-Width Contract (Thesis Ch.\ 4 \S4.4--4.6)}{%
+      \fontsize{6.05pt}{7.05pt}\selectfont
+      \setlength{\tabcolsep}{1.50pt}%
+      \renewcommand{\arraystretch}{1.18}%
+      \begin{tabularx}{\linewidth}{@{}L{21.6mm} C{15.8mm} Y@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Swept Regime} & \textbf{\color{hkustnavy}Provenance} & \textbf{\color{hkustnavy}Exact Scope \& Transfer Contract} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ \texttt{48\,KB} L1D +}\par \textbf{\texttt{512\,KB} L2 + 4 Pref.} & \PillGood{504 Sim Runs} & Directly simulated in \texttt{ChampSim}: $3.46\%$ ($2\times$), $4.32\%$ ($4\times$), $5.47\%$ ($10\times$); $1.000$ Spearman $\rho$ \\
+        \rowcolor{hkustsoftblue!55}\textbf{2.\ \texttt{16--128\,KB} L1D}\par \textbf{\& \texttt{256\,KB--2\,MB} L2} & \PillInfo{Power-Law} & Anchored $\mathrm{err}(C_0)(C/C_0)^{-k}$ ($k\in[0.35,0.45]$); flags discrete $48{\to}16\,\text{KB}$ tile cliff ($4.85{\to}8.55\%$) \\
+        \textbf{3.\ \texttt{DDR4} $\to$ \texttt{DDR5}}\par \textbf{@ Fixed \texttt{512-ROB}} & \PillGood{Transferable} & $\mathrm{RD}{=}\infty$ marks LLC misses regardless of \texttt{tRCD}/\texttt{tRP} within the $\sim 400$-inst \texttt{ROB} hiding horizon \\
+        \rowcolor{micswarmbg!75}\textbf{4.\ \texttt{ROB} 128..1024 /}\par \textbf{Width / SMT} & \PillWarn{Re-Anchor} & \textbf{Not claimed blind:} freeze \texttt{bfs-10} weights ($0\text{h}$) + run 1 Stage-1 pass ($3.54\text{h}$), breaking even at $N{\ge}2$ \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-46 (VITABETA — NEW A-VB4): Why Not Fewer LoopPoint Clusters (k=4)? 4-Core Bias
+% -----------------------------------------------------------------------------
+\AppTag{VITABETA}
+\begin{frame}[t]{A-46 $\cdot$ Why Not Fewer \texttt{LoopPoint} Clusters ($k{=}4$)? 4-Core \texttt{gem5} Bias \& Coherence}
+\hypertarget{app:A46}{}
+\AppendixQABanner{On 4-core \texttt{gem5}, \texttt{VitaBeta} raises \texttt{LoopPoint} IPC error from $4.2\%$ to $9.9\%$ and hits $16.3\%$ weighted miss error ($37.5\%$ on \texttt{LU})---why not just cut \texttt{LoopPoint} from 18 to 4 clusters, and why did unweighted miss error drop $13.3\%$ to $9.0\%$?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.46\linewidth}
+    \AppFigCard[micsteal]{Sub-Knee $k{=}4$ vs.\ \texttt{BIC} $k{=}18 \times \texttt{VitaBeta}$ \& \texttt{MESI}}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_avb4.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.525\linewidth}
+    \AppTableCard[hkustnavy]{Sub-Knee Clustering vs.\ Intra-Region Pruning Audit (Thesis Table~4.8)}{%
+      \fontsize{6.05pt}{7.05pt}\selectfont
+      \setlength{\tabcolsep}{1.40pt}%
+      \renewcommand{\arraystretch}{1.18}%
+      \begin{tabularx}{\linewidth}{@{}L{21.2mm} C{17.8mm} Y@{}}
+        \toprule
+        \textbf{\color{hkustnavy}4-Core Check} & \textbf{\color{hkustnavy}Measured} & \textbf{\color{hkustnavy}Physical Multi-Core Explanation} \\
+        \midrule
+        \rowcolor{hkustsoftred!55}\textbf{1.\ Sub-Knee $k{=}4$}\par \textbf{(Below \texttt{BIC} Knee)} & \PillBad{Deletes Phases} & Forcing $k \ll k_{\mathrm{BIC}}$ merges distinct FFT/stencil/reduction macro-phases ($26.4\%$ \texttt{Re-SimPoint} error) \\
+        \rowcolor{hkustsoftteal!65}\textbf{2.\ \texttt{LoopPoint} (18)}\par \textbf{$\times$ \texttt{VitaBeta}} & \PillGood{23.91$\times$ Total} & Keeps all 18 regions \& weights $w_r$ ($400\text{M}\to 72\text{M} = 5.55\times$); \texttt{libgomp}/\texttt{pthread} spins masked via \texttt{maps} \\
+        \textbf{3.\ 4-Core IPC Err}\par \textbf{(Unw.\ / Weighted)} & \PillGood{9.9\% / 9.6\%} & $5.55\times$ faster \texttt{Ruby MESI} simulation ($11.0\times$ 5-app non-kernel); 5/7 \texttt{NPB} apps stay $\le 11.6\%$ IPC err \\
+        \rowcolor{micswarmbg!75}\textbf{4.\ Miss Error}\par \textbf{Unw.\ vs.\ Weighted} & \PillWarn{9.0\% vs 16.3\%} & Opposite-sign cluster vs.\ window bias cancels unweighted ($13.3{\to}9.0\%$); \texttt{LU} $37.5\%$ \texttt{M}$\to$\texttt{S} ($9.0\%$ IPC) \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-47 (VITABETA — NEW A-VB5): Unweighted N_kept / C_kept Bias, Floor Clamp & Margins
+% -----------------------------------------------------------------------------
+\AppTag{VITABETA}
+\begin{frame}[t]{A-47 $\cdot$ Why Unweighted $N_{\mathrm{kept}}/C_{\mathrm{kept}}$ Is Unbiased, Floor Clamping \& $<1\,\text{pp}$ Margins}
+\hypertarget{app:A47}{}
+\AppendixQABanner{If \texttt{VitaBeta} keeps phase transitions and drops $80\text{--}90\%$ of steady loops without instruction weights, why doesn't $N_{\mathrm{kept}}/C_{\mathrm{kept}}$ systematically underestimate IPC---and can $10\times$ pruning resolve sub-$1\%$ prefetcher deltas?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.46\linewidth}
+    \AppFigCard[micsteal]{Symmetric Plateau Straddling \& Floor Clamp}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_avb5.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.525\linewidth}
+    \AppTableCard[hkustnavy]{Symmetric Window Geometry, Floor Clamp \& Margin Protocol (Tables~4.4--4.5)}{%
+      \fontsize{6.05pt}{7.05pt}\selectfont
+      \setlength{\tabcolsep}{1.50pt}%
+      \renewcommand{\arraystretch}{1.18}%
+      \begin{tabularx}{\linewidth}{@{}L{21.6mm} C{15.8mm} Y@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Mechanism} & \textbf{\color{hkustnavy}Property} & \textbf{\color{hkustnavy}Analytical \& Empirical Evidence} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ Unweighted}\par $\mathbf{N_{\mathrm{kept}} / C_{\mathrm{kept}}}$ & \PillGood{0 Syst.\ Bias} & Symmetric $[b{-}h_b(\lambda^\star),\, b{+}h_b(\lambda^\star)]$ straddles outgoing \& incoming plateaus equally ($71\text{K--}24\text{M}$ insts $=99\%+$ plateau) \\
+        \textbf{2.\ Hyper-Phasic}\par \textbf{Floor (Alg.\ 4.1)} & \PillInfo{9.23$\times$ vs 10$\times$} & When $U_0 = |\bigcup [b{-}256,b{+}256]| \ge B$, \texttt{ScaleAndMerge} returns $\mathcal{M}(0)$ safely rather than breaking \texttt{ROB} warmup \\
+        \rowcolor{hkustsoftblue!55}\textbf{3.\ \texttt{BERTI} ($2.28\%$)}\par \textbf{vs.\ No-Pref ($3.70\%$)} & \PillGood{Denom.\ Flip} & \texttt{BERTI} raises true IPC denominator and absorbs borderline L2 misses ($4$-config mean $4.32\%$ includes \texttt{Bingo}/\texttt{SPP}) \\
+        \rowcolor{micswarmbg!70}\textbf{4.\ $<1\,\text{pp}$ Fine}\par \textbf{Prefetcher Tuning} & \PillGood{Use $2\times$--$4\times$} & Use $10\times$ ($1.06\%$ mean $\Delta$IPC err) for coarse screening; use $2\times$--$4\times$ ($0.32\text{--}0.62\%$ err) for sub-$1\,\text{pp}$ tuning \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-48 (GPUSIM): Physical L2 Floor (210c / 160c) vs. Dynamic Per-Workload Latency
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-48 $\cdot$ L2 Floor ($210\text{c}$ / $160\text{c}$) vs.\ Dynamic Workload Latency}
+\hypertarget{app:A48}{}
+\AppendixQABanner{Are L2 hit latencies ($210\text{c}$ on \texttt{RTX 3090 Ti} and $160\text{c}$ on \texttt{RTX 5090}) fixed constants across all workloads, and why does abstracting per-flit \texttt{NUCA} crossbar jitter keep $<10\%$ IPC Mean APE?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.46\linewidth}
+    \AppFigCard[micsteal]{L2 Lookahead Floor vs.\ Dynamic Heap Arrival}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v6_app_a48_l2_floor.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.525\linewidth}
+    \AppTableCard[hkustnavy]{Causal Floor vs.\ Dynamic Contention \& Hop Averaging (Thesis Ch.\ 5, Eqs.\ 5.3--5.4)}{%
+      \fontsize{6.00pt}{6.98pt}\selectfont
+      \setlength{\tabcolsep}{1.40pt}%
+      \renewcommand{\arraystretch}{1.17}%
+      \begin{tabularx}{\linewidth}{@{}L{20.6mm} C{17.4mm} Y@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Mechanism} & \textbf{\color{hkustnavy}Calibrated} & \textbf{\color{hkustnavy}Physical \& Simulation Role} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ Causal Floor}\par $\mathbf{L_{\mathrm{L2\_hit}}}$ & \PillGood{$210\text{c}$ / $160\text{c}$} & Unloaded lower bound under locked clocks (\texttt{SM86} $210\text{c}$; \texttt{SM120} GPC floor $160\text{c} < 260.4\text{c}$ cross-die avg) $\Rightarrow$ \textbf{0 rollbacks} \\
+        \textbf{2.\ In-Flight}\par \textbf{MSHR \& \texttt{ATOM}} & \PillInfo{$210\text{--}646\text{c}$} & $t_{\mathrm{fill}}(r) = \max(t_{\mathrm{req}}{+}L_{\mathrm{L2}},$ $t_{\mathrm{MSHR}},\,t_{\mathrm{bw}})$ stretches hits waiting on L2 MSHR merges or serialized \texttt{ATOM}/\texttt{RED} \\
+        \rowcolor{hkustsoftblue!55}\textbf{3.\ FIFO GDDR}\par \textbf{Serialization} & \PillWarn{$466\text{--}820\text{c}+$} & Cycle-level burst queue ($825$ / $1{,}520\text{ GB/s}$) + $64$-entry L1 MSHR saturation stretch streaming stalls per workload \\
+        \rowcolor{micswarmbg!70}\textbf{4.\ \texttt{NUCA} Hop}\par \textbf{Jitter Avg.} & \PillGood{$<\!10\%$ IPC APE} & XOR slice hashing ($24\text{--}48$ slices) + multi-sector \texttt{DEPBAR.LE} tails average hop jitter, buying $>20\times$ speed ($+1.37\%$ sync) \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-49 (GPUSIM): Silicon NCU Ground Truth vs. Exact Sectored Stack Tree
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-49 $\cdot$ Silicon \texttt{NCU} Ground Truth vs.\ Exact Sectored Stack Tree}
+\hypertarget{app:A49}{}
+\AppendixQABanner{On Slide~30 ($44.5\% \to 1.5\%$ L1 error), do we validate against real silicon \texttt{Nsight Compute} (\texttt{NCU}) hardware counters or only against an exact software \texttt{LRU} cache model?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.46\linewidth}
+    \AppFigCard[micsteal]{Two Orthogonal Ground Truths (\texttt{NCU} vs.\ Exact Tree)}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v6_app_a49_dual_gt.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.525\linewidth}
+    \AppTableCard[hkustnavy]{Ground-Truth Separation Audit (Thesis Ch.\ 5, Tables~5.2--5.3 \& Theorem~5.5.1)}{%
+      \fontsize{6.00pt}{6.98pt}\selectfont
+      \setlength{\tabcolsep}{1.45pt}%
+      \renewcommand{\arraystretch}{1.17}%
+      \begin{tabularx}{\linewidth}{@{}L{21.6mm} C{16.8mm} Y@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Validation Target} & \textbf{\color{hkustnavy}Measured} & \textbf{\color{hkustnavy}Physical Reference \& Scope} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ Global L1 Hit}\par \textbf{(Slide 30, \texttt{SM120})} & \PillGood{$44.5{\to}1.50\%$} & Direct vs.\ held-out \textbf{silicon \texttt{NCU}} \texttt{op\_ld\_lookup\_hit.sum} ($0.00\%$ P50 across $339$ workloads / $11{,}558$ launches) \\
+        \textbf{2.\ L1 Miss \&}\par \textbf{Unified Hit Rate} & \PillGood{$0.19\%$ / $1.70\%$} & Direct vs.\ silicon \texttt{NCU}: Global L1 Miss $6.09{\to}0.19\%$ ($0.00\%$ P50); Unified L1 Hit Rate $60.72{\to}1.70\%$ ($0.42\%$ P50) \\
+        \rowcolor{hkustsoftblue!55}\textbf{3.\ 12-Size MRC}\par \textbf{($128\text{B}\text{--}256\text{KiB}$)} & \PillGood{$0.41\text{ pp}$ MAE} & Exact $\mathcal{O}(\log M)$ Sectored Stack Tree (Theorem~5.5.1) for \textbf{unbuilt} SRAM sizes ($44.3\times$ lower than $18.17\text{ pp}$ tick-gap \texttt{HOTL}) \\
+        \rowcolor{micswarmbg!70}\textbf{4.\ Closure at}\par $\mathbf{c = 128\text{ KB}}$ & \PillGood{Both Agree} & Physical $128\text{ KB}$ point matches both exact tree ($0.41\text{ pp}$) and real \texttt{RTX 5090} / \texttt{3090 Ti} silicon \texttt{NCU} counters ($1.5\text{--}1.7\%$) \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}

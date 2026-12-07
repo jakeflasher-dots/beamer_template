@@ -1,0 +1,840 @@
+\SectionCoverSlide
+  {SELF-REVIEWED Q\&A\quad$\cdot$\quad PART I GPUSIM}
+  {Part I Technical Defense Q\&A (\code{GPUsim})}
+  {{\bfseries\color{hkustnavy}Next-Event GPU Simulation \& Sectored Cache Locality}\\[3.2pt]{\fontsize{8.3pt}{11.5pt}\selectfont\color{micsmuted}Submitted to ACM/IEEE ISCA\enspace$\cdot$\enspace Self-Explanatory Audit Tables + 60--120s Verbal Answers}}
+\SetSectionTag{SELF-REVIEWED Q\&A\quad$\cdot$\quad PART I GPUSIM}
+
+% =============================================================================
+% GPUsim Q1
+% =============================================================================
+\QAEntry
+  {GPUsim Q1: Pre-RTL SASS Trace Scope vs.\ Unbuilt ISA}
+  {Chapter~5 promises fast pre-RTL exploration for unbuilt GPUs, yet \code{GPUsim} replays compiled 128-bit native SASS traces captured via \code{NVBit} and \code{cuobjdump} on existing \code{SM86} and \code{SM120} silicon. How can a binary-trace engine evaluate an unbuilt GPU before silicon exists, and why don't you claim a $21\times$ speedup from plotting 21 cache sizes?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Exploration Axis} &
+      \QAThdr{SASS Binary-Trace Role} &
+      \QAThdr{Supported Sweep / Mechanism} &
+      \QAThdr{Boundary \& Cost Audit} \\
+      \midrule
+      \textbf{Core \& Queues} &
+      Pre-RTL organization sweep under backward-compatible ISA &
+      \code{SMSP} pipe latencies, $\mathrm{II}$, $4$-slot \code{MIO} depth $C$, $2$-bank RF + \code{.reuse} \code{RFC} &
+      Valid on unmodified binaries whenever variable pipes use \code{B0..B5} \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Cache Hierarchy} &
+      Closed-loop timing + online $\mathcal{O}(1)$ working-set profiling &
+      \code{L1TEX}/\code{L2} sizes (\code{128B}--\code{128MiB}), $4\times\code{32B}$ sectors, \code{MSHR}s, \code{.EF}, write-validate &
+      \code{MRC} locates $1$--$2$ knees ($<2.1\%$ cost); targeted runs give closed-loop \code{IPC} \\
+      \textbf{NoC \& DRAM BW} &
+      Parameterized interconnect \& channel saturation sweeps &
+      \code{L2} slice RTT ($160$--$260\text{c}$), \code{XBAR} flits, \code{GDDR6X}/\code{GDDR7}/\code{HBM} rate $R_{\mathrm{dram}}$ &
+      Sweeps bandwidth and latency directly on frozen coalesced sector traces \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{1-Time \code{NVBit}} &
+      Amortized trace capture (\code{NVBit 1.8.1} + offline coalescing) &
+      Compresses $588\text{ MB}$ per-lane trace $9.9\times$ to $59\text{ MB}$ ($\sim 8.3\text{ h}$ across 2 GPUs) &
+      Paid once ($n_{\mathrm{break}} = 1$ vs.\ \code{Accel-Sim}/\code{MICRO'25}); \code{NCU} locked to 1 chip \\
+      \textbf{1-Pass \code{MRC} Claim} &
+      $\mathcal{O}(1)$ Sectored \code{HOTL} vs.\ $\mathcal{O}(\log M)$ trees \& CPU \code{HOTL} &
+      Avoids $10\times$--$20\times$ \code{Olken} slowdown and $15.7$--$19.6\text{ pp}$ CPU \code{HOTL} sector error &
+      Zero strawman ``$21\times$ re-run'' claim (\code{Mattson '70} already 1-pass) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Brand-New ISA} &
+      Hard scope boundary requiring compiler or emulator frontend &
+      E.g., \code{SM90} \code{WGMMA} or \code{SM100} \code{tcgen05}/\code{TMEM} absent in \code{SM86} ($50\%$--$99\%$ gap) &
+      Requires early internal \code{ptxas} or functional ISA emitter before RTL \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {SASS traces sweep pre-RTL core/cache/DRAM organization under a compatible ISA (\hl{$9.9\times$ compressed once}), while brand-new unbuilt opcodes require an early compiler or emulator frontend.}
+  {Just as CPU architects use \code{ChampSim} \code{x86} traces and GPU teams use \code{Accel-Sim} or \code{NVArchSim} \code{SASS} traces, pre-RTL microarchitecture exploration primarily sweeps organization and sizing parameters under a backward-compatible ISA before writing Verilog. From a single \code{NVBit 1.8.1} capture compressed $9.9\times$ down to $59\text{ megabytes}$, \code{GPUsim} sweeps sub-core initiation intervals, \code{MIO} queue depths, register-file \code{.reuse} caches, sectored \code{L1} and \code{L2} capacities, \code{MSHR} counts, and \code{GDDR} or \code{HBM} bandwidths---parameters that physical \code{Nsight Compute} profiling can never alter.\par\vspace{1.4mm}%
+  At the same time, we draw a strict ISA boundary. Pure binary tracing cannot invent brand-new instructions or compiler schedules that do not yet exist in \code{ptxas}---for instance, predicting Hopper \code{WGMMA} or Blackwell \code{tcgen05} and \code{TMEM} performance from an Ampere \code{SM86} binary fails by $50\%$ to $99\%$ if specialized instructions go unmodeled. Evaluating brand-new ISA extensions requires pairing our timing backend with an early internal compiler or functional ISA frontend.\par\vspace{1.4mm}%
+  Regarding cache profiling, we never claim a $21\times$ speedup from plotting $21$ capacities in one pass, because Mattson established single-pass stack profiling in 1970. On GPUs, exact sectored stack trees slow our $552.6\text{ KIPS}$ engine down $10\times$ to $20\times$, while $\mathcal{O}(1)$ CPU \code{HOTL} mispredicts sectored GPU bursts by $15.7$ to $19.6\text{ percentage points}$. Our $\mathcal{O}(1)$ sectored \code{HOTL} finds the $1$ or $2$ working-set knees at $<2.1\%$ overhead so architects run closed-loop \code{IPC} timing only at candidate knees.}
+
+% =============================================================================
+% GPUsim Q2
+% =============================================================================
+\QAEntry
+  {GPUsim Q2: Shared Line Tag / $4\times 32\text{B}$ Sectors \& 6 MiB vs.\ 96 MiB L2}
+  {Why do post-Volta GPUs pair one shared \code{128B}-line tag with four \code{32B} valid sectors instead of pure \code{32B} lines or monolithic \code{128B} CPU lines, when does sectoring backfire, and how does scaling \code{L2} by $16\times$ from \code{SM86} (\code{6 MiB}) to \code{SM120} (\code{96 MiB}) shift caching behavior?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Cache / Die Design} &
+      \QAThdr{Tag \& Data Organization} &
+      \QAThdr{Hardware Efficiency Benefit} &
+      \QAThdr{Pathological Regime / Sim Impact} \\
+      \midrule
+      \textbf{Monolithic \code{128B}} &
+      $1$ tag per \code{128B} line; fetches full \code{128B} on any miss &
+      Matches $32 \times 4\text{B}$ coalesced \code{FP32} warps ($1$ tag) &
+      Wastes $75\%$ ($96\text{B}/128\text{B}$) \code{XBAR}/\code{GDDR} pin BW on sparse \code{32B} gathers ($44.5\%$ L1 miss err) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Uncoupled \code{32B}} &
+      $1$ independent tag per \code{32B} hardware atom &
+      Zero over-fetch on \code{32B} \code{GDDR6X}/\code{GDDR7} bursts &
+      Quadruples ($4\times$) tag SRAM area ($786\text{K}\to 3.15\text{M}$ L2 tags on \code{SM120}), CAM power \& \code{MSHR}s \\
+      \textbf{Shared Tag + $4\times\code{32B}$} &
+      $1$ shared \code{128B}-line tag + $4$-bit valid/dirty mask &
+      $1$ tag for \code{128B} coalesced warps + exact \code{32B} bursts &
+      \textbf{Tag-starvation backfire:} $1$-sector sparse gathers leave $75\%$ SRAM invalid, evicting at $C/4$ \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{SM86} (\code{6 MiB} L2)} &
+      $84$ SMs, $48$ slices, $210\text{c}$ min L2, $466\text{c}$ \code{GDDR6X} &
+      Medium AI weight/KV tiles overflow $6\text{ MiB}$ L2 &
+      \code{L1TEX} defaults to \code{.CA} (cache-all) to shield SMs from $466\text{c}$ off-chip DRAM misses \\
+      \textbf{\code{SM120} (\code{96 MiB} L2)} &
+      $170$ SMs, $16\times$ L2, $160\text{c}$ min / $260.4\text{c}$ avg, $550\text{c}$ \code{GDDR7} &
+      Absorbs LLM working sets on-die ($160\text{c}$ vs.\ $550\text{c}$) &
+      Shifts \code{L1TEX} default to \code{.EF} streaming ($60.7\%\to 1.7\%$ err); $96\text{ MiB}$ cliff ($6.82\%$ APE / $17.01\%$ WMAPE) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Shared \code{128B}-line tags with $4\times\code{32B}$ sectors align \code{32B} DRAM/crossbar bursts with \code{128B} warps at \hl{$1/4$ tag SRAM cost}, while \code{SM120}'s \code{96 MiB} L2 shifts \code{L1TEX} from \code{.CA} to \code{.EF} streaming.}
+  {Pairing one shared line tag with four 32-byte sectors across a 128-byte cache line resolves a fundamental tension between DRAM pin physics and warp coalescing. Across \code{GDDR6X} and \code{GDDR7}, one 32-bit channel burst of eight transfers equals 32 bytes, matching one on-chip crossbar flit. If GPUs fetched monolithic 128-byte lines like CPUs, sparse embedding gathers or paged KV-cache reads needing 32 bytes would waste $75\%$ of crossbar and DRAM pin bandwidth on three unrequested sibling sectors. Conversely, tagging every 32-byte sector as an independent line would quadruple associative tag SRAM area and comparator power across a 96-megabyte L2 from 786 thousand to $3.15\text{ million}$ tags, even though coalesced 32-lane \code{FP32} warps naturally span 128 contiguous bytes.\par\vspace{1.4mm}%
+  Coupled 128-byte-line tags do backfire under one specific access pattern: strided or random gathers that touch only one 32-byte sector per 128-byte region. Each sector consumes a full 128-byte-line tag slot while $75\%$ of data SRAM remains invalid, causing tag-starvation evictions at one quarter of nominal byte capacity---the exact coupling formalized in Theorem~5.5.1.\par\vspace{1.4mm}%
+  Scaling L2 sixteen-fold from 6 megabytes on Ampere \code{GA102} to 96 megabytes on Blackwell \code{GB202} reshapes \code{L1TEX} policy. Because 96 megabytes absorbs working sets on-die at 160 local cycles versus 550 \code{GDDR7} cycles, Blackwell inserts streaming global loads with \code{.EF} evict-first priority ($60.7\%$ to $1.7\%$ L1 error when modeled), while introducing cross-GPC NUMA spread ($160\text{c}$ floor vs.\ $260.4\text{c}$ mean) near the 96-megabyte cliff.}
+
+% =============================================================================
+% GPUsim Q3
+% =============================================================================
+\QAEntry
+  {GPUsim Q3: 4 SMSP Sub-Cores, 2-Bank RF \& 4-to-1 MIO}
+  {Why did post-Volta GPUs replace SM-wide 48-warp schedulers and 16-bank operand collectors with four static $w \bmod 4$ \code{SMSP} sub-cores and $2$-bank register files, what happens on low-warp CTAs, and how does \code{GPUsim} model $4$-to-$1$ \code{MIO} crossbar throttling?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Sub-Core Block} &
+      \QAThdr{Physical / Model Design} &
+      \QAThdr{Area, Wire \& Throughput Rationale} &
+      \QAThdr{Edge-Case Behavior \& Scope} \\
+      \midrule
+      \textbf{Pre-Volta Collector} &
+      SM-wide $48$-warp arbiter + $16$-bank RF + $16\times 16$ crossbar &
+      Any warp reaches any pipe via dynamic collector banks &
+      Prohibitive wire capacitance and multi-cycle routing delay above $2\text{ GHz}$ ($2.925\text{ GHz}$ on \code{SM120}) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Static $4$ \code{SMSP} Split} &
+      Pins warp $w \mapsto w \bmod 4$ ($12$ warps, $64\text{ KiB}$ RF/SMSP) &
+      Cuts crossbar fan-in $4\times$; $4$ private math issues/clk/SM &
+      A $1$-warp CTA ($w=0$) populates only \code{SMSP 0}, leaving \code{SMSP 1..3} idle ($25\%$ SM peak reproduced) \\
+      \textbf{$2$-Bank RF + \code{.reuse}} &
+      $R_{2k}$ / $R_{2k+1}$ (\code{1R1W}/bank) + $4$-slot \code{.reuse} \code{RFC} + \code{URF} &
+      Parity coloring + greedy \code{CGGTY} \code{RFC} hits absorb $>85\%$ conflicts &
+      Uncached 3-source parity collision (\code{FFMA}/\code{IADD3}/\code{HMMA}) adds $+3\text{c}$ stall; warp switch overwrites slot \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{SM86} vs.\ \code{SM120} ALU} &
+      \code{SM86}: dual $16+16$ ($4\text{c}$); \code{SM120}: unified $32$-wide ($2\text{c}$) &
+      Architecture-parameterized latencies \& initiation intervals &
+      Async \code{1W} writeback port collisions abstracted ($11.6\%$--$15.7\%$ compute-dense Active IPC error) \\
+      \textbf{$4$-to-$1$ \code{MIO} Funnel} &
+      $4$ \code{SMSP}s share SM \code{LSU}/\code{SMEM}/\code{TMA} ($\le 1\text{ req}/2\text{c}$) &
+      Per-\code{SMSP} $4$-slot ring $\rho_{k-4}$ + shared $\tau_{\mathrm{shared}}(\mathrm{SM}_i)$ &
+      Reproduces $\mathrm{II}=2\text{c}$ \code{MIO} throttling + $32$-bank wavefront serialization ($W_{\mathrm{wf}}\Delta_{\mathrm{wf}}$) in $\mathcal{O}(1)$ \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Slicing each SM into four $w \bmod 4$ \code{SMSP}s with $2$-bank \code{.reuse} RFs closes timing at \hl{$2.925\text{ GHz}$}, while timestamp rings $\rho_{k-4}$ and $\tau_{\mathrm{shared}}$ capture $4$-to-$1$ \code{MIO} throttling in $\mathcal{O}(1)$.}
+  {Routing 48 warps dynamically across a 256-kilobyte, 16-bank register file through $16\times 16$ operand-collector crossbars cannot close timing cleanly at $2$ to $2.925\text{ gigahertz}$. NVIDIA solved this wire-scaling wall by slicing each SM into four physically local \code{SMSP} quadrants via static $w \bmod 4$ assignment, giving each sub-core 12 warps and a compact 64-kilobyte, 2-bank \code{1R1W} SRAM. Compiler even-odd register coloring, scalar uniform registers, and the 4-slot \code{.reuse} operand cache---kept live while \code{CGGTY} stays greedy on the active warp---absorb over $85\%$ of read-bank conflicts, while uncached 3-source parity collisions inject a deterministic $+3$-cycle stall and warp switches overwrite $(\text{slot}, \text{bank})$ tags.\par\vspace{1.4mm}%
+  Static $w \bmod 4$ partitioning also explains low-occupancy utilization cliffs. Because consecutive CTA warps ($w = 0, 1, 2, 3$) stripe round-robin across \code{SMSP 0} through \code{3}, any CTA with four or more warps balances all quadrants. A single-warp micro-kernel ($w = 0$), however, populates only \code{SMSP 0} and leaves \code{SMSP 1} through \code{3} completely idle at $25\%$ peak SM issue throughput---an exact hardware ceiling our sub-core model reproduces automatically.\par\vspace{1.4mm}%
+  While \code{FP32} and \code{INT32} pipes execute privately inside each \code{SMSP} ($4\text{c}$ dual-path on \code{SM86}, $2\text{c}$ unified on \code{SM120}), memory and \code{SMEM} ops funnel through a $4$-to-$1$ \code{MIO} arbiter ($\le 1\text{ request}$ per $2\text{ clocks}$), modeled in $\mathcal{O}(1)$ via per-\code{SMSP} 4-slot release rings $\rho_{k-4}$ and SM-shared $\tau_{\mathrm{shared}}(\mathrm{SM}_i)$ timestamps.}
+
+% =============================================================================
+% GPUsim Q4
+% =============================================================================
+\QAEntry
+  {GPUsim Q4: 78.5\%--80.7\% All-SM Stalls \& SIMT vs.\ OoO CPU}
+  {Why do $48$-warp zero-overhead SMs still suffer $78.5\%$--$80.7\%$ zero-issue cycles (and how is that derived from \code{NCU} \code{Active IPC}), why do cycle-stepped in-order GPU simulators ($26$--$54\text{ KIPS}$) run slower than out-of-order CPU \code{ChampSim} ($180\text{ KIPS}$), and why does loop pruning work on CPUs yet fail on GPUs?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Audit Dimension} &
+      \QAThdr{Physical / Silicon Ground Truth} &
+      \QAThdr{Mathematical Bound / Simulator Cost} &
+      \QAThdr{Consequence for Chapters 4 \& 5} \\
+      \midrule
+      \textbf{Zero-Issue Bound} &
+      \code{NCU} \code{Active IPC}: $0.228$ (\code{SM86}), $0.196$ (\code{SM120}) over $644.3\text{M}$ cyc &
+      For $k \in \{0..4\}$ issues/cyc, $P(k=0) \in [1-\mathrm{IPC},\, 1-\mathrm{IPC}/4]$ &
+      Silicon floor $\ge 77.2\%$ (\code{SM86}) / $\ge 80.4\%$ (\code{SM120}); exact sim count $78.5\%$ / $80.7\%$ \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Why $48$ Warps Stall} &
+      Register-heavy AI kernels ($128$--$255$ regs/thread) + \code{WARPSYNC} masks &
+      Caps residency at $8$--$16$ warps/SM ($2$--$4$ warps/\code{SMSP}) in SPMD lockstep &
+      All warps issue tile \code{LDG}/\code{TMA} ($160$--$550\text{c}$) and hit \code{DEPBAR}/\code{BAR.SYNC} together \\
+      \textbf{Warp vs.\ Thread \code{KIPS}} &
+      $1$ warp inst $\le 32$ scalar threads ($244.9\text{M}$ warp $= 7.84\text{B}$ thread) &
+      Cycle GPU ticks $84$--$170$ SMs $\times 76$ stage arrays ($6{,}384$--$12{,}920$/clk) &
+      \code{MICRO'25} $25.9$ warp \code{KIPS} ($533$--$641\text{ MiB}$) vs.\ \code{GPUsim} $552.6$ warp \code{KIPS} ($\sim 17.7\text{M}$ thread IPS) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{In-Order \code{SIMT}} &
+      $0$ branch speculation, $0$ \code{RAT} rename, $0$ $512$-entry \code{ROB} &
+      $\tau_{\mathrm{ready}}(w)$ is algebraically exact ($0.00\%$ jump drift); \code{BAR.SYNC}+\code{MSHR}s couple warps &
+      Enables exact idle-cycle jumping (\code{Part I}), but forbids interior warp/loop deletion \\
+      \textbf{Speculative \code{OoO}} &
+      \code{TAGE} speculation + $512$-entry \code{ROB} + \code{SPP}/\code{Bingo}/\code{BERTI} &
+      Tight intra-window coupling forbids long clock jumps; $>80\%$ steady CPU loops &
+      Enables \code{PELT} loop pruning ($9.23\times$--$23.9\times$ trace compression in \code{Part III}) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Low residency ($8$--$16$ warps/SM) and SPMD phase lock force \hl{$78.5\%$--$80.7\%$ all-SM stalls}; non-speculative SIMT enables exact event jumping (\hl{$552.6$ warp \code{KIPS}}), whereas OoO CPUs favor \code{PELT} loop pruning.}
+  {We can bound all-SM zero-issue cycles directly from silicon \code{Nsight Compute} counters. Because an SM contains four \code{SMSP} sub-cores issuing $k \in \{0,1,2,3,4\}$ warp instructions per clock, $\mathrm{Active\ IPC} = \mathbb{E}[k] \ge P(k \ge 1)$, which forces the zero-issue fraction $P(k=0)$ to lie strictly between $1 - \mathrm{Active\ IPC}$ and $1 - \mathrm{Active\ IPC}/4$. Given \code{NCU} \code{Active IPC} of $0.228$ on \code{SM86} and $0.196$ on \code{SM120} across $644.3\text{ million}$ active cycles, at least $77.2\%$ and $80.4\%$ of SM clocks issue zero instructions even without co-issue, and multi-\code{SMSP} co-issue puts exact counts at $78.5\%$ and $80.7\%$. Physically, modern Tensor-Core and LLM kernels allocate $128$ to $255$ registers per thread, capping occupancy at $8$ to $16$ warps per SM ($2$ to $4$ per \code{SMSP}), and SPMD warps reach $160$-to-$550$-cycle \code{DEPBAR} and \code{BAR.SYNC} barriers in phase.\par\vspace{1.4mm}%
+  Although one warp instruction represents up to 32 scalar threads ($552.6$ warp \code{KIPS} equals $17.7\text{ million}$ scalar thread \code{IPS}), cycle-driven C++ GPU simulators crawl at $25.9$ to $54.3$ warp \code{KIPS} because they tick $6{,}384$ to $12{,}920$ pipeline stage arrays across $84$ to $170$ SMs on every idle clock while dynamically coalescing 32 lane addresses inside 600-megabyte heaps.\par\vspace{1.4mm}%
+  That architectural contrast directly shapes Parts~I and~III: non-speculative SIMT makes $\tau_{\mathrm{ready}}(w)$ deterministic for exact idle-clock jumping while \code{BAR.SYNC} and \code{MSHR}s forbid loop deletion, whereas 512-entry CPU \code{ROB}s forbid clock jumping while private-cache loops enable \code{VitaBeta}'s $9.2\times$ to $23.9\times$ loop pruning.}
+
+% =============================================================================
+% GPUsim Q5
+% =============================================================================
+\QAEntry
+  {GPUsim Q5: CTA/Barrier Sampling \& Akita vs.\ Next-Event Engine}
+  {State-of-the-art GPU samplers (\code{TBPoint}, \code{Photon}, \code{STEM}) sample whole CTAs or synchronized barrier intervals rather than dropping single warps, and \code{MGPUSim}/\code{Akita} already uses discrete-event ``Smart Ticking.'' Why do both still stall at $26$--$90\text{ KIPS}$ on modern AI workloads, and is \code{MICRO'25}'s $20.4\%$ IPC error a fair baseline?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Framework} &
+      \QAThdr{True Mechanism (No Strawman)} &
+      \QAThdr{Structural Bottleneck on AI Kernels} &
+      \QAThdr{Throughput \& Accuracy Audit} \\
+      \midrule
+      \textbf{Barrier Samplers} &
+      \code{TBPoint}, \code{Photon} (\code{MICRO'23}), \code{STEM} (\code{MICRO'25}) preserve \code{BAR.SYNC} &
+      Must still simulate all co-resident warps across $84$--$170$ SMs inside every sampled slice &
+      Cross-CTA $128\text{ KiB}$ \code{L1TEX}/\code{MSHR} \& cross-SM \code{L2} coupling forbids dropping co-resident CTAs \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Short-Tile AI Ops} &
+      \code{SOL-ExecBench}, \code{FlashInfer}, single-wave persistent \code{CUTLASS} &
+      Execute only $1$--$4$ outer tile iterations (\code{TMA} prologue + pipelined body + epilogue) &
+      Almost zero stationary interior loops to prune; $78.5\%$--$80.7\%$ stalls persist \emph{inside} each tile \\
+      \textbf{\code{Akita} / \code{MGPUSim}} &
+      $>870$ clocked \code{TickingComponent}s; unsubscribes only when \emph{all} buffers empty &
+      During $457\text{c}$ \code{DEPBAR} stall, resident warps and pending \code{MSHR}s stay non-empty (\code{cycleLeft--}) &
+      Degrades to $\Delta t = 1$ \code{Tick(c,t+1)} heap churn ($27$--$89.5\text{ KIPS}$), slower than flat arrays \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{MICRO'25} Fairness} &
+      Published $13.5\%$--$17.4\%$ cycle MAPE on Rodinia/PolyBench (\code{A6000}/\code{5070 Ti}) &
+      Inherited legacy \code{Accel-Sim} cache rules (no \code{.EF}, $4\text{b}$ \code{MSHR}, \code{LDGSTS}, write-validate) &
+      Uncalibrated \code{SM120} AI corpus: $20.40\%$ IPC APE \& $39\%$--$60.7\%$ L1/L2 MAE ($25.9\text{ KIPS}$) \\
+      \textbf{\code{GPUsim} (Ours)} &
+      Closed-form intra-SM timestamps + L2-only global heap $\mathcal{Q}$ &
+      Skips $78.5\%$--$80.7\%$ idle SM cycles with zero heap churn during \code{DEPBAR} waits &
+      \textbf{$552.6\text{ KIPS}$ ($21.3\times$ vs.\ \code{MICRO'25})}, $9.20\%$/$9.94\%$ IPC APE; runs \emph{underneath} \code{Photon}/\code{STEM} \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Barrier samplers still face \hl{$78.5\%$--$80.7\%$ intra-tile stalls} on short $1$--$4$-tile AI kernels, and \code{Akita}'s $>870$ components re-tick at $\Delta t=1$ whenever \code{MSHR}s hold misses; \code{GPUsim} jumps directly at \hl{$552.6\text{ KIPS}$}.}
+  {State-of-the-art GPU samplers like \code{TBPoint}, \code{Photon}, and \code{STEM} sample whole CTAs or synchronized barrier-to-barrier intervals across all warps simultaneously, so they never deadlock \code{BAR.SYNC}. Their limitation on modern AI workloads is twofold. Because up to 48 warps from multiple CTAs share \code{L1TEX} sector \code{MSHR}s per SM while 170 SMs contend for shared \code{L2}, barrier samplers must still simulate every co-resident warp across all active SMs during each sampled interval. Worse, \code{SOL-ExecBench} and \code{FlashInfer} kernels---such as \code{RMSNorm}, fused \code{RoPE}, paged-KV decode, and single-wave \code{CUTLASS} tiles---often execute only $1$ to $4$ outer tile iterations per CTA where \code{TMA} prologue, body, and epilogue overlap, leaving almost no stationary interior loops to prune while still suffering $78.5\%$ to $80.7\%$ zero-issue stall cycles inside every tile. \code{GPUsim} skips those intra-tile stalls inside the engine itself and can run directly underneath \code{Photon} or \code{STEM} on multi-thousand-kernel traces.\par\vspace{1.4mm}%
+  \code{Akita} and \code{MGPUSim} stall at $27$ to $89.5\text{ KIPS}$ for a different reason: \code{Akita} decomposes a GPU into over 870 \code{TickingComponent}s and unsubscribes a component only when every internal buffer and \code{MSHR} is completely empty. During a 457-cycle DRAM wait, resident warps and pending \code{MSHR}s keep components subscribed, flooding the event heap with $\Delta t = 1$ ticks every cycle.\par\vspace{1.4mm}%
+  On \code{MICRO\,'25}, we distinguish its published $13.5\%$ to $17.4\%$ Rodinia/PolyBench error from its $20.40\%$ IPC and $39\%$ to $60.7\%$ cache error on our \code{SM120} AI corpus before adding \code{.EF}, sector \code{MSHR}, and write-validate rules.}
+
+% =============================================================================
+% GPUsim Q6
+% =============================================================================
+\QAEntry
+  {GPUsim Q6: Multi-SM PDES Lookahead, Causality \& Datacenter DSMEM}
+  {How does $0.00\%$ cycle error in Proposition~1 differ from $9.2\%$--$9.9\%$ silicon error, why don't \code{MEMBAR} ($\underline{t}=t_{\mathrm{req}}$) or non-blocking \code{STG} ($\underline{t}=+\infty$) cause Chandy-Misra-Bryant null messages, deadlocks, or L2 causality violations, and doesn't $30$--$60\text{c}$ \code{H100}/\code{B200} \code{DSMEM} break your $160$--$210\text{c}$ lookahead?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Theorem / Case} &
+      \QAThdr{Exact PDES Mechanism} &
+      \QAThdr{Causality / Equivalence Proof} &
+      \QAThdr{Overhead \& Scope Audit} \\
+      \midrule
+      \textbf{Prop.~1 ($0.00\%$)} &
+      Next-event loop (\code{Alg.~5.1}, $\Delta t \ge 1$) vs.\ $\Delta t = 1$ stepping &
+      $T_{\mathrm{event}} = T_{\mathrm{cycle}}$ to exact integer cycle across all $625$ workloads &
+      Requires non-speculative warps + time-invariant \code{CGGTY}; distinct from $9.2\%$/$9.9\%$ silicon APE \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Heap $\mathcal{Q}$ vs.\ CMB} &
+      Shared-memory global min-heap $\mathcal{Q}$ across $84$--$170$ SMs &
+      SMs run locally to $\min(\tau_{\mathrm{ready}}, \tau_{\mathrm{hor}})$ and push $1$ wakeup node &
+      Zero $P \times P$ peer null-message flooding; \textbf{$+1.37\%$ measured sync overhead} \\
+      \textbf{\code{STG + MEMBAR}} &
+      Zero lookahead $\underline{t}(u) = t_{\mathrm{req}}$ yields SM to $\mathcal{Q}$ at $t_{\mathrm{req}}$ &
+      Strict tie-break $\mathrm{Fill} \prec \mathrm{Req} \prec \mathrm{Wake}$ runs \code{L2 Req} before \code{Wake} &
+      Schedules \code{Write-Ack} at $t_{\mathrm{ack}} \ge t_{\mathrm{req}} + L_{\mathrm{L2,hit}} > t_{\mathrm{req}}$; zero wait-graph cycle \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{STG} ($\underline{t}=+\infty$)} &
+      Pushes \code{L2 Req @ 108} into $\mathcal{Q}$ while \code{SM 0} leaps $100 \to 500$ &
+      Global min-heap $\mathcal{Q}$ pops \code{Req @ 108} strictly before \code{SM 1 Wake @ 150} &
+      Exact L2 LRU/dirty state at $t=150$; \code{SM 0} had $\mathcal{U}_0 = \emptyset$ so peer L2 ops cannot alter $100..500$ \\
+      \textbf{\code{SM120} $160\text{c}$ Floor} &
+      \code{GB202} $96\text{ MiB}$ L2: $160\text{c}$ GPC-local floor vs.\ $260.4\text{c}$ chase avg &
+      Prop.~2 mandates true lower bound $\underline{t} \le L_{\min}$, requiring $160\text{c}$ &
+      Guarantees PDES safety; scalar hit latency vs.\ 11-GPC NoC hops documented in \S5.8.1 \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{SM90/100} \code{DSMEM}} &
+      Datacenter \code{DSMEM} links CTAs inside one GPC cluster ($\sim 30$--$60\text{c}$) &
+      2-tier window: $\Delta_{\mathrm{cluster}} \approx 30\text{c}$ intra-GPC, $\Delta_{\mathrm{L2}} = 160$--$210\text{c}$ cross-GPC &
+      \code{WGMMA}/\code{TMEM} map to warpgroup timestamps (\code{warpgroup.wait}); $256\text{ KIPS}$ even as $f_{\mathrm{stall}}\to 0$ \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Proposition~1 proves \hl{$0.00\%$ engine drift} vs.\ $\Delta t=1$ stepping, shared-heap tie-breaking ($\mathrm{Fill} \prec \mathrm{Req} \prec \mathrm{Wake}$) prevents \code{MEMBAR}/\code{STG} causality bugs at \hl{$+1.37\%$ sync cost}, and 2-tier horizons extend to $30\text{c}$ \code{DSMEM}.}
+  {Proposition~1's $0.00\%$ cycle error and our $9.20\%$ to $9.94\%$ silicon \code{APE} compare against two distinct references: $0.00\%$ proves exact integer-cycle equivalence between next-event jumping ($\Delta t \ge 1$) and cycle-by-cycle stepping ($\Delta t = 1$) of our non-speculative \code{CGGTY} state machine across all 625 workloads, whereas $9.20\%$ and $9.94\%$ compare that model against physical \code{Nsight Compute} silicon under locked clocks. Because all SMs share one in-memory timestamp min-heap $\mathcal{Q}$ rather than distributed Chandy-Misra-Bryant peer channels, SMs exchange zero null messages at just $1.37\%$ synchronization overhead.\par\vspace{1.4mm}%
+  Neither \code{MEMBAR} nor non-blocking \code{STG} can deadlock or violate L2 causality. Setting $\underline{t} = t_{\mathrm{req}}$ on \code{MEMBAR} yields the fencing SM at $t_{\mathrm{req}}$; strict event ordering ($\mathrm{Fill} \prec \mathrm{Req} \prec \mathrm{Wake}$) processes \code{L2 Req} at $t_{\mathrm{req}}$ first and schedules \code{Write-Ack} at $\ge t_{\mathrm{req}} + 160\text{c} > t_{\mathrm{req}}$ with no cycle. For non-blocking \code{STG} ($\underline{t} = +\infty$), even if \code{SM 0} inserts \code{Req @ 108} and jumps locally from $100$ to $500$, $\mathcal{Q}$ still pops global minimum \code{Req @ 108} strictly before sleeping \code{SM 1} wakes at $150$, while \code{SM 0} had $\mathcal{U}_0 = \emptyset$ during $100..500$ so nothing \code{SM 1} does in L2 can alter \code{SM 0}'s local register slice. Using \code{SM120}'s 160-cycle GPC-local floor rather than the $260.4$-cycle cross-die mean preserves strict lower-bound safety.\par\vspace{1.4mm}%
+  On Hopper and Blackwell datacenter \code{SM90}/\code{SM100}, $30$-to-$60$-cycle \code{DSMEM} is hardware-confined to CTAs inside one GPC cluster, so PDES generalizes cleanly to a two-tier window ($\Delta_{\mathrm{cluster}} \approx 30\text{c}$ intra-GPC, $160$--$210\text{c}$ cross-GPC) while \code{WGMMA} and \code{TMEM} map onto warpgroup \code{DEPBAR}-style timestamps.}
+
+% =============================================================================
+% GPUsim Q7
+% =============================================================================
+\QAEntry
+  {GPUsim Q7: 23-Bit SASS Control, DEPBAR FIFOs \& 514c Tile Audit}
+  {Why do the six SASS fields on Page~19 sum to $21$ bits (\code{[127:105]} vs.\ thesis \code{[63:41]}), how do \code{RdBar} (\code{WAR}), \code{DEPBAR.LE SBb, cnt} ($\mathrm{cnt} > 0$) out-of-order fills, and dynamic intra-SM hazards work without cycle stepping, and how do $20$ steps and $t_{\mathrm{fill}} = 467$ arise in the $514$-cycle GEMM trace?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Core Mechanism} &
+      \QAThdr{Exact Bit / Timestamp Formulation} &
+      \QAThdr{Why Cycle Fidelity Holds ($\Delta t \ge 1$)} &
+      \QAThdr{Worked Trace / DSE Audit} \\
+      \midrule
+      \textbf{\code{23-Bit} SASS Map} &
+      $21\text{b}$ active (\code{Wait 6 + Y 1 + Stall 4 + Wr 3 + Rd 3 + Reuse 4}) + $2\text{b}$ \code{[127:126]} &
+      $128\text{b}$ SASS $=$ \code{QWORD0 [63:0]} + \code{QWORD1 [127:64]}; \code{[127:105]} $\equiv$ upper \code{[63:41]} &
+      \code{RdBar} protects async \code{MIO}/\code{LSU} operand reads (\code{WAR} without \code{RAT}); \code{WrBar} guards \code{RAW} \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Dynamic SM Hazards} &
+      $+3\text{c}$ RF conflict, \code{RFC} switch, $W_{\mathrm{wf}}\Delta_{\mathrm{wf}}$ SMEM, $39\text{c}$ L0I, MSHR retry &
+      Evaluated at $\Delta t = 1$ on active issue clocks and stamped into $t_{\mathrm{next}}$ &
+      Once all $4$ \code{SMSP}s block, zero ops issue so no RF/\code{RFC}/\code{SMEM} state changes before wakeup \\
+      \textbf{\code{DEPBAR.LE} FIFO} &
+      Per-warp, per-barrier FIFO $F[w, \mathrm{B}_b]$ for multi-stage \code{cp.async} ($\mathrm{cnt} > 0$) &
+      \code{wait\_group cnt} requires oldest $K - \mathrm{cnt}$ issued bundles in FIFO order to retire &
+      Wakes at prefix max $\tau_{\mathrm{bar}} = \max_{1 \le j \le K-\mathrm{cnt}} t_{\mathrm{done}}(p_j)$ under out-of-order DRAM/L2 fills \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{$514\text{c}$ GEMM Math} &
+      $12$ active issue clocks + $8$ jumps $= \mathbf{20}$ engine steps ($38{,}152$ shifts saved) &
+      Clamp $10 \to 210$ resolves \emph{both} $w_0$ ($t_{\mathrm{req}}=0$) \& $w_4$ ($t_{\mathrm{req}}=1$) since $0,1 \le 210$; wakes on \code{Fill @ 467} &
+      $t_{\mathrm{fill}} = 467, 468$ $= 466\text{c}$ base \code{GDDR6X} + $1\text{c}$ L1 MSHR \& $512\text{B}$ channel serialization (\code{Eq.~5.3}) \\
+      \textbf{1-Stage vs.\ Pipelined} &
+      Worked $514\text{c}$ trace is 1-stage (\code{DEPBAR 0}, $97.7\%$ stalled) for 1-slide clarity &
+      Production multi-stage \code{CUTLASS} BF16 GEMM overlaps \code{LDGSTS}+\code{HMMA} ($27.7\%$ active, $72.3\%$ stalled) &
+      Sustains $256.3\text{ KIPS}$ ($10.2\times$ vs.\ \code{MICRO'25}) with $0.00\%$ cycle parity under async pipelining \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Static \code{Stall} Limit} &
+      Sweeping fixed-pipe ALU latency \emph{above} compiled $4\text{b}$ \code{Stall} ($4\text{c}\to 6\text{c}$) without \code{ptxas} &
+      Static $4\text{b}$ field would under-stall RAW consumers unless $t_{\mathrm{reg}}[w,r]$ scoreboard is enabled &
+      All variable-latency sweeps (\code{L1}/\code{L2}/\code{DRAM}, \code{MSHR}s, \code{BW}, $\mathrm{II}$) use \code{B0..B5} on unmodified SASS \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Bits \code{[127:105]} equal upper-word \code{[63:41]} ($21$ scheduling + $2$ reserved bits), prefix-max \code{DEPBAR} FIFOs preserve multi-stage async overlap under out-of-order fills, and \code{B0..B5} support full cache/DRAM DSE.}
+  {In NVIDIA's post-Volta 128-bit SASS encoding, bits \code{[127:105]} of the full instruction bundle are literally bits \code{[63:41]} of the upper 64-bit control word ($127 - 64 = 63$), consisting of the 21 active dependency bits drawn on Page~19 plus 2 upper issue-control bits (\code{[127:126]}). Because in-order SIMT warps lack register renaming, \code{RdBar} protects source registers read asynchronously from decoupled \code{MIO} queues (\code{WAR}), while \code{WrBar} guards destination writebacks (\code{RAW}). For multi-stage \code{LDGSTS} pipelines using \code{DEPBAR.LE SBb, cnt} ($\mathrm{cnt} > 0$), each barrier maintains an issue-order FIFO and wakes at the prefix maximum $\max_{1 \le j \le K-\mathrm{cnt}} t_{\mathrm{done}}(p_j)$, enforcing exact \code{cp.async.wait\_group} retirement even when younger L2 hits return ahead of an older DRAM miss.\par\vspace{1.4mm}%
+  Runtime intra-SM hazards---$+3$-cycle 2-bank RF conflicts, \code{.reuse} cache overwrites, 32-bank \code{SMEM} wavefronts, 39-cycle \code{L0} I-cache misses, and \code{MSHR}-full reservation retries---are evaluated at $\Delta t = 1$ during active issue cycles and stamped into $t_{\mathrm{next}}$. In the 514-cycle GEMM trace, clamping $10 \to 210$ resolves both $w_0$ ($t_{\mathrm{req}}=0$) and $w_4$ ($t_{\mathrm{req}}=1$) in one stop because $0, 1 \le 210$, putting \code{SM 0} to sleep until \code{Fill @ 467} ($466\text{c}$ \code{GDDR6X} plus $1\text{c}$ MSHR/channel serialization) for 20 total steps ($12$ issues + $8$ jumps), while full multi-stage \code{CUTLASS} BF16 GEMM ($72.3\%$ stalled) runs $10.2\times$ faster at $256.3\text{ KIPS}$.\par\vspace{1.4mm}%
+  For pre-RTL DSE, \code{B0..B5} scoreboards handle all variable-latency \code{L1}/\code{L2}/\code{DRAM} sweeps on unmodified SASS, whereas lengthening fixed-pipe \code{FMA} latency without recompiling requires lightweight $t_{\mathrm{reg}}[w,r]$ RAW timestamps.}
+
+% =============================================================================
+% GPUsim Q8
+% =============================================================================
+\QAEntry
+  {GPUsim Q8: 32-Lane Coalescing, TMA \& $\mathbb{F}_2$ SMEM Swizzle}
+  {Does \code{GPUsim} restrict kernels to static affine \code{CuTe} layouts, how do offline coalescing, predicated lanes, and uniform-register \code{UTMALDG} descriptors work losslessly, and how does sub-warp phase modeling cut \code{SM120} shared bank-conflict error from $90.35\%$ to $2.18\%$?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Memory / SMEM Path} &
+      \QAThdr{Exact Trace \& Timing Implementation} &
+      \QAThdr{Hardware Fidelity Preserved} &
+      \QAThdr{Validation \& Scope Boundary} \\
+      \midrule
+      \textbf{Indirect Gather} &
+      \code{NVBit 1.8.1} captures runtime $64\text{b}$ byte addresses + $32\text{b}$ active mask $\mathcal{A}_r$ &
+      \code{CuTe} is pedagogical; paged KV (\code{FlashInfer}) \& MoE routing (\code{SOL}) trace losslessly &
+      Offline \code{[63:7]} tag + \code{[6:5]} $4\text{b}$ mask coalescing shrinks RAM $9.9\times$ ($588\to 59\text{ MB}$), $0$ cycle drift \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Predication \& \code{TMA}} &
+      \code{@!P0} lanes masked before bit-slicing; \code{UTMALDG} holds $0$ per-lane addresses &
+      Reads $128\text{b}$ \code{CUtensorMap} from \code{URk..UR(k+3)} ($16$ dtypes, box dims, strides) &
+      Expands exact \code{128B} lines \& \code{32B} sectors (\textbf{$0.32\%$ TMA read sector APE} across $83$ launches) \\
+      \textbf{LSU Replay Scope} &
+      Issue-side stamps fixed $\mathrm{II}(I)$ on \code{lsu} pipe rather than $b_r$-cycle replay stall &
+      Uncoalesced bursts ($b_r = 32$) serialize downstream on finite \code{MSHR}s + $32\times$ sector BW &
+      Keeps \code{L1 Global LD Miss} APE at $0.19\%$ (\code{SM120}) and $6.09\%$ (\code{SM86} L4L) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Sub-Warp Phases} &
+      Splits lanes into $128\text{B/cyc}$ phases: $P_{\mathrm{base}}=1$ (\code{.32}), $2$ (\code{.64}), $4$ (\code{.128}/\code{LDSM.M88.4}) &
+      Same $32\text{b}$ word broadcasts free; $W_{\mathrm{wf}} = \sum_{q=0}^{P_{\mathrm{base}}-1} \max_b N_{q,b}$, $\Delta_{\mathrm{wf}} = 2\text{c}/1\text{c}$ &
+      Captures narrow \code{64B}/\code{32B} sub-tile conflicts \& $\mathbb{F}_2$ XOR swizzles (\textbf{$90.35\%\to 2.18\%$ APE}, $\mathrm{P50}=\mathrm{P90}=0\%$) \\
+      \textbf{Residual \& \code{SM86}} &
+      \code{SM120}: $2.18\%$ ($2.38\%$ all-launch); \code{SM86} raw conflict PMU \code{n/a} in NCU pass &
+      \code{SM120} residual from async \code{TMA}/\code{LDGSTS} background SMEM fill vs.\ foreground \code{LDSM} &
+      \code{SM86} validated via delivered wavefronts (\code{Shared LD} $9.20\%$ mean / $0.00\%$ P50; \code{ST} $2.31\%$ / $0.00\%$ P50) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Runtime \code{NVBit} address and \code{CUtensorMap} capture handles irregular gathers and \code{UTMALDG} (\hl{$0.32\%$ APE}) at $9.9\times$ lower RAM, while sub-warp phase splitting cuts \code{SM120} bank-conflict error \hl{$41.4\times$ ($90.35\%\to 2.18\%$)}.}
+  {\code{CuTe} coordinate algebra on Page~23 explains why modern GPU tile strides generate diverse 4-bit sector masks, not an input restriction on our simulator. Because SIMT warps never execute speculative wrong paths, \code{NVBit 1.8.1} captures the exact runtime 64-bit byte addresses and active thread masks of data-dependent paged-KV gathers in \code{FlashInfer} (439 launches) and dynamic MoE routing in \code{SOL-ExecBench}, pre-coalescing them offline to cut RAM $9.9\times$ with zero timing loss. Predicated-off lanes are masked out prior to bit-slicing, and for Blackwell \code{UTMALDG} instructions that carry zero thread addresses, our tracer decodes the 128-bit \code{CUtensorMap} descriptor from uniform registers \code{URk..UR(k+3)} across all 16 data types ($0.32\%$ \code{TMA} read sector error across 83 launches). Uncoalesced $b_r = 32$ gathers pay their throughput penalty via finite \code{MSHR} saturation and $32\times$ sector bandwidth serialization ($0.19\%$ \code{SM120} L1 miss APE).\par\vspace{1.4mm}%
+  Similarly, \code{GPUsim} never assumes shared-memory tiles are conflict-free. Every \code{LDS}, \code{STS}, or \code{LDSM} partitions active lanes into 128-byte-per-cycle hardware phases ($P_{\mathrm{base}} = 1, 2, 4$ for \code{.32}, \code{.64}, and \code{.128} or \code{LDSM.M88.4}), coalescing identical 32-bit broadcasts and summing per-phase max bank depth $W_{\mathrm{wf}}$ ($\Delta_{\mathrm{wf}} = 2\text{c}$ on \code{SM86}, $1\text{c}$ on \code{SM120}, separating $29\text{c}$ \code{LDS} from $20\text{c}$ \code{LDSM}), which captures narrow \code{64B}/\code{32B} sub-tile conflicts and $\mathbb{F}_2$ XOR swizzles ($90.35\%$ down to $2.18\%$ APE, $\mathrm{P50} = \mathrm{P90} = 0.00\%$). \par\vspace{1.4mm}%
+  The $2.18\%$ residual on \code{SM120} reflects asynchronous \code{TMA}/\code{LDGSTS} background bank fills colliding with foreground \code{LDSM}, while \code{SM86} validates \code{SMEM} splitting via delivered wavefronts ($0.00\%$ median error).}
+
+% =============================================================================
+% GPUsim Q9
+% =============================================================================
+\QAEntry
+  {GPUsim Q9: Sector MSHRs, .EF, Write-Validate \& HOTL Separation}
+  {Why do textbook CPU cache policies diverge by $44.5\%$--$84.2\%$ against silicon \code{NCU}, why did Thesis Fig.~5.9 say ``\code{HOTL}-Guided'' if \code{HOTL} assumes pure LRU while hardware uses \code{.EF} and write-validate, and how do dynamic \code{L1}/\code{SMEM} carveout and \code{SYNCS.PHASECHK} DSE behave?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Cache / Sync Rule} &
+      \QAThdr{Hardware-Faithful Model (\code{sim-mem})} &
+      \QAThdr{Error Drop vs.\ Silicon \code{NCU}} &
+      \QAThdr{Scope \& Independence Audit} \\
+      \midrule
+      \textbf{$4$-Bit Sector \code{MSHR}} &
+      Per-sector pending bits + sibling hit-under-miss accounting &
+      \code{L1 Global Hits}: $44.50\%\to 1.50\%$ (\code{SM120}) / $6.85\%$ (\code{SM86} L4L); sibling $6.10\%\to 0.19\%$ &
+      Eliminates \code{128B} whole-line sibling over-fetch ($14.89\%\to 6.82\%$/$8.46\%$ L1$\to$L2 filter) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{.EF} + Same-SM \code{STG}} &
+      \code{.EF}/\code{.CS} evict-first demotion + same-SM \code{STG}$\to$\code{LDG} residency &
+      \code{Unified L1 Hit}: $60.72\%\to 1.70\%$ (\code{SM120}) and $60.72\%\to 6.07\%$ (\code{SM86} $512$-line dir) &
+      Prevents streaming tensor scans from flushing reused \code{.CA} tiles out of $128\text{ KiB}$ L1 \\
+      \textbf{L2 Write-Validate} &
+      Allocates \code{128B}-line L2 tag + sets written \code{32B} valid/dirty ($0$ RFO) + $8\text{c}$ coalescer &
+      Write-stream probe $84.21\%\to 0.00\%$ (\code{SM86}); L2 writes $57.87\%\to 8.08\%$ (\code{SM120}) &
+      Avoids phantom DRAM reads; \code{SM86} all-row L2 write stays $11.96\%$ from $<4$-sec runtime flushes \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{HOTL} Independence} &
+      \code{sim-mem} (policy-faithful NCU cache) $\perp$ \code{sim-locality} (LRU \code{HOTL} MRC) &
+      $0$ parameter cross-talk; $0$ per-workload tuning across all $625$ workloads &
+      ``\code{HOTL}-Guided'' in Thesis Fig.~5.9 meant offline human regime diagnosis ($<128\text{ KB}$ vs.\ $\gg 128\text{ KB}$) \\
+      \textbf{$128\text{ KiB}$ Carveout} &
+      Configured at $128\text{ KiB}$ ($64 \times 16$) ceiling rather than per-launch way shrinking &
+      \code{SM120} \code{L1 Hit} $= 1.70\%$, \code{L1 Miss} $= 0.19\%$ APE across $10{,}796$ launches &
+      \code{SMEM}-heavy kernels use \code{TMA}/\code{.EF} and knee at $4$--$16\text{ KiB}$ ($<28\text{ KiB}$ min carveout; \S6.4.3) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{PHASECHK} \& \code{MEMBAR}} &
+      \code{mbarrier} stamps $\max(t_{\mathrm{arrive}}, \max t_{\mathrm{fill}})$; \code{MEMBAR.GL} flushes private L1s &
+      Holds consumer warps until all \code{32B} \code{TMA} sectors arrive even under $800\text{c}$ DSE DRAM &
+      Prevents premature \code{TMA} wakeup; static spin count \& async \code{TMA} SMEM bank-stealing noted candidly \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Sector \code{MSHR}s, \code{.EF} insertion, and Jouppi write-validate cut silicon \code{NCU} cache errors from \hl{$44.5\%$--$84.2\%$ down to $0.00\%$--$8.08\%$} with zero per-kernel tuning and strict runtime separation from \code{HOTL}.}
+  {Textbook CPU cache assumptions fail dramatically against GPU silicon \code{Nsight Compute} counters for three concrete hardware reasons. Standard fetch-on-write (\code{RFO}) issues phantom DRAM sector reads on streaming GPU stores, whereas Jouppi write-validate allocates the L2 line tag for the 128-byte block and marks only written 32-byte sectors valid and dirty---cutting write-stream error from $84.21\%$ to $0.00\%$ and \code{SM120} L2 write error from $57.87\%$ to $8.08\%$ ($11.96\%$ on \code{SM86} from tiny CUDA runtime descriptor flushes). Likewise, 4-bit sector \code{MSHR} merging eliminates sibling over-fetch ($44.50\%$ to $1.50\%$ on \code{SM120}), and \code{.EF} streaming demotion plus same-SM \code{STG} residency keeps streaming tensor scans from evicting hot \code{.CA} tiles ($60.72\%$ to $1.70\%$). \par\vspace{1.4mm}%
+  In Thesis Figure~5.9, ``\code{HOTL}-Guided'' referred strictly to our offline human architectural diagnosis when inspecting footprint curves ($<128\text{ KiB}$ reuse vs.\ $\gg 128\text{ KiB}$ streaming) during simulator design. At runtime, \code{sim-mem} (our policy-faithful set-associative timing cache validated against \code{NCU}) and \code{sim-locality} (our pure-LRU \code{HOTL} profiler measuring intrinsic demand working sets prior to \code{.EF} policy hints) execute completely independently with zero parameter cross-talk and zero per-workload tuning.\par\vspace{1.4mm}%
+  Fixing \code{L1TEX} at its $128\text{ KiB}$ ceiling causes negligible drift ($1.70\%$ hit APE) because \code{SMEM}-heavy kernels bypass L1 via \code{TMA} or \code{.EF} and knee at $4$ to $16\text{ KiB}$ ($<28\text{ KiB}$ minimum carveout), while \code{mbarrier} \code{tx\_bytes} holds \code{SYNCS.PHASECHK} until every \code{32B} \code{TMA} sector arrives under slower DSE DRAM.}
+
+% =============================================================================
+% GPUsim Q10
+% =============================================================================
+\QAEntry
+  {GPUsim Q10: Theorem 5.5.1 Path-Maximum vs.\ HRD \& Scale-Trees}
+  {Why can't Maeda and Xu's 2D Hierarchical Reuse Distance tuple $(\mathrm{RD}_{32\mathrm{B}}, \mathrm{RD}_{128\mathrm{B}})$ reconstruct sectored GPU cache hits and misses---give an explicit counterexample---and why not attach an exact \code{Olken} tree or Ding-Zhong $\mathcal{O}(\log\log M)$ scale-tree online?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Locality Model} &
+      \QAThdr{State \& Complexity} &
+      \QAThdr{Trace $\langle A_0, B_0, C_0, A_2, A_0 \rangle$ ($c=2$)} &
+      \QAThdr{Corpus Accuracy \& Speed ($625$ Wkls)} \\
+      \midrule
+      \textbf{Flat \code{32B} / \code{128B} RD} &
+      Uncoupled \code{32B} ($4c$ tags) or monolithic \code{128B} fetch-all &
+      Ignores \code{128B} line-tag starvation ($-25.0\text{ pp}$) or \code{32B} sector validity ($-41.7\text{ pp}$) &
+      $15.65$--$19.56\text{ pp}$ MAE vs.\ software Exact Sectored LRU \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{HRD} 2D Tuple} &
+      Final-touch marginals $(\mathrm{RD}_{32\mathrm{B}}(A_0), \mathrm{RD}_{128\mathrm{B}}(A))$ &
+      $C_0$ evicts $A$; $A_2$ re-allocates $A(\texttt{0100}_2)$; final $A_0$ sees $\mathrm{RD}_{128\mathrm{B}}=0<2$ \& $\mathrm{RD}_{32\mathrm{B}}=3<8 \implies$ \textbf{false HIT!} &
+      Breaks whenever sibling sector re-allocates evicted parent tag ($18.6\times$--$24.8\times$ higher error) \\
+      \textbf{Theorem 5.5.1} &
+      Coupled path-maximum $rd_{\mathrm{sec}}(\ell,s) = \max_{1 \le k \le p} rd_{\mathrm{line}}(\ell, \tau_k)$ &
+      Retains intermediate tag eviction $\max(2, 0) = 2 \ge c \implies$ \textbf{exact MISS!} &
+      Exact iff condition for sectored LRU stack inclusion ($0.00\text{ pp}$ oracle reference) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{Olken} + Seg-Tree} &
+      $\mathcal{O}(\log M)$ AVL/Fenwick tree + range-max over $\tau_1..\tau_p$ &
+      Exact path-maximum, but $1$--$32$ pointer updates/warp thrash host CPU L1D &
+      Slows $552.6\text{ KIPS}$ engine by \textbf{$10\times$--$20\times$} ($+1.5$--$3.1\text{ h}$ across $23{,}950$ launches) \\
+      \textbf{Scale-Tree vs.\ Ours} &
+      Scale-tree $\mathcal{O}(\log\log M)$ lacks path-max; ours uses \code{20 B/line} ($5$ ints) &
+      Flat hash lookup + $5$ integer comparisons tracks $rt_{\max,0..3}$ in $\mathcal{O}(1)$ &
+      \textbf{$+1.6\%$--$2.1\%$ overhead} ($\sim 11\text{ s}$ 1T / $<2\text{ s}$ 12T) at \textbf{$0.41$--$0.44\text{ pp}$} L1 sector MAE! \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Sibling touches reset instantaneous $\mathrm{RD}_{128\mathrm{B}} \to 0$ after a parent tag eviction, breaking 2D \code{HRD}; Theorem~5.5.1's path-maximum $\max_k rd_{\mathrm{line}}$ maps to $\mathcal{O}(1)$ \code{20 B/line} \code{HOTL} at \hl{$<2.1\%$ overhead}.}
+  {A concrete five-access counterexample shows why Maeda and Xu's 2D \code{HRD} tuple $(\mathrm{RD}_{32\mathrm{B}}, \mathrm{RD}_{128\mathrm{B}})$ cannot reconstruct sectored GPU hits even with an arbitrary lookup table. Take a 2-line (256-byte, 8-sector) cache on the trace $\langle A_0, B_0, C_0, A_2, A_0 \rangle$. Loading $A_0$, $B_0$, and $C_0$ touches three distinct 128-byte lines, so $C_0$ evicts line $A$'s parent tag ($rd_{\mathrm{line}}(A) = 2 \ge 2$) and clears sector $A_0$'s valid bit. Next, sibling sector $A_2$ misses and re-allocates parent tag $A$ at the MRU position with valid mask $\texttt{0100}_2$, leaving $A_0$ invalid. When the final $A_0$ arrives, \code{HRD} observes $\mathrm{RD}_{128\mathrm{B}}(A) = 0 < 2$---because $A_2$ just brought tag $A$ to MRU---and $\mathrm{RD}_{32\mathrm{B}}(A_0) = 3 < 8$ sectors. Both marginal coordinates report a hit, yet hardware misses!\par\vspace{1.4mm}%
+  Theorem~5.5.1 proves that a previously valid sector $s$ survives at capacity $c$ if and only if parent tag $\ell$ survived \emph{every} intermediate touch $\tau_1, \dots, \tau_p$ to $\ell$, yielding the exact path-maximum law $rd_{\mathrm{sec}}(\ell, s) = \max_{1 \le k \le p} rd_{\mathrm{line}}(\ell, \tau_k) = \max(2, 0) = 2 \ge 2$.\par\vspace{1.4mm}%
+  Attaching an exact \code{Olken} tree or even a Ding-Zhong $\mathcal{O}(\log\log M)$ approximate scale-tree fails online because Theorem~5.5.1 requires an augmented range-maximum query across intermediate parent touches, thrashing host CPU caches against a $552.6\text{ KIPS}$ engine ($10\times$ to $20\times$ slowdown, $+1.5$ to $3.1\text{ hours}$), whereas our 5-integer hash table (\code{20 B/line}) adds just $1.6\%$ to $2.1\%$ ($<2\text{ seconds}$ on 12 threads) at $0.41$--$0.44\text{ pp}$ MAE.}
+
+% =============================================================================
+% GPUsim Q11
+% =============================================================================
+\QAEntry
+  {GPUsim Q11: Theorem 5.5.2 Lane-Order Bound, Sub-4 KiB Bow \& L2 Scope}
+  {Theorem~5.5.2 bounds intra-warp lane serialization drift by $b_r - 1 \le 31$ lines ($3.875\text{ KiB}$), which exceeds small sweep capacities (\code{128B}--\code{4KiB}) and coincides with a $1.5$--$2.5\text{ pp}$ bow on Page~35; also, how do you validate Page~35 without \code{SM120}'s $88.6\%$ flat tail diluting MAE or L1 filtering invalidating L2 sizing?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Audit Question} &
+      \QAThdr{Mathematical / Physical Mechanism} &
+      \QAThdr{Quantitative Empirical Result} &
+      \QAThdr{Validation Hygiene Enforced} \\
+      \midrule
+      \textbf{Thm.~5.5.2 at L1} &
+      Intra-warp permutation $\sigma \in S_{b_r}$ shifts $rd_{\mathrm{sec}}$ by $\le b_r - 1 \le 31$ lines &
+      Randomized-$\sigma$ mean spread: \textbf{$0.30\text{ pp}$ (\code{SM86}) \& $0.40\text{ pp}$ (\code{SM120})} &
+      At $32$--$128\text{ KiB}$ ($c \in [256, 1024]$), $31$ lines is $<3\%$--$12\%$, setting our $0.41$--$0.44\text{ pp}$ floor \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Sub-\code{4 KiB} Bow} &
+      For $c \in [1, 16]$ lines, a gather warp ($b_r \to 32$) spans $100\%$--$3{,}100\%$ of $c$ &
+      Max $\sigma$ spread $2.52$/$3.07\text{ pp}$; visible $1.5$--$2.5\text{ pp}$ bow on Page~35 &
+      $(b_r-1)$ straddles $c$ and burst $\Delta V_k$ discretizes coarsely vs.\ small $vt_L(c)$; $<0.1\text{ pp}$ above \code{4 KiB} \\
+      \textbf{Warp-Tick ($t+1$)} &
+      Advancing time by $1$ per warp ignores $b_r \in [1, 32]$ line volume variance &
+      $t + 1$ sector MAE: $16.72\text{ pp}$ (\code{SM86}) \& $18.17\text{ pp}$ (\code{SM120}) &
+      Coalesced volume clock $V_t = \sum b_r$ cuts 12-size sector MAE \textbf{$38.0\times$ ($0.44\text{ pp}$) \& $44.3\times$ ($0.41\text{ pp}$)} \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Zero Tail Dilution} &
+      Pages~35 \& 38 compare $100\%$ against \textbf{Software \code{Exact Sectored LRU}} ($\text{pp}$ MAE, $0$ NCU) &
+      $21$-size MAE $0.34$/$0.42\text{ pp}$ vs.\ stricter \textbf{$12$-size L1 grid (\code{128B}--\code{256KiB}): $0.44$/$0.41\text{ pp}$} &
+      \code{SM120}'s $88.6\%$ floor is genuine \code{TMA}/\code{SMEM} cold streaming; headline tables report $12$-size L1 grid! \\
+      \textbf{L1-Filtered L2} &
+      \code{128B}--\code{256KiB} sizes per-SM L1 directly; \code{512KiB}--\code{128MiB} bounds unfiltered/streaming footprint &
+      On \code{SM120}, \code{.EF} streams $88.6\%$ of L1 accesses straight through to L2 &
+      Standalone pass flags missing global order; exact L1-filtered multi-SM L2 uses \code{sim-mem} ($6.82\%$ hit APE) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Theorem~5.5.2 explains both physical L1 stability (\hl{$0.30$--$0.40\text{ pp}$ mean spread}) and the sub-\code{4 KiB} gather bow ($1.5$--$2.5\text{ pp}$), while our stricter 12-size L1 grid (\hl{$0.44 / 0.41\text{ pp}$} vs.\ Exact LRU) prevents flat-tail dilution.}
+  {Theorem~5.5.2 explains both why physical GPU L1 caches are insensitive to intra-warp lane ordering and why a localized $1.5$ to $2.5\text{ percentage-point}$ bow appears below 4 kilobytes on Page~35. Because permuting intra-warp coalescer order $\sigma \in S_{b_r}$ perturbs coupled reuse distance by at most $b_r - 1 \le 31$ lines ($3.875\text{ KiB}$), physical \code{L1TEX} sizes ($32$ to $128\text{ KiB}$, $256$ to $1{,}024$ lines) experience only $0.30$ (\code{SM86}) to $0.40$ (\code{SM120}) percentage points of mean randomized-$\sigma$ spread---which also sets the physical floor under our coalesced volume-clock \code{HOTL} accuracy ($0.44$ and $0.41\text{ pp}$, a $38\times$ to $44\times$ error reduction over unit warp-tick $t + 1$ at $16.72$ and $18.17\text{ pp}$). Between 256 bytes and 2 kilobytes ($c = 2..16$ lines), however, an uncoalesced 32-line gather exceeds the entire cache, straddling $c$ ($2.52$--$3.07\text{ pp}$ max spread) and discretizing burst steps $\Delta V_k$ against small $vt_L(c)$ before vanishing above 4 kilobytes.\par\vspace{1.4mm}%
+  Ground truth on Pages~35 and~38 is $100\%$ software \code{Exact Sectored LRU} ($\text{pp}$ MAE), never hardware \code{NCU}. On \code{SM120}, the flat $88.6\%$ plateau above $16\text{ KiB}$ reflects \code{TMA} and \code{CUTLASS} kernels holding temporal reuse in \code{SMEM} and registers; to avoid diluting error across 13 flat points ($0.34 / 0.42\text{ pp}$ over 21 sizes), all headline tables report the stricter 12-size L1 grid (\code{128B}--\code{256KiB}: $0.44 / 0.41\text{ pp}$).\par\vspace{1.4mm}%
+  Capacities \code{128B}--\code{256KiB} size per-SM L1 directly, while \code{512KiB}--\code{128MiB} bounds unfiltered or \code{.EF}-streamed tile footprints; exact L1-filtered cross-SM L2 miss rates come from \code{GPUsim}'s timestamp-ordered multi-SM L2 engine.}
+
+% =============================================================================
+% GPUsim Q12
+% =============================================================================
+\QAEntry
+  {GPUsim Q12: Non-Stationarity, max-HOTL Gap \& 20 B/Line State}
+  {Doesn't trace-averaged \code{HOTL} suffer Jensen's inequality smearing on multi-phase fused kernels, repeated-hit inflation when thresholding $rt_{\max,s} \ge vt_L(c)$, and power-of-2 stride thrashing under Smith's binomial projection---and what happens when $C \ge m$ or working sets reach \code{128 MiB}?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Approximation / Case} &
+      \QAThdr{Formulation \& Counterexample} &
+      \QAThdr{Why Real GPU Kernels Stay Accurate} &
+      \QAThdr{Empirical Error / Guarantee} \\
+      \midrule
+      \textbf{Multi-Phase Jensen} &
+      \code{HOTL} averages window footprint $fp(w)$ over $1$ launch (\code{Eq.~5.6}), never pooling launches &
+      Per-launch histogram reset eliminates cross-kernel phase mixing &
+      \textbf{$0.44\text{ pp}$ (\code{SM86}) \& $0.41\text{ pp}$ (\code{SM120})} sector MAE across $23{,}950$ launches (incl.\ $82$ fused \code{SOL L2}) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{$\max$ vs.\ \code{HOTL} Cut} &
+      Approximates $\max_k rd_{\mathrm{line}} \ge c$ via $rt_{\max,s} = \max_k \Delta V_k \ge vt_L(c)$ &
+      Counterexample ($c=2$): $\langle A_0, B_0^{100}, A_2, A_0 \rangle$ inflates $\Delta V_1 = 100 \gg vt_L(2)$ though $rd_{\mathrm{line}}(A)=1<2$ &
+      Round-robin SPMD warps interleave tile sweeps rather than stalling $31$ warps to self-hit $1$ line $100\times$ \\
+      \textbf{Smith $A=16$ Map} &
+      Parameter-free binomial/Poisson projection from full associativity to $16$-way L1 &
+      Tracks swizzled/hashed tiles closely; under-predicts pathological power-of-2 single-set thrashing &
+      Timing cache (\code{sim-mem}) uses exact \code{[12:7]} bit-sliced set indexing ($64$ sets), never Smith's projection \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Conservation $C \ge m$} &
+      Exact finite-trace identity $N = m + \sum_d h(d)$ (\code{Eq.~5.8}, Theorem~5.5.3) &
+      When $C \ge m$, $fp(n) = m \le C \implies vt(C) = \infty$ and $\sum_{k > vt(C)} N(k) = 0$ &
+      \textbf{$0$ conservation violations} across $625$ workloads; reduces identically to cold-miss floor $\mathrm{MR}(C) = m / N$ \\
+      \textbf{\code{20 B/Line} Scope} &
+      \code{[v\_prev(l) | rt\_max,0..3]} $= 5 \times 4\text{B}$ integers per unique \code{128B} line &
+      $128\text{ MiB}$ working set ($10^6$ lines) takes \textbf{$20\text{ MB}$ host RAM} (cleared per launch; $59.4\text{ MiB}$ RSS) &
+      Demand locality profiler only; \code{MEMBAR.GL} invalidations and dirty writebacks execute in \code{sim-mem} \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Per-launch \code{HOTL} bounds multi-phase and $\max$-threshold approximations to \hl{$0.41$--$0.44\text{ pp}$ MAE} across $23{,}950$ launches, obeys exact cold-miss conservation $\mathrm{MR}(C)=m/N$ for $C \ge m$, and uses \hl{$20\text{ MB}$ per $128\text{ MiB}$ tensor}.}
+  {We strictly separate exact theorems from analytical approximations. Both averaging $fp(w)$ over a kernel launch (via Jensen's inequality on multi-phase kernels) and thresholding $rt_{\max,s} = \max_k \Delta V_k$ against $vt_L(c) = fp_L^{-1}(c)$ are analytical approximations. For example, on a 2-line cache, touching $A_0$, executing 100 consecutive self-hits to $B_0$, then touching $A_2$ and $A_0$ inflates $\Delta V_1 = 100 \gg vt_L(2)$ and predicts a false miss even though $rd_{\mathrm{line}}(A) = 1 < 2$ survives in Way~1. Across real GPU workloads, however, SPMD warps sweep tiles in interleaved round-robin order rather than stalling 31 warps to hit one line 100 times in isolation, and resetting \code{HOTL} histograms on every kernel launch eliminates cross-kernel phase smearing---yielding $0.44$ (\code{SM86}) and $0.41$ (\code{SM120}) percentage-point end-to-end MAE across all $23{,}950$ launches, including 82 multi-stage fused \code{SOL-ExecBench L2} operator graphs.\par\vspace{1.4mm}%
+  Similarly, Smith's 16-way binomial/Poisson mapping assumes uniform set hashing; on unswizzled power-of-2 strides that hammer a single set, our cycle-level timing cache (\code{sim-mem}) uses exact \code{[12:7]} bit-sliced set indexing rather than Smith's projection. For large sweep capacities $C \ge m$, every finite trace obeys exact conservation $N = m + \sum_d h(d)$ ($0$ violations across 625 workloads): $vt(C)$ saturates to $\infty$, interior misses vanish, and $\mathrm{MR}(C)$ reduces identically to the exact cold-miss ratio $m / N$.\par\vspace{1.4mm}%
+  Memory cost is 20 bytes per unique \code{128B} line---just 20 megabytes for a $128\text{ MiB}$ tensor ($10^6$ lines, cleared per launch inside $59.4\text{ MiB}$ RSS)---profiling demand locality while \code{MEMBAR.GL} invalidations and dirty writebacks live in \code{sim-mem}.}
+
+% =============================================================================
+% GPUsim Q13
+% =============================================================================
+\QAEntry
+  {GPUsim Q13: Worked 6-Bundle Trace Permutations \& Inversion Math}
+  {On the $c = 2$ worked trace ($11/12 = 91.7\%$ misses), what happens if the coalescer reverses intra-bundle order at $r = 3$ vs.\ $r = 2$ or replaces $r = 4$ with two self-hits on line $C$, where does the $0.36$-miss gap between $91.7\%$ (cut) and $88.7\%$ (interpolated) come from, and why invert $fp_L(w) = c$ instead of $fp_S(w) = 4c$?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Trace Perturbation} &
+      \QAThdr{Cache Way / Histogram Evolution ($c = 2$)} &
+      \QAThdr{Exact Hardware Outcome} &
+      \QAThdr{Model Outcome \& Theoretical Insight} \\
+      \midrule
+      \textbf{Reverse $r = 3$} &
+      Enters $r=3$ with \code{[MRU: A(1110), LRU: B(1000)]}; $A_0$ ($v=4$) hits MRU, $C$ ($v=5$) evicts $B$ &
+      \textbf{$11/12$ ($91.7\%$) misses} ($1$ hit on $r=3: A_0$) &
+      \textbf{Invariant:} $r=4$ $\langle B_0, D_0 \rangle$ still evicts \code{[MRU: C, LRU: A]}, leaving $r=5,6$ misses unchanged \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Reverse $r = 2$} &
+      $A_1$ ($v=2$) then $B_0$ ($v=3$) reverses order to \code{[MRU: B(1000), LRU: A(1110)]} &
+      \textbf{$12/12$ ($100\%$) misses} ($C_{0,1,2}$ at $v=4$ evicts LRU $A$ before $A_0$!) &
+      Concrete Theorem~5.5.2 boundary when $b_r = c = 2$: a $\pm 1$ intra-bundle shift crosses cutoff $c=2$ \\
+      \textbf{Self-Hit $r = 4$} &
+      $\langle C_3, C_0 \rangle$ ($v=6,7$) keeps \code{[MRU: C(1111), LRU: A(1110)]}; $A$ never evicted &
+      \textbf{HIT} on $r=6: A_0$ ($A_0$ valid in LRU Way~1) &
+      Two $rt=0$ self-reuses flatten $fp_L(w)$, raising $vt_L(2) = 3.45 > rt_{\max,0} = 2 \implies$ \textbf{still predicts HIT!} \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{$91.7\%$ vs.\ $88.7\%$} &
+      $8$ cold ($m_S=8$) + $4$ re-touches ($1$ at $rt_{\max}=1$, $2$ at $rt_{\max}=2$, $1$ at $>2$) &
+      $11/12 = 91.7\%$ matched by integer cut $k \ge 2$ ($0.0\text{ pp}$) &
+      Toy $n_L=9$: $fp_L(2)=1.875, fp_L(3)=2.571 \implies vt_L(2)=2.18$ ($\alpha=0.18$), crediting $0.36$ hit ($10.64/12 = 88.7\%$) \\
+      \textbf{$fp_L(w)=c$ Rule} &
+      Cache holds \textbf{$c=2$ parent \code{128B}-line tags}, \emph{not} $4c=8$ per-sector tags (\code{32B} sectors) &
+      Sparse $A_0, B_0, C_0$ evicts after $2$ sectors ($64\text{B}$), not $8$ ($256\text{B}$) &
+      Solving $fp_S(w)=4c=8$ assumes $8$ independent tags, reproducing \textbf{Flat \code{32B} RD's $-25.0\text{ pp}$ failure ($66.7\%$)}! \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Reversing $r=2$ shows Theorem~5.5.2's exact $\pm 1$ boundary flip (\hl{$11/12 \to 12/12$}), fractional $\alpha=0.18$ on $n_L=9$ explains $10.64/12 = 88.7\%$, and tag-driven eviction mandates inverting \hl{$fp_L(w)=c$ rather than $fp_S(w)=4c$}.}
+  {Tracing the 2-way sectored cache through those three perturbations illustrates our theory cleanly. Entering bundle $r = 3$, the cache holds \code{A(1110)} at MRU and \code{B(1000)} at LRU; reversing $r = 3$ to $\langle A_0, C_{0,1,2} \rangle$ still hits $A$ first and evicts $B$ second, leaving $11/12$ ($91.7\%$) misses invariant. Reversing $r = 2$ to $\langle A_1, B_0 \rangle$, however, leaves $B$ at MRU and $A$ at LRU, so $C_{0,1,2}$ at $r = 3$ evicts $A$ right before $A_0$ arrives---flipping hardware misses from $11/12$ to $12/12$ and demonstrating Theorem~5.5.2 when $b_r = c = 2$. If $r = 4$ instead executes two repeated touches on line $C$ ($C_3, C_0$), $A$ stays alive in LRU so $r = 6$ ($A_0$) hits; although $rt_{\max,0} = 2$, those two $rt = 0$ self-reuses flatten $fp_L(w)$ and push $vt_L(2)$ up to $3.45 > 2$, so $rt_{\max,0} < vt_L(2)$ still predicts a hit.\par\vspace{1.4mm}%
+  For the $0.36$-miss difference on Page~34, 8 cold touches plus 3 misses out of 4 re-touches give $11/12 = 91.7\%$ under integer cut $k \ge 2$. Because toy trace length $n_L = 9$ yields $fp_L(2) = 1.875$ and $fp_L(3) = 2.571$, linear inversion gives $vt_L(2) = 2.18$ ($\alpha = 0.18$), crediting $0.18 \times N_S(2) = 0.36$ of a hit ($10.64/12 = 88.7\%$), a finite-window bias ($1/n_L \to 0$) that shrinks below $0.2\text{ pp}$ on real kernels ($n_L \sim 10^4$--$10^7$).\par\vspace{1.4mm}%
+  Finally, we must invert $fp_L(w) = c$ rather than $fp_S(w) = 4c$ because eviction is governed by $c = 2$ \code{128B}-line tags; solving $fp_S(w) = 8$ assumes 8 independent sector tags and reproduces Flat \code{32B} RD's $-25.0\text{ pp}$ failure ($66.7\%$).}
+
+% =============================================================================
+% GPUsim Q14
+% =============================================================================
+\QAEntry
+  {GPUsim Q14: Zero Calibration Leakage \& Wave-Tail Formula}
+  {Your calibration table uses $42$ \code{clock64()} microbenchmarks while your $625$-workload corpus includes $154$ \code{Microbenchmarks} ($24.6\%$ of the suite): did calibration leak into evaluation, does removing all $154$ microbenchmarks worsen $<10\%$ IPC accuracy, and is $\Delta C_{\mathrm{wave}}(G)$ empirical curve-fitting?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Suite / Component} &
+      \QAThdr{Exact Role \& Inputs} &
+      \QAThdr{Parameter Hygiene} &
+      \QAThdr{Measured Accuracy Impact} \\
+      \midrule
+      \textbf{$42$ \code{clock64()} Probes} &
+      Standalone scalar assembly pointer-chase \& latency loops (\S5.6.1) &
+      Reads \code{ALU=2/4c}, \code{L1=32/33c}, \code{SMEM=20/29c}, \code{L2=160/210c}, \code{DRAM=466/550c} once/GPU &
+      Frozen globally across all $625$ workloads ($0$ per-workload flags or fitted weights) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{$154$ \code{SimBench} Stress} &
+      Evaluation stress suite ($86$ \code{SM86} + $68$ \code{SM120} $= 24.6\%$ of $625$) &
+      $1$-CTA atomic storms, dual-issue port hazards, MSHR thrashing ($<2{,}000\text{c}$) &
+      \textbf{Hardest cohort:} $14.24\%$ Elapsed IPC APE (\code{SM86} $67/98$ locked) \& $15.69\%$ Active IPC (\code{SM120})! \\
+      \textbf{$471$ Real Workloads} &
+      Corpus \emph{excluding} all $154$ microbenchmarks (\code{SOL}, \code{FlashInfer}, \code{FP8/FP4}, \code{Rodinia}, \code{PolyBench}, \code{DL}) &
+      Zero overlap with calibration or \code{SimBench} stress loops &
+      \textbf{Lowers error:} \code{SOL L1/L2} $= 9.66\%$, \code{FP8/FP4} $= 8.34\%$ (\code{SM120}), \code{DL \& Attention} $= 7.47\%$ (\code{SM86})! \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Wave-Tail $\Delta C_{\mathrm{wave}}(G)$} &
+      $\lfloor (N_{\mathrm{SMSP}} - 1 + \lfloor \log_2 \max(G,1) \rfloor^2) / N_{\mathrm{SMSP}} \rfloor$ (\code{Eq.~5.9}) &
+      Uses \emph{only} launch grid size $G$ \& $N_{\mathrm{SMSP}} = 4$ ($0$ NCU inputs, $0$ per-kernel weights) &
+      Models GigaThread GPC/TPC tree dispatch/drain skew; cuts \code{SM120} \emph{Elapsed} IPC APE $13.60\% \to 9.94\%$ \\
+      \textbf{\code{Active IPC} Check} &
+      Per-SM active execution cycles exclude grid launch/drain tail skew &
+      Does \emph{not} invoke $\Delta C_{\mathrm{wave}}(G)$ (\code{Eq.~5.9}) at all &
+      \code{SM120} \code{Active IPC} APE is \textbf{$9.36\%$} ($10{,}796$ matched) / \textbf{$9.45\%$} ($11{,}558$ all)---core stands alone! \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Removing all $154$ \code{SimBench} stress kernels ($14.2\%$--$15.7\%$ APE) actually \hl{improves accuracy on the $471$ real workloads ($7.5\%$--$9.7\%$ APE)}, and \code{Active IPC} (\hl{$9.36\%$}) achieves $<10\%$ error without $\Delta C_{\mathrm{wave}}(G)$.}
+  {There is zero calibration-to-evaluation leakage, and removing all 154 microbenchmarks actually \emph{lowers} our corpus error. The 42 calibration probes in Section~5.6.1 are standalone scalar \code{clock64()} assembly loops---dependent pointer chases and single-instruction throughput loops---executed once per GPU to read hardware constants ($2$/$4\text{c}$ ALU, $32$/$33\text{c}$ L1, $20$/$29\text{c}$ SMEM, $160$/$210\text{c}$ L2 floor, and $466$/$550\text{c}$ DRAM) that are then frozen globally with zero per-kernel flags.\par\vspace{1.4mm}%
+  The 154 \code{SimBench} workloads (86 on \code{SM86}, 68 on \code{SM120}) are adversarial evaluation stress tests---1-CTA uncoalesced atomic storms, dual-issue port hazards, and sub-$2{,}000$-cycle MSHR thrashing loops where any single unmodeled sub-core effect is amplified $100\%$ with zero multi-wave averaging. Consequently, \code{SimBench} is our highest-error cohort at $14.24\%$ Elapsed IPC APE on \code{SM86} (67 clock-locked of 86 total, 98 launches) and $15.69\%$ Active IPC APE on \code{SM120}. Excluding all 154 microbenchmarks and evaluating strictly on the 471 real AI and HPC workloads improves accuracy (\code{SOL L1/L2} $= 9.66\%$, \code{FP8/FP4} $= 8.34\%$ on \code{SM120}; \code{DL \& Attention} $= 7.47\%$ on \code{SM86}).\par\vspace{1.4mm}%
+  In Equation~5.9, $\Delta C_{\mathrm{wave}}(G)$ uses zero \code{NCU} inputs and zero per-kernel fitted weights---only grid size $G$ and $N_{\mathrm{SMSP}} = 4$---to capture hierarchical GigaThread GPC/TPC tree drain skew ($13.60\% \to 9.94\%$ Elapsed IPC), while \code{SM120} \code{Active IPC} ($9.36\%$) does not depend on $\Delta C_{\mathrm{wave}}(G)$ at all.}
+
+% =============================================================================
+% GPUsim Q15
+% =============================================================================
+\QAEntry
+  {GPUsim Q15: NVBit Amortization ($n_{\mathrm{break}}=1$) \& $21.3\times$ Speedup Split}
+  {Once you include \code{NVBit} trace extraction time and disk storage across $23{,}950$ launches, what is the honest break-even sweep count $n_{\mathrm{break}}$ against \code{NCU} and \code{Accel-Sim}/\code{MICRO'25}, how much of $21.3\times$ is Rust + pre-coalescing vs.\ algorithmic stall-jumping, and why benchmark \code{MICRO'25} on $3$ kernels?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Amortization / Factor} &
+      \QAThdr{Measured Time / Memory / Ratio} &
+      \QAThdr{Comparison Baseline} &
+      \QAThdr{Honest Scope \& Break-Even} \\
+      \midrule
+      \textbf{1-Time \code{NVBit} Cost} &
+      $\sim 3.8\text{ h}$ (\code{SM86}) + $\sim 4.5\text{ h}$ (\code{SM120}) $= \sim 8.3\text{ h}$ across $23{,}950$ launches &
+      Streaming 32-lane pre-coalescing + \code{zstd} shrinks trace $9.9\times$ ($588\to 59\text{ MB}$ RSS) &
+      Already \textbf{$2\times$ faster than $1$ multi-pass \code{NCU} run ($17.0\text{ h}$)} even at $n = 1$! \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Break-Even $n_{\mathrm{break}}$} &
+      Vs.\ \code{cudaEvent} runtime only: $\infty$; vs.\ multi-pass \code{NCU} ($17.0\text{ h}$): \textbf{$n_{\mathrm{break}} = 1$} &
+      Vs.\ \textbf{\code{Accel-Sim} / \code{MICRO'25}}: both consume the \emph{same} 1-time \code{NVBit} trace $\implies \mathbf{n_{\mathrm{break}} = 1}$ &
+      For unbuilt pre-RTL GPU DSE, \code{NCU} cannot run at all; $1$ trace amortizes $K=10$--$100$ sweeps ($102\text{ s}$/sweep 12T) \\
+      \textbf{Factor 1: Stall Jump} &
+      Skips $78.5\%$ (\code{SM86}) to $80.7\%$ (\code{SM120}) zero-issue SM cycles (Prop.~1) &
+      Outer-step reduction: $3.6\times$ (\code{BF16 GEMM}), $6.1\times$ (\code{RMSNorm}), $7.0\times$ (\code{SiLU}) &
+      \textbf{$4.7\times$--$5.2\times$ ($\sim 4.8\times$) pure algorithmic step reduction} across the $625$-workload corpus \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Factor 2: $\mathcal{O}(1)$ Rust} &
+      Replaces $76$ C++ latch-array shifts/SM/clk \& runtime 32-lane sort ($533$--$641\text{ MiB}$) &
+      Closed-form $\mathcal{O}(1)$ timestamps + pre-coalesced \code{(tag, 4b mask)} in $59.4\text{ MiB}$ RSS &
+      \textbf{$\sim 4.0\times$--$4.5\times$ ($\sim 4.4\times$) per-step systems speedup}; multiplicative $4.8\times \cdot 4.4\times \approx \mathbf{21.3\times}$ \\
+      \textbf{3-Knl vs.\ 625-Corpus} &
+      Head-to-head $552.6\text{ KIPS}$ ($21.3\times$ vs.\ \code{MICRO'25} $25.9$, $10.2\times$ vs.\ \code{Accel-Sim} $54.3$) &
+      \code{Accel-Sim} lacks $23\text{b}$ SASS/\code{SM120}; \code{MICRO'25} lacks \code{UTMALDG} \& needs multi-GB traces &
+      Full \code{GPUsim} 1-thread speed across \textbf{all $625$ workloads}: \textbf{$315.2\text{ KIPS}$ (\code{SM86}) \& $555.5\text{ KIPS}$ (\code{SM120})} ($9.3\text{ min}$ 1T / $102\text{ s}$ 12T) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {One-time \code{NVBit} capture ($\sim 8.3\text{ h}$, $9.9\times$ compressed) breaks even on Pass~1 (\hl{$n_{\mathrm{break}}=1$}) against both $17.0\text{ h}$ \code{NCU} and \code{MICRO'25}, while $21.3\times$ splits into \hl{$\sim 4.8\times$ stall-jumping $\times$ $\sim 4.4\times$ $\mathcal{O}(1)$ Rust/SoA}.}
+  {Accounting for upfront \code{NVBit 1.8.1} instrumentation in full, one-time trace capture with streaming 32-lane coalescing and \code{zstd} chunking takes $3.8\text{ hours}$ on \code{SM86} and $4.5\text{ hours}$ on \code{SM120} ($8.3\text{ hours}$ total across $23{,}950$ launches) while compressing trace footprint $9.9\times$ from $588$ to $59\text{ megabytes}$ peak RSS. If an engineer only wants wall-clock kernel duration on an existing GPU once, native \code{cudaEvent} timers take seconds ($n_{\mathrm{break}} = \infty$). Whenever you need full architectural counters or 21-size \code{MRC}s, however, $8.3\text{ hours}$ of capture plus $9.3\text{ minutes}$ of single-thread replay ($102\text{ seconds}$ on 12 threads) is already twice as fast as $17.0\text{ hours}$ of multi-pass \code{Nsight Compute} on Pass~1 ($n_{\mathrm{break}} = 1$). Against \code{Accel-Sim} and \code{MICRO\,'25}, both simulators consume the exact same \code{NVBit} trace so $n_{\mathrm{break}} = 1$, and for unbuilt pre-RTL DSE \code{NCU} cannot run at all while 100 sweeps take under three hours on 12 threads.\par\vspace{1.4mm}%
+  Our $21.3\times$ speedup decomposes multiplicatively into two measured factors: skipping $78.5\%$ to $80.7\%$ zero-issue SM clocks yields a $4.7\times$ to $5.2\times$ ($\sim 4.8\times$) algorithmic step reduction ($3.6\times$ on \code{GEMM} to $7.0\times$ on \code{SiLU}), while replacing 76 C++ pipeline-latch shifts per SM and dynamic 32-lane sorting ($533$--$641\text{ MiB}$ RSS) with $\mathcal{O}(1)$ Rust timestamps and pre-coalesced records ($59.4\text{ MiB}$ RSS) delivers $\sim 4.4\times$ per-step efficiency ($4.8 \times 4.4 \approx 21.3\times$).\par\vspace{1.4mm}%
+  Because \code{Accel-Sim} lacks 23-bit SASS scoreboards and \code{MICRO\,'25} lacks \code{SM120} \code{UTMALDG} while requiring multi-gigabyte uncompressed traces, we ran \code{GEMM}, \code{RMSNorm}, and \code{SiLU} head-to-head ($552.6\text{ KIPS}$) and reported \code{GPUsim} across all 625 workloads ($315.2$ and $555.5\text{ KIPS}$).}
+
+% =============================================================================
+% GPUsim Q16
+% =============================================================================
+\QAEntry
+  {GPUsim Q16: Forensic NCU Cache Audit, L4L Scope \& DRAM Boundary}
+  {Are \code{SM120}'s $0.00\%$ medians and $0.19\%$ L1 miss APE diluted by zero-hit streaming launches, what are your observer crosswalk rules and \code{SM86} \code{Like-for-Like} (\code{L4L}) vs.\ unfiltered numbers, where did $762$ \code{SM120} launches go, and why are \code{DRAM} counters scoped out of $<10\%$?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Forensic Audit Item} &
+      \QAThdr{Exact Cohort \& PMU Counter Scope} &
+      \QAThdr{Measured Silicon \code{NCU} Accuracy} &
+      \QAThdr{Candid Root-Cause \& Hygiene} \\
+      \midrule
+      \textbf{\code{SM120} Nonzero-Hit L1} &
+      $73.9\%$ ($7{,}676/10{,}382$) \code{SM120} LD launches have $0$ silicon L1 hits (\code{TMA}/\code{.EF} $\implies 0.19\%$ miss APE) &
+      \textbf{Nonzero-hit only:} \code{L1 Global LD Hits} $= \mathbf{1.50\%}$ APE ($\mathrm{P50}=0\%$, $r=0.987$, $n=2{,}714$) &
+      \code{Unified L1 Hit Rate} $= \mathbf{1.70\%}$ APE ($r=0.997$, $n=4{,}758$ nonzero-hit)---zero dilution artifact! \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{SM120} L2 APE/WMAPE} &
+      \code{L2 Read Hits}: $6.82\%$ per-launch Mean APE ($\mathrm{P50}=0\%$, $r=0.795$); \code{Total L2 Lookup} $= 8.08\%$ &
+      Sector-volume-weighted \code{WMAPE} $= \mathbf{17.01\%}$ on \code{L2 Read Hits} &
+      Driven by a handful of massive-tensor launches sitting right on \code{GB202}'s $96\text{ MiB}$ capacity/NUMA cliff \\
+      \textbf{Observer Crosswalks} &
+      \code{NCU} \code{l1tex\_\_t\_sectors\_*} / \code{lts\_\_t\_sectors\_*} count hardware lookup/fill semantics &
+      Calibrated once via standalone \code{clock64()}/PMU probes (\code{SM120} \code{.EF} + $\le 16$-sec store; \code{SM86} form hits) &
+      Frozen in \code{config\_counters.rs} with $0$ per-workload flags across all $625$ workloads \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{SM86} \code{L4L} vs.\ All-$286$} &
+      \code{L4L} excludes non-LSU metadata: \code{Unified L1} $6.07\%$, \code{LD Miss} $6.09\%$, \code{LD Hit} $6.85\%$ &
+      Unfiltered all-$286$: \code{LD Miss} $= 12.37\%$, \code{Elapsed IPC} $= 11.88\%$ ($9.20\%$ on $n=181$ locked); \code{L2} $= 3.60\%$ ($115$) &
+      $70$ early \code{SM86} captures ($356\to 286$) retired pre-eval due to non-deterministic CUDA Graph / \code{cuBLASLt} pointers \\
+      \textbf{$762$ \code{SM120} Delta} &
+      $10{,}796 / 11{,}558$ ($93.4\%$) deterministic 1-to-1 NCU-matched launch cohort &
+      \code{Active IPC} APE: \textbf{$9.36\%$} ($10{,}796$ matched) vs.\ \textbf{$9.45\%$} ($11{,}558$ all launches) &
+      Excludes $762$ tiny runtime setup launches with multi-pass NCU replay count mismatches \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Scoped-Out \code{DRAM}} &
+      $\le 9.94\%$ covers the \textbf{12 modeled L1/L2/SMEM/IPC counters}; \code{dram\_\_sectors\_*} is $24.1\%$ / $49.3\%$ &
+      Scoped out in \S5.6.2 \& Backup \code{B40} alongside \code{smsp\_\_warps\_issue\_stalled\_*} &
+      Silicon DRAM includes MMU page walks, ECC/refresh \& cross-launch L2 writebacks; Page~40 splits \code{NCU \%} vs.\ \code{HOTL pp} \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Restricted strictly to nonzero-hit \code{SM120} launches, \code{L1} hit error stays \hl{$1.50\%$--$1.70\%$ ($r \ge 0.987$)}; all \code{SM86} \code{L4L} vs.\ unfiltered ($12.37\%$) cohorts, $96\text{ MiB}$ L2 \code{WMAPE} ($17.01\%$), and scoped-out \code{DRAM} PMUs are disclosed.}
+  {Across \code{SM120}'s $10{,}796$ deterministically \code{NCU}-matched launches ($93.4\%$ of $11{,}558$, excluding 762 tiny runtime setup launches with multi-pass replay mismatches where \code{Active IPC} is $9.36\%$ versus $9.45\%$ across all $11{,}558$), $73.9\%$ of global-load launches are \code{TMA} or \code{.EF} streaming kernels with exact $0$ L1 hits in silicon, which naturally drives $0.19\%$ L1 miss \code{APE}. When we restrict strictly to nonzero-hit launches, \code{L1 Global LD Hits} still achieves $1.50\%$ Mean \code{APE} ($\mathrm{P50} = 0.00\%$, $r = 0.987$ across $2{,}714$ launches) and \code{Unified L1 Hit Rate} achieves $1.70\%$ ($r = 0.997$ across $4{,}758$ launches). At L2, \code{SM120} \code{L2 Read Hits} posts $6.82\%$ per-launch Mean \code{APE} ($17.01\%$ sector-weighted \code{WMAPE} from massive-tensor launches sitting right on the $96\text{ MiB}$ eviction cliff).\par\vspace{1.4mm}%
+  Because NVIDIA \code{l1tex} and \code{lts} PMUs record architecture-specific lookup/fill events rather than textbook tag hits, we calibrated fixed observer crosswalks once via standalone microbenchmarks (\code{config\_counters.rs}) with zero per-kernel flags. On \code{SM86} (286 deterministic workloads after retiring 70 early CUDA-Graph/\code{cuBLASLt} captures), \code{Like-for-Like} (\code{L4L}) L1 accuracy is $6.07\%$ to $6.85\%$, versus $12.37\%$ unfiltered across all 286 due to non-LSU runtime descriptor traffic ($3.60\%$ L2 lookup on $115/286$ client-identifiable workloads).\par\vspace{1.4mm}%
+  Our $\le 9.94\%$ claim applies strictly to the 12 modeled core/L1/L2/SMEM counters; \code{dram\_\_sectors\_*} ($24.1\%$ / $49.3\%$) includes MMU page-table walks, ECC/refresh, and cross-launch dirty L2 writebacks invisible to user-space SASS, and Page~40 visually segregates \code{NCU \% APE} from \code{HOTL pp MAE}.}
+
+% =============================================================================
+% GPUsim Q17
+% =============================================================================
+\QAEntry
+  {GPUsim Q17: Dual-Issue Bend, Clock-Lock Scope \& Async Overlap}
+  {Why does \code{SM120} \code{Active IPC} systematically bend below $y = x$ above $1.0\text{ IPC}$ ($\sim 1.36$ simulated vs.\ $\sim 2.16$ silicon), why did $105$ \code{SM86} workloads run unlocked ($16.50\%$ error vs.\ $9.20\%$ locked), and why do flagship \code{FlashInfer} ($14.06\%$) and \code{CUTLASS} ($16.37\%$) kernels show higher error than \code{SOL L1/L2} ($9.66\%$)?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Regime / Cohort} &
+      \QAThdr{Observed Error / Scatter Signal} &
+      \QAThdr{Physical Microarchitectural Root Cause} &
+      \QAThdr{Mitigation \& Scope Disclosure} \\
+      \midrule
+      \textbf{High-IPC ($>1.0$)} &
+      Above $1.0$ \code{Active IPC}, \code{GPUsim} caps near $\sim 1.36$ vs.\ $\sim 2.16$ silicon ($\sim 37\%$ under-prediction) &
+      Silicon \code{SMSP}s \textbf{dual-issue} $2$ disjoint ops/warp/clk (\code{HMMA}/\code{FFMA} + \code{IADD3}/\code{LDS}/branch); \code{Alg.~5.1} issues $\le 1$ &
+      Hidden by DRAM stalls below $1.0\text{ IPC}$; serializes pointer/predicate ops behind math on compute-bound tiles \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{SM86} Boost Drift} &
+      $n=181$ locked ($1{,}350\text{ MHz}$): \textbf{$9.20\%$ Mean / $7.33\%$ P50}; $n=286$ pooled: $11.88\%$ Mean / $9.07\%$ P50 &
+      Early $105$ \code{SOL-ExecBench} runs used default GPU Boost ($1{,}695$--$1{,}950+\text{ MHz}$ drift over $7.8\text{ h}$ NCU) $\implies \mathbf{16.50\%}$ &
+      Both locked \& pooled cohorts disclosed on Slide~40; $100\%$ of $339/339$ \code{SM120} workloads locked at $2{,}925\text{ MHz}$ \\
+      \textbf{\code{SM120} $\mathrm{P90} = 19.6\%$} &
+      \code{Active IPC} $\mathrm{P90} = 16.9\%$ vs.\ \code{Elapsed IPC} $\mathrm{P90} = 19.6\%$ across $11{,}558$ launches &
+      Sub-microsecond single-wave micro-launches ($<5{,}000$ cycles) suffer PCIe/GigaThread launch \& drain jitter ($\sim 3{,}900\text{c}$) &
+      Fixed hardware command-processor overhead represents $15\%$--$25\%$ of total elapsed time on tiny kernels \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{FlashInfer}/\code{CUTLASS}} &
+      \code{FlashInfer}: $14.06\%$ Elapsed ($11.60\%$ Active); \code{CUTLASS}: $16.37\%$ Elapsed ($15.65\%$ Active, \textbf{$9.07\%$ P50!}) &
+      Deep \code{TMA}/\code{LDGSTS} ping-pong stages hide $>80\%$ of $210$--$550\text{c}$ DRAM latency, exposing 2nd-order sub-core timing &
+      Driven by (1) omitted dual-issue, (2) async \code{TMA} SMEM bank-stealing vs.\ \code{LDSM}, (3) \code{PHASECHK} jitter, (4) $9.67\%$ L2 gap \\
+      \textbf{Stripped \code{cuBLAS}} &
+      $62$ \code{SM86} host binaries excluded where stripped ELFs block offline \code{cuobjdump -sass} &
+      Open \code{CUTLASS 3.x}, \code{FlashInfer}, \& \code{Triton} (\code{SOL}) cover the exact same \code{HMMA}/\code{TMA}/\code{FP8} idioms &
+      Runtime \code{nvbit\_get\_instrs} SASS decoding removes offline \code{cuobjdump} dependency cleanly (\S5.8.1) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Omitting intra-\code{SMSP} dual-issue explains both the $>1.0\text{ IPC}$ bend ($1.36$ vs.\ $2.16$) and half of \code{CUTLASS}/\code{FlashInfer}'s $14.1\%$--$16.4\%$ async-overlapped error (\hl{$9.07\%$ median}), while locked clocks hold \hl{$9.20\% / 9.94\%$}.}
+  {The downward bend above $1.0$ \code{Active IPC} on Page~41 ($\sim 1.36$ simulated versus $\sim 2.16$ silicon \code{IPC}) comes from a deliberate sub-core simplification: Ampere and Blackwell \code{SMSP}s can dual-issue two independent instructions from the same warp in one clock when they target disjoint ports---such as pairing an \code{HMMA} or \code{FFMA} math instruction with an \code{IADD3} pointer update, \code{LDS}, or branch---whereas Algorithm~5.1 issues at most one instruction per \code{SMSP} per clock. Below $1.0\text{ IPC}$, L2 and DRAM stalls mask those extra issue cycles completely; on compute-saturated tiles, serializing address and predicate arithmetic behind math systematically under-predicts \code{IPC}.\par\vspace{1.4mm}%
+  That exact mechanism explains why \code{FlashInfer} ($14.06\%$ Elapsed / $11.60\%$ Active) and \code{CUTLASS} ($16.37\%$ Elapsed / $15.65\%$ Active, though median Active error stays $9.07\%$) sit above \code{SOL L1/L2} ($9.66\%$). Once multi-stage \code{TMA} and \code{LDGSTS} software pipelines hide over $80\%$ of DRAM latency, cycle count becomes sensitive to four second-order interactions: omitted intra-\code{SMSP} dual-issue, asynchronous \code{TMA}/\code{LDGSTS} background \code{SMEM} fills competing cycle-by-cycle with foreground \code{LDSM} reads on the 32 banks, \code{SYNCS.PHASECHK} handoff jitter, and L2 prefetcher/replacement differences ($9.67\%$ L2 miss APE; open \code{CUTLASS}/\code{FlashInfer} also cover the idioms of 62 stripped \code{cuBLAS} binaries).\par\vspace{1.4mm}%
+  On \code{SM86}, 105 early \code{SOL-ExecBench} runs used default GPU Boost ($16.50\%$ APE from $1.7$--$1.95\text{ GHz}$ drift) before we locked \code{SM86} ($n=181$, $9.20\%$ APE; $11.88\%$ pooled) and $100\%$ of \code{SM120} ($339/339$, $9.94\%$), while \code{SM120}'s $19.6\%$ Elapsed $\mathrm{P90}$ tail reflects $<5{,}000$-cycle micro-launches dominated by command-processor jitter.}
+
+% =============================================================================
+% GPUsim Q18
+% =============================================================================
+\QAEntry
+  {GPUsim Q18: Deterministic Physics vs.\ Neural Inference Across Parts I--III}
+  {On your Part~I summary ($552.6\text{ KIPS}$, $0.41 / 0.79\text{ pp}$ MRC, $9.2\% / 9.9\%$ IPC, $2.2\%$ SMEM, $1.7\%$ L1 Hit), why did \code{GPUsim} need zero machine learning whereas Parts~II (\code{Tab-RD}) and~III (\code{VitaBeta}) introduce \code{GPT-2} and \code{ImputeFormer}, and could \code{Tab-RD} synthesize IP-locked GPU traces for \code{GPUsim}?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Dissertation Part} &
+      \QAThdr{Observability \& Information Boundary} &
+      \QAThdr{Why Physics vs.\ Statistical / Neural ML} &
+      \QAThdr{Headline Accuracy \& GPU Bridge} \\
+      \midrule
+      \textbf{Part~I: \code{GPUsim}} &
+      Full CUDA binary + \code{NVBit} SASS ($23\text{b}$ scoreboards, $32$-lane addresses) observable &
+      Zero censoring; non-speculative in-order \code{SIMT} physics is deterministic (\textbf{$0$ ML needed!}) &
+      $552.6\text{ KIPS}$, $0.00\%$ jump drift, $0.41$/$0.79\text{ pp}$ \code{SM120} L1 MRC, $9.20\%$/$9.94\%$ IPC APE \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Part~II: \code{Tab-RD}} &
+      \textbf{Commercial IP Firewall censors} proprietary binary, compiler schedule \& raw addresses &
+      Only compact privacy-safe tabular distributions cross the IP boundary &
+      Causal generative sequence synthesis (\code{GPT-2} constrained by exact $64$-slot symbolic \code{LRU} stack) \\
+      \textbf{Part~III: \code{VitaBeta}} &
+      \textbf{$512$-Entry \code{ROB} retirement aggregates} per-instruction stalls into $1..6$-wide commit bursts &
+      Ill-posed many-to-one inverse disaggregation ($y_t = \sum_{i \in W_t} x_i$) on speculative OoO CPUs &
+      Masked \code{ImputeFormer} ($0.08$ MAE) or parameter-light convex \code{1D-TV} + \code{PELT} ($9.23\times$--$23.9\times$) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Summary Audit} &
+      Two segregated ground truths on Slide~43: \code{MRC vs.\ Exact LRU (pp)} $\perp$ \code{Silicon NCU (\% APE)} &
+      $0.41$/$0.79\text{ pp}$: $12$-size \code{SM120} L1 sector/line MAE; $1.70\%$: \code{SM120} nonzero-hit L1; $2.18\%$: SMEM &
+      $9.20\%$: \code{SM86} locked Elapsed IPC ($n=181$, $11.88\%$ all-$286$); $9.94\%$: \code{SM120} locked Elapsed IPC ($n=339$) \\
+      \textbf{IP-Locked GPUs} &
+      Cloud customer refuses to share proprietary CUDA kernels across IP firewall (\S6.4) &
+      Scalar \code{64B} CPU \code{Tab-RD} ($\mathrm{RD} \le 64$) misses \code{128B}/$4\times\code{32B}$ coupling \& warp barriers &
+      Replace scalar \code{RD} with coupled \code{(128B line RD, 4b sector mask M\_i, width b\_t)} + \code{B0..B5} distances \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Across Chapters~3--5, neural or statistical inference is introduced strictly when hardware ground truth is \hl{censored by an IP firewall} (\code{Tab-RD}) or \hl{aggregated by \code{ROB} commits} (\code{VitaBeta}), while observable \code{SIMT} stays 100\% mechanistic.}
+  {A single methodological principle governs all three chapters of this dissertation: we introduce statistical or neural inference strictly when ground-truth execution information is censored or aggregated, and use exact mechanistic models whenever hardware semantics are directly observable. In Part~I (\code{GPUsim}), the GPU kernel is executable: \code{cuobjdump} exposes exact 23-bit SASS scoreboard headers, \code{NVBit} records exact 32-lane runtime addresses, and in-order SIMT warps never speculate down wrong paths. Using a black-box neural surrogate here would sacrifice white-box microarchitectural sweeps and $0.00\%$ intra-SM jump equivalence, whereas deterministic \code{PDES} and $\mathcal{O}(1)$ \code{HOTL} deliver $552.6\text{ KIPS}$, $0.41$ and $0.79\text{ percentage-point}$ \code{SM120} 12-size L1 sector and line \code{MRC} \code{MAE} against software \code{Exact Sectored LRU}, and $9.20\%$ ($n=181$ locked \code{SM86}, $11.88\%$ pooled) and $9.94\%$ ($n=339$ locked \code{SM120}) \code{Elapsed IPC} \code{APE} ($1.70\%$ nonzero-hit L1, $2.18\%$ \code{SMEM} conflicts) against \code{Nsight Compute}.\par\vspace{1.4mm}%
+  In Part~II (\code{Tab-RD}), an IP firewall censors the binary and raw address trace, requiring generative distribution synthesis (\code{GPT-2} constrained by an exact 64-slot symbolic \code{LRU} stack). In Part~III (\code{VitaBeta}), 512-entry \code{ROB} commit windows sum $1$ to $6$ retiring instructions together, creating an ill-posed inverse disaggregation problem solved by \code{ImputeFormer} or convex \code{1D-TV} plus \code{PELT} loop pruning.\par\vspace{1.4mm}%
+  As outlined in Section~6.4, extending \code{Tab-RD} to IP-locked CUDA kernels requires replacing scalar \code{64B} \code{RD} tokens with coupled \code{(128B line RD, 4-bit sector mask M\_i, coalesced width b\_t)} tuples and \code{B0..B5} scoreboard distances.}

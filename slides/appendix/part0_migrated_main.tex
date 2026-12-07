@@ -1,0 +1,812 @@
+% =============================================================================
+% Part E: Extended Main-Deck Visual & Ablation Archive (M-01 .. M-100)
+% Zero Blind Deletion Conservation Law: every cut/condensed/veiled figure is
+% preserved here un-masked with a header-only return pill to its formal slide.
+%   M-01..M-33:  Index 3/5 (app:index3)
+%   M-34..M-63:  Index 4/5 (app:index4)
+%   M-64..M-100: Index 5/5 (app:index5) — Restored Full-Plate & Cut-Slide Archive
+% =============================================================================
+
+\makeatletter
+\@ifundefined{NC@find@Z}{\newcolumntype{Z}{>{\raggedright\arraybackslash}X}}{}
+\makeatother
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\providecommand{\GPUSimTHdr}[1]{\textcolor{white}{\textbf{\fontsize{4.95pt}{5.65pt}\selectfont\begin{tabular}[c]{@{}c@{}}#1\end{tabular}}}}
+
+% Archive figure placement: anchored just under the 7.2mm header, nothing below.
+\providecommand{\ArchiveFig}[1]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[inner sep=0pt,anchor=north] at ([yshift=-8.2mm]current page.north) {%
+      \includegraphics[width=157.8mm,height=77.4mm,keepaspectratio]{#1}%
+    };
+  \end{tikzpicture}%
+}
+\providecommand{\ArchiveBox}[1]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[inner sep=0pt,anchor=north] at ([yshift=-10.0mm]current page.north) {#1};
+  \end{tikzpicture}%
+}
+
+% M-01 (returns to Main Page 3 / Slide 2)
+\AppArchiveTagX{app:index3}{OVERVIEW ARCHIVE}{main:p3}{Slide 2}
+\begin{frame}{M-01 $\cdot$ Extended Formula \& Locality Trilogy Architecture Map}
+  \hypertarget{app:M01}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_appx_m01.pdf}
+\end{frame}
+
+% M-02 (returns to Main Page 12 / Slide 11)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p12}{Slide 11}
+\begin{frame}{M-02 $\cdot$ Full SIMT GPU vs.\ Out-of-Order CPU Pipeline Comparison}
+  \hypertarget{app:M02}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_01e_gpu_vs_ooo_cpu.pdf}
+\end{frame}
+
+% M-03 (returns to Main Page 9 / Slide 8)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p9}{Slide 8}
+\begin{frame}{M-03 $\cdot$ Pre-Volta Lockstep Masking vs.\ Post-Volta Per-Thread Register File}
+  \hypertarget{app:M03}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_06_post_volta_sm.pdf}
+\end{frame}
+
+% M-04 (returns to Main Page 14 / Slide 13)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p14}{Slide 13}
+\begin{frame}{M-04 $\cdot$ Theoretical Origins: Chandy-Misra PDES \& Mattson/HOTL Locality}
+  \hypertarget{app:M04}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_appx_m04.pdf}
+\end{frame}
+
+% M-05 (returns to Main Page 21 / Slide 20)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p21}{Slide 20}
+\begin{frame}{M-05 $\cdot$ State-of-the-Art GPU Simulator Taxonomy}
+  \hypertarget{app:M05}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_appx_m05.pdf}
+\end{frame}
+
+% M-06 (returns to Main Page 24 / Slide 23 — hygiene rebuild v5_appx_m06.pdf)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p24}{Slide 23}
+\begin{frame}{M-06 $\cdot$ Three-Panel Cycle-Stepped vs.\ Next-Event SM Simulator Loops}
+  \hypertarget{app:M06}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_appx_m06.pdf}
+\end{frame}
+
+% M-07 (returns to Main Page 29 / Slide 28)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p29}{Slide 28}
+\begin{frame}{M-07 $\cdot$ Complete Five-Class Shared-L2 Latency \& Lookahead Table (Thesis Table 5.4)}
+  \hypertarget{app:M07}{}
+  \ArchiveBox{%
+\begin{minipage}{156.4mm}
+      \begin{tikzpicture}[x=1mm,y=1mm]
+        \useasboundingbox (0,0) rectangle (156.4,8.6);
+        \fill[rounded corners=1.6pt, fill=micssoftblue!90] (0,0.4) rectangle (76.8,8.2);
+        \node[font=\sffamily\bfseries\fontsize{7.6pt}{8.8pt}\selectfont, text=hkustnavy] at (38.4,4.3)
+          {Wakeup-Capable Ops: $\underline{t}(u) = t_{\mathrm{req}} + L_{\mathrm{L2,hit}}$};
+        \fill[rounded corners=1.6pt, fill=micswarmbg!95] (79.6,0.4) rectangle (156.4,8.2);
+        \node[font=\sffamily\bfseries\fontsize{7.6pt}{8.8pt}\selectfont, text=micshl] at (118.0,4.3)
+          {Non-Waking Ops: $\underline{t}(u) = +\infty$};
+      \end{tikzpicture}\par\vspace{2.4mm}%
+      {\fontsize{6.8pt}{8.0pt}\selectfont
+      \setlength{\tabcolsep}{2.4pt}%
+      \renewcommand{\arraystretch}{1.48}%
+      \begin{tabularx}{156.4mm}{@{}l l c l Z@{}}
+        \toprule
+        \rowcolor{hkustnavy}
+        \textcolor{white}{\textbf{L2 Operation Class}} &
+        \textcolor{white}{\textbf{Pre-L2 Buffer}} &
+        \textcolor{white}{\textbf{In $\mathcal{Q}$}} &
+        \textcolor{white}{\textbf{Lookahead $\underline{t}(u)$}} &
+        \textcolor{white}{\textbf{Timestamp-Ordered Shared L2 / MSHR / DRAM Transition \& SM Wakeup}} \\
+        \midrule
+        \textbf{Read Miss (\code{LDG/LDGSTS/TMA})} & Sector MSHR & $t_{\mathrm{req}}$ & $\mathbf{t_{\mathrm{req}} + L_{\mathrm{L2,hit}}}$ ($210/160\text{c}$) & Sector hit or MSHR alloc/merge + FIFO DRAM; fill wakes \code{B0..5}/\code{mbar} at $t_{\mathrm{fill}} \ge \underline{t}$. \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{Returning Atomic (\code{ATOM})} & Bypass L1 & $t_{\mathrm{req}}$ & $\mathbf{t_{\mathrm{req}} + L_{\mathrm{L2,hit}}}$ & Serialized RMW at L2 slice (+DRAM fetch on miss); old-value reply stamps barrier at $t_{\mathrm{fill}}$. \\
+        \textbf{Non-Blocking Store (\code{STG})} & Store Coalescer & $t_{\mathrm{req}}$ & No wake ($\underline{t}=+\infty$) & Same-SM L1 $v_{\ell,s}{\gets}1$; full-32B L2 write-validate (\code{WE\_s}, no DRAM read) marks sector dirty at $t_{\mathrm{req}}$. \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{Atomic Reduction (\code{RED})} & Bypass L1 & $t_{\mathrm{req}}$ & No wake ($\underline{t}=+\infty$) & Non-returning serialized L2 RMW at $t_{\mathrm{req}}$; writes no register and wakes no waiting warp. \\
+        \rowcolor{micswarmbg}
+        \textbf{\color{micshl}Fenced Store (\code{STG}+\code{MEMBAR})} & \textbf{Coalescer flush} & $\mathbf{t_{\mathrm{req}}}$ & $\mathbf{\color{micshl}t_{\mathrm{req}}}$ \textbf{(until L2 ack)} & \textbf{Commits write at $t_{\mathrm{req}}$; schedules Write-Ack at $t_{\mathrm{ack}} \ge t_{\mathrm{req}}{+}L_{\mathrm{L2,hit}}$ to release $\tau_{\mathrm{sync}}(w)$.} \\
+        \bottomrule
+      \end{tabularx}\par}%
+    \end{minipage}%
+  }%
+\end{frame}
+
+% M-08 (returns to Main Page 34 / Slide 33)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p34}{Slide 33}
+\begin{frame}{M-08 $\cdot$ \texttt{CuTe} Tensor Layouts, 32-Lane Bit Slicing \& Warp Coalescing}
+  \hypertarget{app:M08}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_12_cute_geometry.pdf}
+\end{frame}
+
+% M-09 (returns to Main Page 34 / Slide 33)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p34}{Slide 33}
+\begin{frame}{M-09 $\cdot$ Algebraic $\mathbb{F}_2$ XOR Shared-Memory Bank Swizzling}
+  \hypertarget{app:M09}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_12b_f2_xor_swizzle.pdf}
+\end{frame}
+
+% M-10 (returns to Main Page 32 / Slide 31)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p32}{Slide 31}
+\begin{frame}{M-10 $\cdot$ Sectored L1 4-Bit MSHR, Streaming (\texttt{.EF}) \& Store Residency}
+  \hypertarget{app:M10}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_14_sectored_mechanisms.pdf}
+\end{frame}
+
+% M-11 (returns to Main Page 41 / Slide 40)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p41}{Slide 40}
+\begin{frame}{M-11 $\cdot$ Worked Six-Bundle Sectored \texttt{HOTL} Histogram Closure Audit}
+  \hypertarget{app:M11}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_20_hotl_worked_closure.pdf}
+\end{frame}
+
+% M-12 (returns to Main Page 45 / Slide 44)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p45}{Slide 44}
+\begin{frame}{M-12 $\cdot$ Sectored Cache Locality Ablation Study (\texttt{SM86} \& \texttt{SM120})}
+  \hypertarget{app:M12}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_23_ablation.pdf}
+\end{frame}
+
+% M-13 (returns to Main Page 45 / Slide 44)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p45}{Slide 44}
+\begin{frame}{M-13 $\cdot$ Hardware Calibration \& \texttt{NVBit} Reconciliation Ablation}
+  \hypertarget{app:M13}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_23b_hw_ablation.pdf}
+\end{frame}
+
+% M-14 (returns to Main Page 45 / Slide 44)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p45}{Slide 44}
+\begin{frame}{M-14 $\cdot$ Full 625-Workload Scatter Parity \& Error CDF Distributions}
+  \hypertarget{app:M14}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_25_parity_cdf.pdf}
+\end{frame}
+
+% M-15 (returns to Main Page 45 / Slide 44)
+\AppArchiveTagX{app:index3}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p45}{Slide 44}
+\begin{frame}{M-15 $\cdot$ Per-Suite Accuracy Breakdown Across All Six GPU Benchmark Suites}
+  \hypertarget{app:M15}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_appx_m15.pdf}
+\end{frame}
+
+% M-16 (returns to Main Page 62 / Slide 61)
+\AppArchiveTagX{app:index3}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p62}{Slide 61}
+\begin{frame}{M-16 $\cdot$ Uniform Digit Cross-Entropy vs.\ Stepwise 64B Cache-Block Miss}
+  \hypertarget{app:M16}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/figures/fig_open_08.pdf}
+\end{frame}
+
+% M-17 (returns to Main Page 70 / Slide 69)
+\AppArchiveTagX{app:index3}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p70}{Slide 69}
+\begin{frame}{M-17 $\cdot$ Worked 64-Slot Stack Lookup, 2-Way Address Mux \& MRU Update}
+  \hypertarget{app:M17}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/figures/fig_open_14.pdf}
+\end{frame}
+
+% M-18 (returns to Main Page 76 / Slide 75)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p76}{Slide 75}
+\begin{frame}{M-18 $\cdot$ Three-Generation CPU Sampling: \texttt{SimPoint}, \texttt{BarrierPoint} \& \texttt{LoopPoint}}
+  \hypertarget{app:M18}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_03.pdf}
+\end{frame}
+
+% M-19 (returns to Main Page 80 / Slide 79 — upgraded Table 4.1 + Re-SimPoint plate)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p80}{Slide 79}
+\begin{frame}{M-19 $\cdot$ Thesis Table 4.1 Filter Ceiling \& \texttt{Re-SimPoint} Sub-Window Warmup}
+  \hypertarget{app:M19}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/appendix/v5_appx_vb_m19_table41_resimpoint.pdf}
+\end{frame}
+
+% M-20 (returns to Main Page 91 / Slide 90 — un-faded Stage 3 full plate)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p91}{Slide 90}
+\begin{frame}{M-20 $\cdot$ Stage 3 Full Plate: Expected $\mathcal{O}(L)$ \texttt{AR(1)-PELT} \& Warmup Ramp}
+  \hypertarget{app:M20}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_upg_vb_stage3_full.pdf}
+\end{frame}
+
+% M-21 (returns to Main Page 82 / Slide 81)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p82}{Slide 81}
+\begin{frame}{M-21 $\cdot$ Methodological Origins: Masked Sequence Imputation \& Trend Cuts}
+  \hypertarget{app:M21}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_05.pdf}
+\end{frame}
+
+% M-22 (returns to Main Page 85 / Slide 84)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p85}{Slide 84}
+\begin{frame}{M-22 $\cdot$ Complete 12-D Stage-1 Locality Feature Schema \& Z-Score Alignment}
+  \hypertarget{app:M22}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_13.pdf}
+\end{frame}
+
+% M-23 (returns to Main Page 85 / Slide 84)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p85}{Slide 84}
+\begin{frame}{M-23 $\cdot$ Cross-Batch Reuse Consistency \& Low-Rank $\mathcal{O}(WC)$ Stall Recovery}
+  \hypertarget{app:M23}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_14.pdf}
+\end{frame}
+
+% M-24 (returns to Main Page 88 / Slide 87 — upgraded 12-D un-faded neural full plate)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p88}{Slide 87}
+\begin{frame}{M-24 $\cdot$ Stage 2a Full Plate: 12-D Masked \texttt{ImputeFormer} \& Recovered Throughput}
+  \hypertarget{app:M24}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_upg_vb_neural_full.pdf}
+\end{frame}
+
+% M-25 (returns to Main Page 89 / Slide 88)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p89}{Slide 88}
+\begin{frame}{M-25 $\cdot$ Stage 2b Architecture: Exact Convex 1D-TV Solver (Practical $\mathcal{O}(L)$)}
+  \hypertarget{app:M25}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_16.pdf}
+\end{frame}
+
+% M-26 (returns to Main Page 91 / Slide 90)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p91}{Slide 90}
+\begin{frame}{M-26 $\cdot$ Stage 3 Prefix-Sum \& Expected $\mathcal{O}(L)$ \texttt{AR(1)-PELT} Dynamic Programming}
+  \hypertarget{app:M26}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_17.pdf}
+\end{frame}
+
+% M-27 (returns to Main Page 93 / Slide 92)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p93}{Slide 92}
+\begin{frame}{M-27 $\cdot$ Cross-Suite Zero-Retraining Transferability \& Break-Even Curve}
+  \hypertarget{app:M27}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_20.pdf}
+\end{frame}
+
+% M-28 (returns to Main Page 93 / Slide 92)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p93}{Slide 92}
+\begin{frame}{M-28 $\cdot$ Eight-Model Sequence Backbone \& Changepoint Detector Matrix}
+  \hypertarget{app:M28}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_21.pdf}
+\end{frame}
+
+% M-29 (returns to Main Page 93 / Slide 92)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p93}{Slide 92}
+\begin{frame}{M-29 $\cdot$ Single-Core Error Quartile Boxplots Across 126 Traces ($2\times$--$10\times$)}
+  \hypertarget{app:M29}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_22a.pdf}
+\end{frame}
+
+% M-30 (returns to Main Page 93 / Slide 92 — restored Thesis Fig. 4.6 2x + 2x/4x/10x)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p93}{Slide 92}
+\begin{frame}{M-30 $\cdot$ Restored $2\times$ Five-Metric Benchmark (Thesis Fig.\ 4.6) \& $2\times$/$4\times$/$10\times$}
+  \hypertarget{app:M30}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/appendix/v5_appx_vb_m30_2x_4x_10x.pdf}
+\end{frame}
+
+% M-31 (returns to Main Page 94 / Slide 93)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p94}{Slide 93}
+\begin{frame}{M-31 $\cdot$ Hardware Prefetcher Mechanisms (\texttt{BERTI}, \texttt{Bingo}, \texttt{SPP}) \& Profiling}
+  \hypertarget{app:M31}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_23.pdf}
+\end{frame}
+
+% M-32 (returns to Main Page 94 / Slide 93)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p94}{Slide 93}
+\begin{frame}{M-32 $\cdot$ Multi-Level L1D \& L2 Cache Capacity Sensitivity Curves}
+  \hypertarget{app:M32}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_25.pdf}
+\end{frame}
+
+% M-33 (returns to Main Page 97 / Slide 96)
+\AppArchiveTagX{app:index3}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p97}{Slide 96}
+\begin{frame}{M-33 $\cdot$ Managed \& Web Server Workloads (JVM, \texttt{Node.js}, \texttt{PHP-FPM})}
+  \hypertarget{app:M33}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_26.pdf}
+\end{frame}
+
+% =============================================================================
+% Index 4/5 (M-34 .. M-63)
+% =============================================================================
+
+% M-34 (returns to Main Page 8 / Slide 7)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p8}{Slide 7}
+\begin{frame}{M-34 $\cdot$ CUDA Thread Hierarchy to Silicon Die \& Sectored L2}
+  \hypertarget{app:M34}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_01b_gpu_chip_hierarchy.pdf}
+\end{frame}
+
+% M-35 (returns to Main Page 9 / Slide 8)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p9}{Slide 8}
+\begin{frame}{M-35 $\cdot$ Inside One Post-Volta SM \& Sub-Core (SMSP) Datapath}
+  \hypertarget{app:M35}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_01c_sm_subcore_datapath.pdf}
+\end{frame}
+
+% M-36 (returns to Main Page 21 / Slide 20)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p21}{Slide 20}
+\begin{frame}{M-36 $\cdot$ State-of-the-Art GPU Simulators \& Cache Locality Models (Thesis Table 5.1)}
+  \hypertarget{app:M36}{}
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[inner sep=0pt,anchor=north] at ([yshift=-8.6mm]current page.north) {%
+      \begin{minipage}{157.8mm}
+        {\fontsize{5.40pt}{6.45pt}\selectfont
+        \setlength{\tabcolsep}{1.15pt}%
+        \renewcommand{\arraystretch}{1.40}%
+        \begin{tabularx}{157.8mm}{@{}l Z<{\hspace{2.5pt}} l c c c c c c c c c l<{\hspace{3.5pt}} l@{}}
+          \toprule
+          \rowcolor{hkustnavy}
+          \textcolor{white}{\textbf{\fontsize{5.40pt}{6.40pt}\selectfont Simulator / Model}} &
+          \textcolor{white}{\textbf{\fontsize{5.40pt}{6.40pt}\selectfont Engine} {\fontsize{4.70pt}{5.40pt}\selectfont($\checkmark$\,Full $\cdot$ $\triangle$\,Part $\cdot$ $\times$\,No)}} &
+          \textcolor{white}{\textbf{\fontsize{5.40pt}{6.40pt}\selectfont GPUs}} &
+          \GPUSimTHdr{Native\\SASS} &
+          \GPUSimTHdr{23-Bit\\SASS} &
+          \GPUSimTHdr{$\mathcal{O}(1)$\\Stall} &
+          \GPUSimTHdr{L2\\Look.} &
+          \GPUSimTHdr{128B/\\32B} &
+          \GPUSimTHdr{Sector\\MSHR} &
+          \GPUSimTHdr{HW\\TMA} &
+          \GPUSimTHdr{Sectored\\MRC} &
+          \GPUSimTHdr{Open\\Source} &
+          \textcolor{white}{\textbf{\fontsize{5.40pt}{6.40pt}\selectfont Speed (KIPS / Speedup)}} &
+          \textcolor{white}{\textbf{\fontsize{5.40pt}{6.40pt}\selectfont Error (Cache / IPC)}} \\
+          \midrule
+          \textbf{GPGPU-Sim} & Cycle + PTX Collector & GT200--Volta & $\times$ & $\times$ & $\times$ & $\times$ & $\triangle$ & $\times$ & $\times$ & $\times$ & $\checkmark$ & $0.8\text{--}3$K ($0.05\times$) & $35\%\text{--}94\%$ Cycle MAE \\
+          \rowcolor{micsslatesoft!65}
+          \textbf{Accel-Sim} & Cycle + SASS mask & Kepler--Turing & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\checkmark$ & $12.5\text{--}54$K ($2.1\times$) & $15\%\text{--}61\%$ L1 / IPC \\
+          \textbf{MICRO\,'25} & Cycle + 23-bit SASS & Turing--Blackwell & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\checkmark$ & $\times$ & $\triangle$ & $\times$ & $\checkmark$ & $11.9\text{--}58$K ($25.9$K, $1.0\times$) & $39\text{--}58\%$ L1/L2; $20.4\%$ IPC \\
+          \rowcolor{micsslatesoft!65}
+          \textbf{MGPUSim / Navi} & Event heap ($\Delta t{=}1$) & AMD GCN/RDNA & $\checkmark$ & N/A & $\triangle$ & $\triangle$ & $\checkmark$ & $\times$ & N/A & $\times$ & $\checkmark$ & $27\text{--}89.5$K ($1.0\text{--}3.5\times$) & $8.1\%\text{--}12.0\%$ Cycle MAE \\
+          \textbf{NVArchSim} & Hybrid SASS event / cyc & Volta--Turing & $\checkmark$ & $\triangle$ & $\checkmark$ & $\triangle$ & $\checkmark$ & $\triangle$ & $\times$ & $\times$ & $\times$ & ${\sim}30\text{--}250$K ($40\text{--}250\times$) & ${\sim}17\%$ Cycle MAE \\
+          \rowcolor{micsslatesoft!65}
+          \textbf{GPU RD / ML} & Scalar RD / static CPI & Fermi--Hopper & $\triangle$ & $\times$ & N/A & $\times$ & $\times$ & $\times$ & $\times$ & $\triangle$ & $\triangle$ & Trace-only (no IPC) & $15.7\text{--}19.6\text{ pp}$ MRC \\
+          \rowcolor{micswarmbg}
+          \textbf{\color{micshl}Ours (Ch.\ 5)} & \textbf{Next-Event + HOTL} & \textbf{Ampere, Blackwell} & \textbf{\color{micsteal}$\checkmark$} & \textbf{\color{micsteal}$\checkmark$} & \textbf{\color{micsteal}$\checkmark$} & \textbf{\color{micsteal}$\checkmark$} & \textbf{\color{micsteal}$\checkmark$} & \textbf{\color{micsteal}$\checkmark$} & \textbf{\color{micsteal}$\checkmark$} & \textbf{\color{micsteal}$\checkmark$} & \textbf{\color{micsteal}$\checkmark$} & \textbf{\color{micshl}$256\text{--}929$K} (\textbf{552.6K 3-fam, $21.3\times$}) & \textbf{\color{micshl}$0.41\text{--}0.84\text{ pp}$}; \textbf{6.7--9.9\%} \\
+          \bottomrule
+        \end{tabularx}\par}%
+      \end{minipage}%
+    };
+  \end{tikzpicture}
+\end{frame}
+
+% M-37 (returns to Main Page 26 / Slide 25 — hygiene rebuild v5_appx_m37.pdf)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p26}{Slide 25}
+\begin{frame}{M-37 $\cdot$ 23-Bit SASS Control Prefix, Stall Bitmasks \& Readiness Equations}
+  \hypertarget{app:M37}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_appx_m37.pdf}
+\end{frame}
+
+% M-38 (returns to Main Page 17 / Slide 16)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p17}{Slide 16}
+\begin{frame}{M-38 $\cdot$ Warp Coalescing Ring Walkthrough}
+  \hypertarget{app:M38}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_13_coalescer_ring.pdf}
+\end{frame}
+
+% M-39 (returns to Main Page 17 / Slide 16)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p17}{Slide 16}
+\begin{frame}{M-39 $\cdot$ SM Memory Datapath: Write-Validate, Store Coalescer \& \texttt{TMA}}
+  \hypertarget{app:M39}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_appx_m39.pdf}
+\end{frame}
+
+% M-40 (returns to Main Page 35 / Slide 34)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p35}{Slide 34}
+\begin{frame}{M-40 $\cdot$ Sizing GPU Caches: Exact Tree vs.\ Scalar \& Volume-Clock \texttt{HOTL}}
+  \hypertarget{app:M40}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_appx_m40.pdf}
+\end{frame}
+
+% M-41 (returns to Main Page 18 / Slide 17)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p18}{Slide 17}
+\begin{frame}{M-41 $\cdot$ Mattson Stack Inclusion, Reuse Distance \& Search-Tree Complexity}
+  \hypertarget{app:M41}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_15c_lru_rd_primer.pdf}
+\end{frame}
+
+% M-42 (returns to Main Page 20 / Slide 19)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p20}{Slide 19}
+\begin{frame}{M-42 $\cdot$ Analytical \texttt{HOTL} Formulation: Reuse Time, Window Footprint \& Slope}
+  \hypertarget{app:M42}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_appx_m42.pdf}
+\end{frame}
+
+% M-43 (returns to Main Page 38 / Slide 37)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p38}{Slide 37}
+\begin{frame}{M-43 $\cdot$ Coupled Line Tag + 32B Sector Formulation \& Intra-Warp Order Bound}
+  \hypertarget{app:M43}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_16_rd_hrd_gpurd.pdf}
+\end{frame}
+
+% M-44 (returns to Main Page 41 / Slide 40)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p41}{Slide 40}
+\begin{frame}{M-44 $\cdot$ Coalesced Volume Clock, 5-Tuple State \& Sectored \texttt{HOTL} Equations}
+  \hypertarget{app:M44}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_appx_m44.pdf}
+\end{frame}
+
+% M-45 (returns to Main Page 41 / Slide 40)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p41}{Slide 40}
+\begin{frame}{M-45 $\cdot$ Complete Six-Bundle Sectored \texttt{HOTL} State-Update Table}
+  \hypertarget{app:M45}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_19_six_bundle_trace.pdf}
+\end{frame}
+
+% M-46 (returns to Main Page 68 / Slide 67)
+\AppArchiveTagX{app:index4}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p68}{Slide 67}
+\begin{frame}{M-46 $\cdot$ Shorter Token Sequences Reduce Training \& Generation Time}
+  \hypertarget{app:M46}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_appx_m46.pdf}
+\end{frame}
+
+% M-47 (returns to Main Page 68 / Slide 67)
+\AppArchiveTagX{app:index4}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p68}{Slide 67}
+\begin{frame}{M-47 $\cdot$ End-to-End Memory Trace Synthesis \& Evaluation Workflow}
+  \hypertarget{app:M47}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_appx_m47.pdf}
+\end{frame}
+
+% M-48 (returns to Main Page 72 / Slide 71)
+\AppArchiveTagX{app:index4}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p72}{Slide 71}
+\begin{frame}{M-48 $\cdot$ L1 Cache Miss-Ratio Curves \& Error Across Cache Sizes}
+  \hypertarget{app:M48}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/figures/fig_open_16.pdf}
+\end{frame}
+
+% M-49 (returns to Main Page 72 / Slide 71)
+\AppArchiveTagX{app:index4}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p72}{Slide 71}
+\begin{frame}{M-49 $\cdot$ L1 Miss-Ratio Error Across Individual SPEC CPU2017 Benchmarks}
+  \hypertarget{app:M49}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/figures/fig_open_17.pdf}
+\end{frame}
+
+% M-50 (returns to Main Page 72 / Slide 71)
+\AppArchiveTagX{app:index4}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p72}{Slide 71}
+\begin{frame}{M-50 $\cdot$ L2 Cache Miss-Ratio Accuracy \& L1 Cache Filtering}
+  \hypertarget{app:M50}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/figures/fig_open_18.pdf}
+\end{frame}
+
+% M-51 (returns to Main Page 72 / Slide 71)
+\AppArchiveTagX{app:index4}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p72}{Slide 71}
+\begin{frame}{M-51 $\cdot$ Memory Read-Latency Error Across Cache Sizes \& Benchmarks}
+  \hypertarget{app:M51}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_appx_m51.pdf}
+\end{frame}
+
+% M-52 (returns to Main Page 72 / Slide 71)
+\AppArchiveTagX{app:index4}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p72}{Slide 71}
+\begin{frame}{M-52 $\cdot$ \texttt{Tab-RD} Scope Limits \& Out-of-Order CPU Bridge}
+  \hypertarget{app:M52}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_m52.pdf}
+\end{frame}
+
+% M-53 (returns to Main Page 74 / Slide 73)
+\AppArchiveTagX{app:index4}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p74}{Slide 73}
+\begin{frame}{M-53 $\cdot$ Motivation: Pre-RTL CPU Exploration \& Portable Trace Pruning}
+  \hypertarget{app:M53}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_02.pdf}
+\end{frame}
+
+% M-54 (returns to Main Page 92 / Slide 91)
+\AppArchiveTagX{app:index4}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p92}{Slide 91}
+\begin{frame}{M-54 $\cdot$ Stage 4 Analytical Window-Sizing \& Budget-Search Formulation}
+  \hypertarget{app:M54}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_18.pdf}
+\end{frame}
+
+% M-55 (returns to Main Page 24 / Slide 23)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p24}{Slide 23}
+\begin{frame}{M-55 $\cdot$ Three-Column SM Sub-Core Floorplan: Latch Arrays vs.\ Timestamp Scoreboards}
+  \hypertarget{app:M55}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_ch5_07_full.pdf}
+\end{frame}
+
+% M-56 (returns to Main Page 29 / Slide 28)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p29}{Slide 28}
+\begin{frame}{M-56 $\cdot$ Formal Cross-SM L2 Lookahead Horizon \& MSHR Ordering Derivation}
+  \hypertarget{app:M56}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_10_causal_lookahead.pdf}
+\end{frame}
+
+% M-57 (returns to Main Page 30 / Slide 29 — hygiene rebuild v5_appx_m57.pdf)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p30}{Slide 29}
+\begin{frame}{M-57 $\cdot$ Detailed 514-Cycle Ampere BF16 Tensor Core Tile Trace (Thesis Table 5.3)}
+  \hypertarget{app:M57}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_appx_m57.pdf}
+\end{frame}
+
+% M-58 (returns to Main Page 17 / Slide 16)
+\AppArchiveTagX{app:index4}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p17}{Slide 16}
+\begin{frame}{M-58 $\cdot$ Formal Sectored Line Lookup \& \texttt{DEPBAR.LE} FIFO Countdown Formulation}
+  \hypertarget{app:M58}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/figures/fig_ch5_13b_line_anatomy.pdf}
+\end{frame}
+
+% M-59 (returns to Main Page 67 / Slide 66)
+\AppArchiveTagX{app:index4}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p67}{Slide 66}
+\begin{frame}{M-59 $\cdot$ Complete 12-Benchmark Cumulative Reuse-Distance Matrix (Thesis Table 3.9)}
+  \hypertarget{app:M59}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/figures/fig_open_11.pdf}
+\end{frame}
+
+% M-60 (returns to Main Page 71 / Slide 70)
+\AppArchiveTagX{app:index4}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p71}{Slide 70}
+\begin{frame}{M-60 $\cdot$ Complete 12-Benchmark SPEC CPU2017 Domains, Coverage \& L1 Miss Table}
+  \hypertarget{app:M60}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/figures/fig_open_15.pdf}
+\end{frame}
+
+% M-61 (returns to Main Page 82 / Slide 81)
+\AppArchiveTagX{app:index4}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p82}{Slide 81}
+\begin{frame}{M-61 $\cdot$ Four-Panel Intra-Slice Working-Set Phases \& Pruning Paradigm Comparison}
+  \hypertarget{app:M61}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_04.pdf}
+\end{frame}
+
+% M-62 (returns to Main Page 86 / Slide 85)
+\AppArchiveTagX{app:index4}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p86}{Slide 85}
+\begin{frame}{M-62 $\cdot$ Detailed Four-Stage \texttt{VitaBeta} Parameter, Loss \& Keep-Set Specification}
+  \hypertarget{app:M62}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_11.pdf}
+\end{frame}
+
+% M-63 (returns to Main Page 96 / Slide 95)
+\AppArchiveTagX{app:index4}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p96}{Slide 95}
+\begin{frame}{M-63 $\cdot$ Offline Window Concatenation vs.\ Synchronized 4-Core \texttt{gem5} Timeline}
+  \hypertarget{app:M63}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_27.pdf}
+\end{frame}
+
+% =============================================================================
+% Index 5/5 (M-64 .. M-96) — Restored Full-Plate & Cut-Slide Archive
+%   M-64..M-71: Overview & Cross-Thesis
+%   M-72..M-80: Part I (Ch. 5 GPUsim)
+%   M-81..M-92: Part II (Ch. 3 Tab-RD)
+%   M-93..M-96: Part III (Ch. 4 VitaBeta)
+% =============================================================================
+
+% M-64 (M-TRD-01, returns to Main Page 2 / Slide 1)
+\AppArchiveTagX{app:index5}{OVERVIEW ARCHIVE}{main:p2}{Slide 1}
+\begin{frame}{M-64 $\cdot$ Silicon vs.\ Academic Cycle-Simulator Speed Wall (GPU \& CPU)}
+  \hypertarget{app:M64}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/figures/fig_academic_simulator_trends.pdf}
+\end{frame}
+
+% M-65 (M-CT-NEW-4, returns to Main Page 2 / Slide 1)
+\AppArchiveTagX{app:index5}{OVERVIEW ARCHIVE}{main:p2}{Slide 1}
+\begin{frame}{M-65 $\cdot$ Architectural Simulation Speed Wall (Full Unmasked Plate)}
+  \hypertarget{app:M65}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/appendix/v5_appx_vb_ct_speed_wall_full.pdf}
+\end{frame}
+
+% M-66 (M-CT-NEW-5, returns to Main Page 6 / Slide 5)
+\AppArchiveTagX{app:index5}{OVERVIEW ARCHIVE}{main:p6}{Slide 5}
+\begin{frame}{M-66 $\cdot$ Memory Hierarchy, Sectored Cache Lines \& Reuse-Distance Primer}
+  \hypertarget{app:M66}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_ov_cache_line_full.pdf}
+\end{frame}
+
+% M-67 (M-TRD-02, returns to Main Page 3 / Slide 2)
+\AppArchiveTagX{app:index5}{OVERVIEW ARCHIVE}{main:p3}{Slide 2}
+\begin{frame}{M-67 $\cdot$ Mainline 1: Three Simulation Bottlenecks Across GPU, Memory \& CPU}
+  \hypertarget{app:M67}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_appx_mainline1.pdf}
+\end{frame}
+
+% M-68 (M-CT-NEW-6, returns to Main Page 3 / Slide 2)
+\AppArchiveTagX{app:index5}{OVERVIEW ARCHIVE}{main:p3}{Slide 2}
+\begin{frame}{M-68 $\cdot$ Three Simulation Bottlenecks Across GPUs, Memory \& OoO CPUs (Full Plate)}
+  \hypertarget{app:M68}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_ov_bottlenecks_full.pdf}
+\end{frame}
+
+% M-69 (M-TRD-03, returns to Main Page 3 / Slide 2)
+\AppArchiveTagX{app:index5}{OVERVIEW ARCHIVE}{main:p3}{Slide 2}
+\begin{frame}{M-69 $\cdot$ Complete Cross-Stack Bottleneck, Method \& Locality Roadmap}
+  \hypertarget{app:M69}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_appx_roadmap.pdf}
+\end{frame}
+
+% M-70 (M-CT-NEW-7, returns to Main Page 3 / Slide 2)
+\AppArchiveTagX{app:index5}{OVERVIEW ARCHIVE}{main:p3}{Slide 2}
+\begin{frame}{M-70 $\cdot$ Visual Architecture Map of the Three-System Trilogy (Full Plate)}
+  \hypertarget{app:M70}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_ov_trilogy_map_full.pdf}
+\end{frame}
+
+% M-71 (M-CT-NEW-8, returns to Main Page 98 / Slide 97)
+\AppArchiveTagX{app:index5}{CROSS-THESIS ARCHIVE}{main:p98}{Slide 97}
+\begin{frame}{M-71 $\cdot$ Master Symbol Disambiguation \& Positioning (Thesis Tables 2.2--2.3)}
+  \hypertarget{app:M71}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/appendix/v5_appx_vb_ct_symbols_positioning.pdf}
+\end{frame}
+
+% M-72 (M-GPU-1, returns to Main Page 12 / Slide 11)
+\AppArchiveTagX{app:index5}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p12}{Slide 11}
+\begin{frame}{M-72 $\cdot$ Why CPU Trace Synthesis \& Loop Sampling Break on Coupled GPU SMs}
+  \hypertarget{app:M72}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_appx_gpu_trilogy_seam.pdf}
+\end{frame}
+
+% M-73 (M-GPU-2, returns to Main Page 4 / Slide 3)
+\AppArchiveTagX{app:index5}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p4}{Slide 3}
+\begin{frame}{M-73 $\cdot$ Full Pre-RTL Design Pipeline \& Dual GPU Simulation Bottlenecks}
+  \hypertarget{app:M73}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_scope_full.pdf}
+\end{frame}
+
+% M-74 (M-GPU-3, returns to Main Page 14 / Slide 13)
+\AppArchiveTagX{app:index5}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p14}{Slide 13}
+\begin{frame}{M-74 $\cdot$ Two Hardware Insights (Full Plate): Synchronized Warp Stalls \& Sectored Lines}
+  \hypertarget{app:M74}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_insights_full.pdf}
+\end{frame}
+
+% M-75 (M-GPU-4, returns to Main Page 21 / Slide 20)
+\AppArchiveTagX{app:index5}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p21}{Slide 20}
+\begin{frame}{M-75 $\cdot$ Full Cycle-Driven Stall Breakdown \& Simulator Speed-vs.-Error Pareto}
+  \hypertarget{app:M75}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_slow_full.pdf}
+\end{frame}
+
+% M-76 (M-GPU-5, returns to Main Page 45 / Slide 44)
+\AppArchiveTagX{app:index5}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p45}{Slide 44}
+\begin{frame}{M-76 $\cdot$ Extended Part I Scope: Async Overlap, \texttt{SMEM} Bypass \& Cluster \texttt{DSMEM}}
+  \hypertarget{app:M76}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_appx_gpu_limitations.pdf}
+\end{frame}
+
+% M-77 (M-GPU-6, returns to Main Page 42 / Slide 41)
+\AppArchiveTagX{app:index5}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p42}{Slide 41}
+\begin{frame}{M-77 $\cdot$ 128B Line \& 32B Sector MRCs, Batch Envelope \& 5-Stage Cache Trajectory}
+  \hypertarget{app:M77}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_appx_gpu_hotl_line_sec_traj.pdf}
+\end{frame}
+
+% M-78 (M-GPU-7, returns to Main Page 45 / Slide 44)
+\AppArchiveTagX{app:index5}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p45}{Slide 44}
+\begin{frame}{M-78 $\cdot$ Per-Workload IPC Boxplots \& 7-Subsystem Mean APE Heatmap (Thesis Fig.\ 5.15)}
+  \hypertarget{app:M78}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_appx_gpu_suite_boxplots_heatmap.pdf}
+\end{frame}
+
+% M-79 (M-GPU-8, returns to Main Page 26 / Slide 25)
+\AppArchiveTagX{app:index5}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p26}{Slide 25}
+\begin{frame}{M-79 $\cdot$ Intra-SM Aliased \texttt{B0}, \texttt{.reuse} RFC, Release Ring \& \texttt{BAR.SYNC} Walkthrough}
+  \hypertarget{app:M79}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_appx_gpu_sm_mechanisms_walk.pdf}
+\end{frame}
+
+% M-80 (M-GPU-9, returns to Main Page 29 / Slide 28)
+\AppArchiveTagX{app:index5}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p29}{Slide 28}
+\begin{frame}{M-80 $\cdot$ Proposition 2 Cross-SM Store/Atomic, MSHR Merge \& \texttt{MEMBAR} Invariants}
+  \hypertarget{app:M80}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_appx_gpu_cross_sm_invariants.pdf}
+\end{frame}
+
+% M-81 (M-TRD-04, returns to Main Page 48 / Slide 47)
+\AppArchiveTagX{app:index5}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p48}{Slide 47}
+\begin{frame}{M-81 $\cdot$ Pre-RTL Memory Exploration in the Chip Design \& EDA Flow}
+  \hypertarget{app:M81}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/figures/fig_open_00.pdf}
+\end{frame}
+
+% M-82 (M-TRD-05, returns to Main Page 58 / Slide 57)
+\AppArchiveTagX{app:index5}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p58}{Slide 57}
+\begin{frame}{M-82 $\cdot$ \texttt{Tab-Base} (19 Tokens) \& Worked 2-Way Set-Conflict Eviction}
+  \hypertarget{app:M82}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_appx_tabrd_setconflict.pdf}
+\end{frame}
+
+% M-83 (M-TRD-06, returns to Main Page 60 / Slide 59)
+\AppArchiveTagX{app:index5}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p60}{Slide 59}
+\begin{frame}{M-83 $\cdot$ 64-Byte SRAM Byte Lattice, $+8\text{B}$ Stride Wrap \& Base-10 Perturbations}
+  \hypertarget{app:M83}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/figures/fig_open_07.pdf}
+\end{frame}
+
+% M-84 (M-TRD-07, returns to Main Page 72 / Slide 71)
+\AppArchiveTagX{app:index5}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p72}{Slide 71}
+\begin{frame}{M-84 $\cdot$ Workload Failure Modes: $>4\text{\,KB}$ Tiles, $+4\text{B}$ Sweeps \& Compute Loops}
+  \hypertarget{app:M84}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/figures/fig_open_20.pdf}
+\end{frame}
+
+% M-85 (M-TRD-08, returns to Main Page 72 / Slide 71)
+\AppArchiveTagX{app:index5}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p72}{Slide 71}
+\begin{frame}{M-85 $\cdot$ Unified Four-Panel \texttt{SPEC CPU2017} L1, L2 \& Read-Latency Dashboard}
+  \hypertarget{app:M85}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/figures/fig_open_results_2x2.pdf}
+\end{frame}
+
+% M-86 (M-TRD-09, returns to Main Page 48 / Slide 47)
+\AppArchiveTagX{app:index5}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p48}{Slide 47}
+\begin{frame}{M-86 $\cdot$ Full Client-to-Vendor IP Boundary \& Simulated \texttt{gem5} Memory Hierarchy}
+  \hypertarget{app:M86}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_appx_tabrd_mot_full.pdf}
+\end{frame}
+
+% M-87 (M-TRD-10, returns to Main Page 50 / Slide 49)
+\AppArchiveTagX{app:index5}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p50}{Slide 49}
+\begin{frame}{M-87 $\cdot$ Five Coupled Trace Fields vs.\ \texttt{WEST}, \texttt{STM}, \texttt{HRD} \& \texttt{Mocktails}}
+  \hypertarget{app:M87}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_stat_full.pdf}
+\end{frame}
+
+% M-88 (M-TRD-11, returns to Main Page 52 / Slide 51)
+\AppArchiveTagX{app:index5}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p52}{Slide 51}
+\begin{frame}{M-88 $\cdot$ Discrete Digit Tokenization (\texttt{REaLTabFormer}) vs.\ Continuous \texttt{GAN}/\texttt{VAE} Blur}
+  \hypertarget{app:M88}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_table_full.pdf}
+\end{frame}
+
+% M-89 (M-TRD-12, returns to Main Page 54 / Slide 53)
+\AppArchiveTagX{app:index5}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p54}{Slide 53}
+\begin{frame}{M-89 $\cdot$ Arrival Burst Queueing (\texttt{MSHR} + \texttt{DDR3}) \& 64B Block Residency}
+  \hypertarget{app:M89}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_timing_full.pdf}
+\end{frame}
+
+% M-90 (M-TRD-13, returns to Main Page 56 / Slide 55)
+\AppArchiveTagX{app:index5}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p56}{Slide 55}
+\begin{frame}{M-90 $\cdot$ Why 27-Token \texttt{Tab-IC} Stretches Arrival Gaps \& Drains \texttt{DDR3} Queues}
+  \hypertarget{app:M90}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_rawic_full.pdf}
+\end{frame}
+
+% M-91 (M-TRD-14, returns to Main Page 64 / Slide 63)
+\AppArchiveTagX{app:index5}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p64}{Slide 63}
+\begin{frame}{M-91 $\cdot$ Base-Address Relocation Invariance \& Mattson Stack Inclusion}
+  \hypertarget{app:M91}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_reloc_full.pdf}
+\end{frame}
+
+% M-92 (M-TRD-15, returns to Main Page 66 / Slide 65)
+\AppArchiveTagX{app:index5}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p66}{Slide 65}
+\begin{frame}{M-92 $\cdot$ Complete Nine-Request LRU Stack Walkthrough (Thesis Table 3.1) \& 21-Token Row}
+  \hypertarget{app:M92}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_wstack_full.pdf}
+\end{frame}
+
+% M-93 (M-VB-NEW-1, returns to Main Page 79 / Slide 78)
+\AppArchiveTagX{app:index5}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p79}{Slide 78}
+\begin{frame}{M-93 $\cdot$ Warm Steady-State Loops vs.\ Phase Transitions (Full Plate)}
+  \hypertarget{app:M93}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_vb_warmloop_full.pdf}
+\end{frame}
+
+% M-94 (M-VB-NEW-2, returns to Main Page 85 / Slide 84)
+\AppArchiveTagX{app:index5}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p85}{Slide 84}
+\begin{frame}{M-94 $\cdot$ Out-of-Order Commit Batches \& Stall Hiding (Thesis Table 4.2)}
+  \hypertarget{app:M94}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_vb_rob_full.pdf}
+\end{frame}
+
+% M-95 (M-VB-NEW-5, returns to Main Page 92 / Slide 91)
+\AppArchiveTagX{app:index5}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p92}{Slide 91}
+\begin{frame}{M-95 $\cdot$ Stage 4 Full Plate: Window Sizing, Budget Search \& 250K Worked Example}
+  \hypertarget{app:M95}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_upg_vb_stage4_full.pdf}
+\end{frame}
+
+% M-96 (M-VB-NEW-3, returns to Main Page 92 / Slide 91)
+\AppArchiveTagX{app:index5}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p92}{Slide 91}
+\begin{frame}{M-96 $\cdot$ Complete \texttt{ScaleAndMerge} Algorithm 4.1 \& Multi-Anchor Eq.\ 4.2}
+  \hypertarget{app:M96}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/appendix/v5_appx_vb_alg41_eq42.pdf}
+\end{frame}
+% M-97 (Migrated from Part I: Sectored Line Anatomy & Async Copy Wakeup, returns to Main Page 17 / Slide 16)
+\AppArchiveTagX{app:index5}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p17}{Slide 16}
+\begin{frame}{M-97 $\cdot$ Sectored Line Anatomy \& Async Copy Wakeup (\texttt{DEPBAR.LE})}
+  \hypertarget{app:M97}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_line_anat.pdf}
+\end{frame}
+
+% M-98 (Migrated from Part II: SPEC CPU2017 Setup, returns to Main Page 71 / Slide 70)
+\AppArchiveTagX{app:index5}{CH.\ 3 \texttt{TAB-RD} ARCHIVE}{main:p71}{Slide 70}
+\begin{frame}{M-98 $\cdot$ \texttt{SPEC CPU2017} Synthesis Cost \& Scaled \texttt{gem5} Sweep Setup}
+  \hypertarget{app:M98}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_eval1_setup.pdf}
+\end{frame}
+
+% M-99 (Migrated from Part III: 133-Workload Setup, returns to Main Page 93 / Slide 92)
+\AppArchiveTagX{app:index5}{CH.\ 4 \texttt{VITABETA} ARCHIVE}{main:p93}{Slide 92}
+\begin{frame}{M-99 $\cdot$ Trace-Driven Core Setup \& 133-Workload Benchmark Matrix}
+  \hypertarget{app:M99}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_19.pdf}
+\end{frame}
+
+% M-100 (Migrated from Part I: Worked 6-Step Sectored HOTL Trace, returns to Main Page 41 / Slide 40)
+\AppArchiveTagX{app:index5}{CH.\ 5 \texttt{GPUSIM} ARCHIVE}{main:p41}{Slide 40}
+\begin{frame}{M-100 $\cdot$ Worked Trace: Line-Volume Clock \& Type I / II Sector Misses}
+  \hypertarget{app:M100}{}
+  \ArchiveFig{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_hotl_trace_full.pdf}
+\end{frame}

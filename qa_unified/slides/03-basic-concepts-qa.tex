@@ -1,0 +1,666 @@
+% =============================================================================
+% Category III: Basic Concepts Q&A --- All 70 Foundational Concepts in 16 Modules
+% Owned exclusively by uqa-basic (slides/03-basic-concepts-qa.tex)
+% =============================================================================
+
+\SectionCoverSlide
+  {CATEGORY III\quad$\cdot$\quad BASIC CONCEPTS Q\&A}
+  {Basic Concepts Q\&A}
+  {{\bfseries\color{hkustnavy}70 Foundational Architecture, Locality, ML \& Statistics Concepts}\\[3.2pt]{\fontsize{8.3pt}{11.5pt}\selectfont\color{micsmuted}Instrumentation $\cdot$ Simulation $\cdot$ CPU $\cdot$ Cache $\cdot$ GPU $\cdot$ Locality $\cdot$ ML $\cdot$ Stats}}
+\SetSectionTag{BASIC CONCEPTS Q\&A}
+
+% -----------------------------------------------------------------------------
+% Module C1 (Q1--Q5): Binary Instrumentation vs. Hardware PMUs
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C1 (Q1--Q5): Instrumentation vs.\ Hardware PMUs}
+  {How do dynamic binary instrumentation frameworks (\code{Intel Pin}, \code{NVBit}) differ physically from compiler passes, static rewriters, emulators, and hardware \code{PMU} profilers (\code{Nsight Compute}, \code{Nsight Systems})?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q1: \code{Intel Pin} (\code{DBI})} &
+      Intercepts \code{x86-64} basic blocks in Ring~3 and \code{JIT}-compiles C++ Pintool callbacks into a code cache ($2$--$20\times$ slowdown). &
+      Needs zero source code and leaves disk binaries intact, but sees virtual addresses and zero silicon clock cycles. &
+      Captures \code{10M}-row traces (Ch.~3) and \code{500M}-inst \code{ChampSim}/\code{SimPoint} slices (Ch.~4). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q2: Profiling Taxonomy} &
+      Spans compiler passes (\code{LLVM}), static rewriters (\code{BOLT}), \code{DBI} (\code{Pin}/\code{NVBit}), \code{PMU}s (\code{perf}/\code{NCU}), and emulators (\code{QEMU}, $10$--$50\times$). &
+      Compiler passes need source; static rewriters miss \code{dlopen}/\code{JIT}; \code{QEMU} sees Ring-0 OS; only \code{PMU}s read silicon cycles. &
+      Separates functional trace capture (\code{DBI}) from physical cycle ground truth (\code{PMU}s). \\
+      \textbf{Q3: \code{NVBit} Trampolines} &
+      Intercepts host \code{cuModuleLoad}, clones compiled \code{SASS}, and patches instructions with trampoline jumps to device callbacks. &
+      GPUs lack an on-\code{SM} OS to \code{JIT}-compile live; streams $32$-lane active masks and dynamic $64$-bit pointers to host. &
+      \code{GPUsim} frontend ($\sim 3.8\text{ h}$ once/suite, Ch.~5) resolves runtime paged \code{KV}-cache addresses. \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q4: \code{NCU} \code{PMU} Replay} &
+      Reads physical on-chip \code{PMU} counters wired into \code{SM}s, \code{L1TEX}, \code{L2} slices, and \code{DRAM} controllers at native speed. &
+      \textbf{Trap:} Not \code{DBI}! Scarce counter registers force multiplexing---replaying each kernel $15$--$40\times$ ($17\text{ h}$ / $625$ workloads); needs silicon. &
+      Supplies silicon cycle, stall, and sector-miss ground truth on \code{SM86} and \code{SM120} (Ch.~5). \\
+      \textbf{Q5: \code{nsys} vs.\ \code{NCU}} &
+      \code{Nsight Systems} (\code{nsys}) traces CPU threads, CUDA APIs, \code{PCIe}/\code{NVLink}, and multi-kernel overlap on one live timeline. &
+      Zero kernel serialization or replay, preserving stream overlap, whereas \code{NCU} serializes kernels for intra-\code{SM} stall counters. &
+      \code{nsys} finds \textit{which} kernel bottlenecks serving; \code{NCU}/\code{GPUsim} diagnoses \textit{why} it stalls inside the \code{SM}. \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {\code{DBI} (\code{Pin}/\code{NVBit}) captures exact addresses pre-silicon, whereas \code{NCU} replays physical silicon \code{PMU}s \hl{$15$--$40\times$} per kernel.}
+  {Dynamic binary instrumentation, or DBI, rewrites machine code in memory at runtime without requiring source code or altering executables on disk. On x86-64 CPUs, Intel Pin intercepts basic blocks right before execution and uses an internal just-in-time compiler to splice C++ Pintool callbacks into a software code cache at a two-to-twentyfold slowdown. That makes DBI strictly more general than compiler passes, which require recompiling source code, and static binary rewriters like BOLT, which miss dynamically loaded libraries and JIT-generated code, while staying faster than full-system ISA emulators like QEMU.\par\vspace{1.4mm}%
+  On NVIDIA GPUs, Streaming Multiprocessors have no on-chip operating system to run a dynamic JIT compiler. Instead, NVBit intercepts CUDA module loads on the host, clones the compiled SASS binary, and patches target instructions with trampoline jumps to device functions that stream 32-lane warp active masks and 64-bit effective addresses. By contrast, NVIDIA Nsight Compute is not a binary-instrumentation trace generator: it reads physical hardware Performance Monitoring Unit counters wired into silicon, taking seventeen hours across our 625 workloads only because limited counter registers force fifteen to forty kernel replays, whereas Nsight Systems traces multi-kernel CPU-GPU timelines in real time without replay.\par\vspace{1.4mm}%
+  Across this dissertation, Intel Pin captures single-core user-space traces in Chapters~3 and~4, NVBit captures exact post-Volta SASS traces---including runtime paged KV-cache pointers---once in under four hours in Chapter~5, and Nsight Compute supplies physical silicon validation ground truth.}
+
+% -----------------------------------------------------------------------------
+% Module C2 (Q6--Q10): Native SASS, clock64() Probes, Clock Locking & RTL
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C2 (Q6--Q10): SASS, Probes, Clocks \& RTL}
+  {Why must pre-\code{RTL} simulators target native \code{SASS}, physical page frames where needed, standalone \code{clock64()} probes, and locked GPU clocks---and where do they sit relative to \code{Verilog} \code{RTL}?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q6: \code{PTX} vs.\ \code{SASS}} &
+      \code{PTX} is an infinite-register virtual \code{ISA}; \code{ptxas} compiles it to physical \code{SASS} (\code{R0..R255} + $23$-bit headers, via \code{cuobjdump -sass}). &
+      Simulating \code{PTX} misses real register allocation, \code{LDL}/\code{STL} local spills, instruction reordering, and \code{.EF} eviction hints. &
+      Native \code{SASS} execution avoids $40\%$--$75\%$ \code{PTX}-mode cache and \code{IPC} errors in \code{GPUsim} (Ch.~5). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q7: Virtual vs.\ Physical} &
+      Ring-3 \code{Pin} records virtual addresses sharing exact $4\text{ KiB}$ page offsets (\code{bits[11:0]}) and $64\text{B}$ line offsets (\code{bits[5:0]}) with physical frames. &
+      \code{VA} preserves \code{VIPT} \code{L1} indexing and single-process \code{RD}, but omits OS page coloring, radix page walks, and \code{DRAM} bank hashing. &
+      Pairs user-space \code{ChampSim} ($126$ traces) with full-system Linux \code{gem5} page tables in Ch.~4. \\
+      \textbf{Q8: \code{clock64()} Probes} &
+      Reads \code{SM} \code{\%clock64} (\code{CS2R}): dependent chains isolate pipeline \textbf{latency} $L$; unrolled independent chains isolate \textbf{initiation interval} \code{II}. &
+      Conflating latency $L$ ($4\text{c}$) with reciprocal throughput \code{II} ($1$--$2\text{c}$) mispredicts single-warp stalls vs.\ multi-warp pipe saturation. &
+      $42$ standalone probes calibrate \code{L1}$=32/33\text{c}$, \code{SMEM}$=20/29\text{c}$, \code{L2}$=160/210\text{c}$ with zero leakage (Ch.~5). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q9: \code{DVFS} \& \code{-lgc} Lock} &
+      \code{GPU Boost} opportunistically shifts \code{SM} core clock (\code{MHz}) with temperature/power while off-chip \code{DRAM} stays near fixed $\sim 190\text{ ns}$. &
+      \textbf{Trap:} A $+20\%$ cool-run core boost stretches fixed $190\text{ ns}$ \code{DRAM} refills by $+20\%$ in \code{SM} cycles, distorting \code{IPC} ground truth! &
+      Locking \code{nvidia-smi -lgc} ($1350 / 2925\text{ MHz}$) cuts Ampere \code{IPC} discrepancy from $16.50\%$ to $9.20\%$ (Ch.~5). \\
+      \textbf{Q10: \code{RTL} vs.\ Pre-\code{RTL}} &
+      \code{RTL} (\code{Verilog}/\code{Verilator}/\code{VCS}) evaluates every flip-flop, wire, and mux per clock edge at $10$--$1{,}000\text{ cyc/s}$ ($10^5$--$10^6\times$ slower than silicon). &
+      \code{RTL} takes months to write and cannot run billion-inst suites; pre-\code{RTL} C++/Rust models queues/tags at $30$--$555\text{ KIPS}$. &
+      \code{Tab-RD}, \code{VitaBeta}, and \code{GPUsim} screen $10^2$--$10^3$ candidates down to $2$--$3$ before \code{RTL} freeze. \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Native \code{SASS}, standalone \code{clock64()} probes, and \code{-lgc} clock locking cut Ampere \code{IPC} discrepancy from \hl{$16.50\%$ to $9.20\%$}.}
+  {Accurate pre-RTL simulation requires anchoring both instruction semantics and physical time to real hardware boundaries. On NVIDIA GPUs, PTX is a virtual intermediate representation with unlimited registers, whereas native SASS---inspected via cuobjdump---captures real register allocation, local-memory spill loads and stores, 23-bit scheduling headers, and cache eviction hints whose omission in PTX simulation swings accuracy by forty to seventy-five percent. Similarly, on CPUs, Ring-3 virtual addresses share the lowest twelve page-offset bits with physical addresses---preserving L1 indexing and single-process reuse distance---whereas OS page coloring, radix page walks, and multi-core LLC banking require physical frames.\par\vspace{1.4mm}%
+  Measuring physical hardware timing demands two strict microbenchmarking controls. First, wrapping the SM's 64-bit clock64 register around dependent instruction chains isolates single-instruction latency $L$, whereas unrolling independent instructions saturates issue pipes to measure initiation interval II. Second, dynamic voltage and frequency scaling under GPU Boost shifts SM core clocks with temperature while off-chip DRAM latency remains fixed in nanoseconds, stretching DRAM stalls in SM cycles unless core clocks are locked via nvidia-smi.\par\vspace{1.4mm}%
+  These disciplines position pre-RTL simulators cleanly above Verilog RTL, which runs five to six orders of magnitude slower than silicon. In Chapter~5, forty-two standalone clock64 probes calibrate GPUsim with zero benchmark leakage and clock locking cuts Ampere IPC error from 16.50 to 9.20 percent, while Chapter~4 complements virtual-address ChampSim with full-system gem5.}
+
+% -----------------------------------------------------------------------------
+% Module C3 (Q11--Q13, Q18a, Q19): Simulation Engines, OS Modes & Parallel PDES
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C3 (Q11--Q13, Q18--Q19): Sim Engines \& PDES}
+  {How do functional versus timing engines, trace-driven versus execution-driven frontends, \code{SE} versus \code{FS} OS modes, next-event \code{DES}, and parallel \code{PDES} synchronization trade off speed against fidelity?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q12: Func.\ vs.\ Timing} &
+      Functional emulators (\code{QEMU}, $10$--$100\text{ MIPS}$) compute values only; timing simulators ($30$--$180\text{ KIPS}$) model pipeline and cache stalls. &
+      \textbf{Functional warming} updates caches, \code{TLB}s, and branch tables across skipped spans so short timing windows never start cold. &
+      Explains why cold $1\text{M}$ sub-slicing (\code{Re-SimPoint}) suffers $26.4\%$ \code{IPC} error on $2\text{ MiB}$ \code{LLC}s (Ch.~4). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q11a: Trace vs.\ Exec} &
+      Trace-driven engines (\code{ChampSim}, \code{GPUsim}) replay recorded streams; execution-driven engines (\code{gem5}) execute live binaries. &
+      Trace replay skips value decode for speed, but cannot alter spin-lock trip counts or fetch speculative wrong-path instructions. &
+      Motivates validating \code{VitaBeta} on both trace-driven \code{ChampSim} and execution-driven \code{gem5} (Ch.~4). \\
+      \textbf{Q13: \code{SE} vs.\ \code{FS} Mode} &
+      \code{Syscall-Emulation} (\code{SE}) forwards Linux syscalls to the host OS; \code{Full-System} (\code{FS}) boots an unmodified Ring-0 Linux kernel. &
+      \code{SE} skips kernel interrupts, radix page walks, and OS page mapping; \code{FS} captures true OS + multi-core \code{Ruby} directory traffic. &
+      Ch.~4 validates \code{LoopPoint + VitaBeta} in $4$-core \code{Skylake} \code{gem5 FS} (\code{Ubuntu 24.04} + \code{Ruby MESI}, $23.9\times$). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q11b, Q19: \code{DES} \& \code{KIPS}} &
+      Cycle-stepped ticks $\Delta t=1$; next-event \code{DES} jumps to earliest wakeup $t_{\mathrm{next}}$. \code{KIPS}/\code{MIPS} = host speed; \code{IPC} = target silicon rate. &
+      \textbf{Trap:} Never confuse host \code{KIPS} with target \code{IPC}! When $78.5\%$--$80.7\%$ of GPU \code{SM} cycles stall, $\Delta t=1$ wastes $\sim 80\%$ of host work. &
+      \code{GPUsim} next-event jumping hits $555\text{ KIPS}$ ($21.3\times$ vs.\ \code{Accel-Sim}) with $0.00\%$ local jump drift (Ch.~5). \\
+      \textbf{Q18a: \code{PDES} Sync} &
+      Parallel \code{DES} preserves event causality ($t_1 \le t_2$): \textbf{Conservative} (\code{CMB}) stays inside safe horizons; \textbf{Optimistic} (\code{Time Warp}) rolls back. &
+      Optimistic state checkpointing thrashes host memory across $170$ \code{SM}s; distributed \code{CMB} floods links with empty \textit{null messages}. &
+      \code{GPUsim} runs $12$-thread conservative \code{PDES} over a shared-memory central heap with \textbf{$0$ null messages} (Ch.~5). \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Next-event jumping skips $78.5\%$--$80.7\%$ idle GPU cycles and shared-memory conservative \code{PDES} reaches \hl{$555\text{ KIPS}$ ($21.3\times$)} with $0$ null messages.}
+  {Architectural simulation separates where instructions come from, what privilege rings execute, and how simulated time advances. Functional emulators like QEMU compute architectural register and memory values at tens of millions of instructions per second with zero stall modeling, whereas cycle-level timing simulators run thousands of times slower---measured in host KIPS rather than simulated-silicon IPC---and often rely on functional warming to keep caches and predictors warm across skipped regions. Independently, execution-driven simulators like gem5 run live binaries in either user-space Syscall-Emulation mode or Ring-0 Full-System Linux mode, while trace-driven engines replay recorded streams deterministically.\par\vspace{1.4mm}%
+  Along the time-progression axis, cycle-stepped engines increment time by one tick on every clock, wasting massive host compute polling empty queues whenever cores stall on memory or synchronization barriers. Next-event discrete-event simulation instead jumps directly to the earliest state-changing timestamp. When parallelized across host CPU threads under Parallel Discrete-Event Simulation, optimistic Time Warp executes speculatively and rolls back state on causality violations, whereas conservative PDES advances strictly within a proven cross-component latency bound.\par\vspace{1.4mm}%
+  These design axes directly govern Chapters~4 and~5. Chapter~4 validates VitaBeta across both trace-driven ChampSim and Full-System multi-core gem5, while Chapter~5 exploits GPUs' 78.5-to-80.7 percent all-warp stall fraction via next-event jumping and 12-thread shared-memory conservative PDES---eliminating Chandy-Misra-Bryant null messages to reach 555 KIPS, 21.3 times faster than Accel-Sim.}
+
+% -----------------------------------------------------------------------------
+% Module C4 (Q14--Q18b, Q20): Lookahead Window, Phase Sampling & Replay Loops
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C4 (Q14--Q18, Q20): Lookahead, Sampling \& Replay}
+  {What physical bounds govern parallel \code{PDES} lookahead $\Delta$ and \code{DSE} break-even $N_{\mathrm{break}}$, how do \code{SimPoint}, \code{LoopPoint}, and \code{SMARTS} sample phases, and why does open-loop injection hit $32.5\;\mu\text{s}$ \code{DRAM} latency?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q18b, Q20: $\Delta$ \& $N_{\mathrm{break}}$} &
+      Conservative \code{PDES} advances $[t_{\min}, t_{\min}+\Delta]$ using physical latency floor $\Delta = L_{\min}>0$; $N_{\mathrm{break}} = \lfloor T_{\mathrm{prep}}/(T_{\mathrm{base}}-T_{\mathrm{fast}})\rfloor + 1$. &
+      Setting $\Delta > L_{\min}$ breaks cross-\code{SM} causality; quoting single-run replay speedup without $T_{\mathrm{prep}}$ hides multi-run break-even cost. &
+      \code{GPUsim} uses exact $160$--$210\text{c}$ \code{XBAR}+\code{L2} RTT floor ($N_{\mathrm{break}}=1$); \code{VitaBeta} breaks even at $N \ge 2$. \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q15: \code{SimPoint} \code{BBV}} &
+      Tallies Basic-Block Vector (\code{BBV}) execution counts per $100\text{M}$--$500\text{M}$ slice, random-projects, runs $k$-means, and weights $\sum_k w_k \mathrm{CPI}_k$. &
+      Compresses multi-billion-inst runs into standalone slices, yet each exported slice still takes $\sim 5.0\text{ h}$ in \code{ChampSim}. &
+      Supplies the $126$ standalone $500\text{M}$-inst macro-slices compressed an extra \textbf{$9.23\times$} by \code{VitaBeta} (Ch.~4). \\
+      \textbf{Q16: \code{LoopPoint}} &
+      Spin-waiting (\code{omp\_barrier}) inflates inst counts when timing shifts; \code{BarrierPoint} syncs at barriers and \code{LoopPoint} aligns on loops + filters spins. &
+      Single-thread \code{SimPoint} clusters useless spin loops on \code{OpenMP}; \code{LoopPoint} (\code{HPCA '22}) fixes spins but keeps $400\text{M}$-inst regions. &
+      \code{VitaBeta} prunes \textit{inside} $400\text{M}$ \code{LoopPoint} regions on $4$-core \code{gem5} ($4.31\times \cdot 5.55\times = 23.91\times$, Ch.~4). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q17: \code{SMARTS} Sampling} &
+      Times tiny $1{,}000$-inst micro-windows every $1\text{M}$ insts while keeping a live functional cache/branch warmer running continuously. &
+      Requires a tightly coupled full-program live emulator; cannot accelerate standalone \code{ChampSim} traces or run slices in parallel. &
+      \code{VitaBeta} runs offline on standalone traces with zero functional warmer via chronological window splicing (Ch.~4). \\
+      \textbf{Q14: Open vs.\ Closed} &
+      \textbf{Closed-loop} (\code{ChampSim} + \code{Ramulator 2} \code{DDR5} FSMs) stalls fetch when \code{ROB}/\code{MSHR}s fill (Little's Law); \textbf{open-loop} (\code{TrafficGen}) fires on schedule. &
+      \textbf{Trap:} Unloaded \code{DDR3} is $\sim 50\text{ ns}$, yet open-loop \code{TrafficGen} hits \textbf{$\sim 32.5\;\mu\text{s}$} as unthrottled small-\code{L1} misses queue hundreds deep! &
+      Explains Ch.~3's $\mu\text{s}$-scale open-loop stress test (\code{Tab-RD}) vs.\ Ch.~4's closed-loop \code{ROB}+\code{Ramulator 2}. \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Physical \code{L2} floor $\Delta=160$--$210\text{c}$ guarantees exact \code{PDES}, while intra-region pruning multiplies \code{SimPoint}/\code{LoopPoint} by \hl{$5.55$--$9.23\times$}.}
+  {Parallel lookahead and phase sampling both rely on strict physical invariants. In conservative PDES, worker threads can simulate safe windows of width $\Delta$ past the global earliest timestamp only up to the minimum physical latency between parallel cores---such as the 160-to-210-cycle crossbar and L2 hit floor separating SMs in GPUsim. Similarly, by Amdahl's law, any one-time trace capture or profiling setup $T_{\mathrm{prep}}$ pays off across a design-space sweep once candidate count $N$ reaches break-even $N_{\mathrm{break}}$, which sits at just one to two configurations in GPUsim and VitaBeta.\par\vspace{1.4mm}%
+  To compress trillion-instruction CPU workloads, SimPoint clusters Basic Block Vectors via $k$-means into weighted 100-to-500-million-instruction slices. On multi-threaded OpenMP workloads, cache-timing shifts change how many millions of spin instructions execute inside barriers, so BarrierPoint and LoopPoint align sampling on synchronization or deterministic loop boundaries while stripping spin PCs. Unlike SMARTS---which times 1,000-instruction micro-windows every million instructions using a continuous full-program functional warmer---VitaBeta prunes redundant steady-state loops offline inside standalone SimPoint and LoopPoint regions for an extra 9.23-to-5.55-fold speedup.\par\vspace{1.4mm}%
+  Finally, examiners often ask why Chapter~3's gem5 TrafficGen reports 32.5-microsecond DDR3 read latency when physical DRAM takes 50 nanoseconds: open-loop trace injection lacks ROB backpressure, queuing hundreds of bursts near bandwidth saturation, whereas Chapter~4's closed-loop ChampSim plus Ramulator~2 bounds in-flight misses via Little's law.}
+
+% -----------------------------------------------------------------------------
+% Module C5 (Q21--Q24, Q30): Speculative Out-of-Order Core Pipeline
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C5 (Q21--Q24, Q30): Speculative OoO Pipeline}
+  {How do the \code{IPC}/\code{CPI} Iron Law, register renaming (\code{RAT}/\code{PRF}), out-of-order \code{RS} issue, \code{LSQ} store-to-load forwarding, and strict in-order \code{ROB} commit interact---and why does \code{ROB} commit blur individual stalls?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q30: \code{CPI} Iron Law} &
+      $T_{\mathrm{CPU}} = I \times \mathrm{CPI} \times T_{\mathrm{clk}}$ with $\mathrm{CPI} = C/I = 1/\mathrm{IPC}$. &
+      \textbf{Trap:} Across equal-inst slices ($I=500\text{M}$), cycles sum linearly, so aggregate \code{IPC} requires \textbf{Harmonic Mean} (= $1/\text{AM}(\mathrm{CPI})$), never AM(\code{IPC})! &
+      Governs fixed-instruction $500\text{M}$ \code{ChampSim} slice aggregation across Ch.~4. \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q21a, Q23a: OoO Issue} &
+      \code{Fetch}$\to$\allowbreak\code{Rename}$\to$\allowbreak\code{Dispatch}$\to$\allowbreak\code{RS Issue}$\to$\allowbreak\code{Execute}$\to$\allowbreak\code{ROB Commit}: \code{RS} ($\sim 60$--$160$ entries) wakes ready ops dynamically. &
+      Hides long cache/ALU stalls by executing younger independent ops early while isolating speculation from architectural state. &
+      Baseline $6$-wide retire, $512$-entry \code{ROB} Sunny Cove-class core modeled in Ch.~4. \\
+      \textbf{Q22: \code{RAT}/\code{PRF} Rename} &
+      Maps $16$ architectural registers (\code{rax..r15}) onto fresh Physical Register File (\code{PRF}) tags via the Register Alias Table (\code{RAT}). &
+      Eliminates false anti-dependencies (\textbf{\code{WAR}}) and output dependencies (\textbf{\code{WAW}}) completely; only true \textbf{\code{RAW}} register chains remain! &
+      Explains why deleting stable loads (\code{Constable} filter) breaks \code{RAW} chains ($5.88\%$ drift, $<1.08\times$, Ch.~4). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q21b, Q24: \code{ROB} \& \code{HoL}} &
+      Circular \code{ROB} ($256$--$512$ entries) commits strictly in program order for \textbf{precise exceptions} and clean branch-misprediction squashes. &
+      \textbf{Head-of-Line (\code{HoL}) blur:} a $200\text{c}$ \code{DRAM} load at \code{ROB} head blocks finished $4\text{c}$ \code{L1} hits, sweeping $\{t_3..t_5\}$ out in one burst $\tilde{r}_k$. &
+      Defines the inverse group-supervision problem solved by \code{VitaBeta} Stage~2 (\code{ImputeFormer}/\code{1D-TV}, Ch.~4). \\
+      \textbf{Q23b: \code{LSQ} Forwarding} &
+      Load/Store Queue (\code{LQ}+\code{SQ}) tracks in-flight effective addresses in program order and checks memory ordering/aliasing hazards. &
+      Forwards data directly from an uncommitted older \code{SQ} entry to a younger load ($\sim 4$--$5\text{c}$); buffers stores until \code{ROB} commit. &
+      Modeled in \code{ChampSim} ($128$-\code{LQ}, $114$-\code{SQ}) and \code{gem5 O3CPU} across $133$ workloads (Ch.~4). \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {\code{RAT}/\code{PRF} renaming removes \code{WAR}/\code{WAW}, while in-order \code{ROB} commit creates the \hl{Head-of-Line burst blurring} inverted by \code{VitaBeta}.}
+  {Under the processor Iron Law, execution time equals instruction count times cycles per instruction times clock period. Whenever benchmarks execute equal instruction counts---as in 500-million-instruction ChampSim slices---cycle counts add linearly, meaning true aggregate throughput is the arithmetic mean of CPI, or equivalently the harmonic mean of IPC, never an unweighted arithmetic mean of IPC. To drive CPI down, speculative out-of-order cores fetch and rename instructions in order, wake and issue ready operations out of order from Reservation Stations, and retire results strictly in program order from the Reorder Buffer.\par\vspace{1.4mm}%
+  Register renaming maps architectural registers through the Register Alias Table onto fresh Physical Register File entries, completely eliminating false write-after-read and write-after-write name collisions so only true read-after-write data dependencies remain. Simultaneously, the Load/Store Queue tracks in-flight memory addresses in program order, forwarding data directly from older uncommitted stores to younger loads while holding stores inside the Store Queue until retirement so page faults and branch mispredictions squash cleanly with precise exceptions.\par\vspace{1.4mm}%
+  That strict in-order ROB commit creates the central observability challenge of Chapter~4. When an older load stalls two hundred cycles on DRAM at the ROB head, dozens of younger four-cycle L1 hits complete early and wait behind it, sweeping out together in one six-wide retirement burst---blurring individual stalls into coarse group rates that VitaBeta unblurs via masked locality imputation and total-variation smoothing.}
+
+% -----------------------------------------------------------------------------
+% Module C6 (Q21c, Q25--Q28): Branch Prediction, MLP, Radix PTW & Prefetchers
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C6 (Q25--Q28): Branches, MLP, TLBs \& Prefetch}
+  {How do geometric-history branch predictors (\code{TAGE-SC-L}), speculative wrong-path cache effects, Memory-Level Parallelism (\code{MLP}), $4$-level \code{x86-64} radix page walks, and \code{SPP}/\code{Bingo}/\code{BERTI} prefetchers govern CPU stalls?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q26: \code{TAGE-SC-L} \& \code{GHR}} &
+      \code{BTB} predicts branch target \code{PC}; \code{TAGE-SC-L} / \code{Hashed Perceptron} predicts direction using geometric \code{GHR} lengths ($4,8,\dots,256$). &
+      Tagged geometric tables capture both tight inner-loop exits and long global correlations without destructive hash aliasing. &
+      \code{ChampSim} (\code{Hashed Perceptron + 4K BTB}) shows $<0.49\%$ branch drift across \code{VitaBeta} splices (Ch.~4). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q21c: Wrong-Path Cache} &
+      Before a mispredicted branch resolves, speculative wrong-path loads execute and fill \code{L1I}, \code{L1D}, \code{L2}, and \code{TLB} ways prior to squash. &
+      \textbf{Trap:} \code{ROB} squash restores \textit{architectural} state, NOT \textit{microarchitectural} cache/\code{TLB} tags (causing prefetching, pollution, or Spectre). &
+      Committed-trace \code{ChampSim} omits wrong-path pollution, motivating live \code{gem5} validation in Ch.~4. \\
+      \textbf{Q25: \code{MLP} vs.\ Chasing} &
+      \textbf{Memory-Level Parallelism (\code{MLP})} overlaps concurrent cache/\code{DRAM} misses across the $512$-\code{ROB} and $16$ \code{MSHR}s (vs.\ \code{ILP} on ALUs). &
+      Identical \code{MRC} miss rates yield $4$--$10\times$ \code{IPC} gaps: streaming overlaps $10$ misses ($20\text{c}$/miss), while pointer chasing serializes $\mathrm{MLP}=1$ ($200\text{c}$/miss)! &
+      Explains why functional \code{RD} alone cannot replace Stage~1 OoO \code{ROB} profiling in \code{VitaBeta} (Ch.~4). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q28: \code{TLB} \& Radix \code{PTW}} &
+      \code{DTLB}/\code{ITLB}+\code{STLB} cache \code{VA}$\to$\code{PA}; a $48$-bit \code{x86-64} $4\text{ KiB}$ \code{STLB} miss walks \code{CR3}$\to$\code{PML4}$\to$\code{PDPT}$\to$\code{PD}$\to$\code{PT} ($5$ levels in \code{LA57}). &
+      Up to \textbf{$4$ dependent memory reads} before the user load starts! Cloud \code{JVM}/\code{Node.js} and \code{mcf} thrash $4\text{ KiB}$ \code{STLB}s without huge pages. &
+      Explains \code{Server} $10\times$ \code{TLB}-miss sensitivity ($30.5\%$--$40.1\%$, yet $\le 4.00\%$ \code{IPC}) and $\rho \le 4\times$ rule (Ch.~4). \\
+      \textbf{Q27: \code{SPP}/\code{Bingo}/\code{BERTI}} &
+      \code{SPP} (\code{L2}) chains $12$-bit intra-page deltas; \code{Bingo} (\code{L2/LLC}) dual-indexes $2\text{ KiB}$ bitmaps (\code{PC+Addr}/\code{PC+Off}); \code{BERTI} (\code{L1D}) stamps \code{MSHR} cycles. &
+      \code{Bingo} commits footprints to \code{PHT} only on region eviction; \code{BERTI} filters out late deltas that miss demand timeliness. &
+      \code{VitaBeta} preserves exact ranking \textbf{\code{SPP} $>$ \code{Bingo} $>$ \code{BERTI}} ($\tau=1.00$, $1.06\%$ mean error at $10\times$, Ch.~4). \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {\code{MLP} separates streaming from pointer chasing ($10\times$ per-miss cost), and \code{VitaBeta} preserves \hl{\code{SPP} $>$ \code{Bingo} $>$ \code{BERTI} ($\tau=1.00$)}.}
+  {Control speculation, memory-level parallelism, virtual-memory translation, and hardware prefetching jointly determine whether cache misses actually stall an out-of-order CPU. At instruction fetch, the Branch Target Buffer predicts jump targets while TAGE-SC-L or Hashed Perceptron predictors index tagged tables using geometrically increasing Global History Register lengths. Although ROB squashing rolls back architectural registers cleanly on a misprediction, wrong-path loads issued before resolution still warm or pollute L1 caches and TLBs---a physical detail absent from committed traces that we cross-check via execution-driven gem5.\par\vspace{1.4mm}%
+  Once loads enter the memory hierarchy, Memory-Level Parallelism explains why two loops with identical miss-ratio curves can differ fourfold to tenfold in IPC: streaming an array overlaps ten concurrent misses across MSHRs at twenty amortized cycles per miss, whereas pointer chasing serializes dependent misses at MLP equals one. Worse, under 48-bit x86-64 4-kilobyte paging, an STLB miss triggers a four-level radix page-table walk from CR3 through PML4, PDPT, PD, and PT---up to four dependent memory reads before the user load even begins.\par\vspace{1.4mm}%
+  Hardware prefetchers hide regular patterns across tiers: SPP chains 12-bit intra-page path signatures at L2, Bingo dual-indexes 2-kilobyte spatial bitmaps under long PC-plus-address and short PC-plus-offset keys, and BERTI timestamps MSHR fill cycles for timely L1D deltas. In Chapter~4, Stage~1 ROB anchoring captures MLP while VitaBeta preserves exact SPP-over-Bingo-over-BERTI ranking with 1.06 percent mean error at tenfold pruning.}
+
+% -----------------------------------------------------------------------------
+% Module C7 (Q31--Q35, Q38): Cache Indexing, VIPT, Replacement, Sectors & MSHRs
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C7 (Q31--Q35, Q38): Indexing, Sectors \& MSHRs}
+  {How do the \code{4C}s of cache misses, \code{VIPT} set-associative indexing ($48\text{ KiB}$, $12$-way), scan-resistant replacement (\code{SRRIP} / GPU \code{.EF}), \code{128B}/$4\times\code{32B}$ sectored lines, and non-blocking \code{MSHR} coalescing govern modern caches?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q32: \code{3C}s + Coherence} &
+      \textbf{Compulsory} (cold first touch), \textbf{Capacity} (working set $>C$ in FA cache), \textbf{Conflict} ($>A$ lines hash to one set), and \textbf{Coherence} (invalidation). &
+      FA \code{Mattson}/\code{HOTL} curves measure Compulsory + Capacity; set Conflict needs Smith's projection; false sharing hits disjoint words of $1$ line. &
+      Separates \code{HOTL} capacity + Smith conflict projection (Ch.~5) from $4$-core \code{Ruby} coherence misses (Ch.~4). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q31, Q33: \code{VIPT} Indexing} &
+      Splits $64\text{b}$ address into \code{[Tag | s-bit Index | b-bit Offset]}; \textbf{\code{VIPT}} indexes \code{L1} SRAM via untranslated \code{VA[11:6]} in parallel with \code{TLB}. &
+      \textbf{Why Sunny Cove \code{L1D} is $48\text{ KiB}, 12$-way:} keeping $1\text{ way} = 64\times 64\text{B} = 4\text{ KiB}$ ($\le$ OS page) guarantees \code{VA[11:6]==PA[11:6]} ($0$ aliasing)! &
+      Explains Sunny Cove's $48\text{ KiB}, 12$-way \code{L1D} in Ch.~4 and \code{bits[6:5]} $32\text{B}$ sector selection in Ch.~5. \\
+      \textbf{Q38: \code{SRRIP} \& GPU \code{.EF}} &
+      Exact \code{LRU} tracks full stacks; \code{Tree-PLRU} uses $A-1$ bits; \code{SRRIP}/\code{DRRIP} uses $2$-bit RRPVs; GPU \code{SASS} emits \code{.CA}, \code{.EF}, and \code{.CS} hints. &
+      Pure \code{LRU} flushes hot data on streaming scans ($>C$); GPU \code{.EF} (\textit{Evict-First}) inserts streaming tensor tiles for early eviction. &
+      Modeling \code{.EF}/\code{.CS} hints cuts \code{GPUsim} \code{SM120} \code{L1} hit error from \textbf{$60.7\%$ to $1.7\%$} (Ch.~5). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q35: Sectored Cache} &
+      Attaches \textbf{four $32\text{B}$ data sectors ($4$ valid bits, $128\text{B}$ data)} to \textbf{one shared line tag + \code{LRU} state}, matching $32\text{B}$ \code{XBAR}/\code{GDDR} bursts. &
+      Unsectored $128\text{B}$ lines over-fetch $75\%$ unused bytes on sparse warps; flat $32\text{B}$ lines quadruple tag SRAM area; couples tag-sector eviction. &
+      Motivates Theorem~5.5.1 and \code{Sectored HOTL} ($0.34$--$0.44\text{ pp}$ $32\text{B}$ sector \code{MAE} across $625$ workloads, Ch.~5). \\
+      \textbf{Q34: \code{MSHR} Coalescing} &
+      Kroft (\code{ISCA '81}) \textbf{Miss Status Holding Registers} track in-flight missed addresses and waiting targets/warps for non-blocking \code{MLP}. &
+      Concurrent misses to a pending $64\text{B}$ line or $32\text{B}$ GPU sector \textbf{merge/coalesce} into one \code{MSHR} ($0$ duplicate \code{L2} traffic); full \code{MSHR}s stall. &
+      $4$-bit sector \code{MSHR} merging cuts \code{GPUsim} \code{L1} miss error from \textbf{$44.5\%$ to $1.5\%$} (Ch.~5). \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {\code{VIPT} bounds ways to $4\text{ KiB}$, while GPU $4$-bit sector \code{MSHR} merging and \code{.EF} hints cut \code{L1} error from \hl{$44.5\%$--$60.7\%$ to $\le 1.7\%$}.}
+  {Cache misses divide into four physical classes: compulsory cold touches, capacity overflows beyond total cache size, set-index hash conflicts, and multi-core coherence invalidations including false sharing. Hardware splits each address into tag, set index, and byte offset. To avoid adding TLB lookup latency onto every L1 load, Virtually Indexed Physically Tagged caches size each way at or below the 4-kilobyte OS page size so untranslated page-offset bits 11 down to 6 index all SRAM ways in parallel with TLB translation---which is exactly why Intel Sunny Cove scales L1D from 32 to 48 kilobytes by widening associativity from 8 to 12 ways rather than doubling sets.\par\vspace{1.4mm}%
+  Replacement policies and sectored lines target scan thrashing and bandwidth over-fetch. Because strict LRU flushes hot data whenever a streaming scan exceeds capacity, CPU LLCs use 2-bit SRRIP re-reference prediction while NVIDIA SASS instructions carry compiler-emitted Evict-First and Cache-Streaming hints. Simultaneously, GPUs pair one shared line tag with four 32-byte sector valid bits across a 128-byte cache line, matching 32-byte crossbar and GDDR bursts without quadrupling tag SRAM area.\par\vspace{1.4mm}%
+  Finally, Miss Status Holding Registers enable non-blocking hit-under-miss execution: concurrent misses to an already-pending line or 32-byte sector coalesce into the active MSHR entry, stalling fetch only when all MSHRs fill. In Chapter~5, modeling 4-bit sector MSHR merging and Evict-First hints cuts L1 error from 44.5 and 60.7 percent down to under 1.7 percent.}
+
+% -----------------------------------------------------------------------------
+% Module C8 (Q29, Q36--Q37, Q39--Q40): Writes, Inclusion, Coherence & DRAM
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C8 (Q29, Q36--Q40): Writes, Coherence \& DRAM}
+  {How do \code{Write-Allocate} (\code{RFO}) versus Jouppi's \code{Write-Validate}, cache inclusion (\code{Inclusive}/\code{NINE}/\code{Exclusive}), \code{MESI} directory coherence versus incoherent GPU \code{L1}s, and \code{DRAM} row-buffer physics shape memory traffic?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q36, Q37: \code{Write-Validate}} &
+      \code{Write-Allocate} (\code{RFO}) reads old \code{DRAM} lines on store misses; Jouppi \textbf{\code{Write-Validate}} (\code{ISCA '93}) allocates the \code{L2} tag with \textbf{$0$ \code{DRAM} read}! &
+      \textbf{Trap:} CPU \code{RFO} on write-only GPU output tiles ($C=A\cdot B$) triggers huge phantom \code{DRAM} reads! Scattered cold writes in \code{Tab-RD} also amplify \code{RFO}. &
+      Modeling \code{Write-Validate} in \code{GPUsim} \code{L2} drops store-miss \code{DRAM}-read error from \textbf{$84.2\%$ to $0.0\%$} (Ch.~5). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q39: Inclusion (\code{NINE})} &
+      \textbf{Strictly Inclusive} ($\mathrm{L1}\subseteq\mathrm{L2}$), \textbf{Strictly Exclusive} ($\mathrm{L1}\cap\mathrm{L2}=\emptyset$, victim swap), and \textbf{Non-Inclusive Non-Exclusive (\code{NINE})}. &
+      Strict inclusion simplifies snoop filtering, but \code{L2} evictions force \textbf{back-invalidations} into active \code{L1} ways and duplicate \code{L1} data. &
+      Both Sunny Cove \code{L2}/\code{L3} (Ch.~4) and NVIDIA \code{L1TEX}/\code{L2} (Ch.~5, \code{.EF}/\code{TMA} bypass) use \code{NINE}. \\
+      \textbf{Q29, Q37: \code{MESI} \& GPU \code{L2}} &
+      CPU \code{MESI}/\code{MOESI} tracks \code{M/O/E/S/I} via bus snooping ($2$--$4$ cores) or slice-distributed \code{LLC} \textbf{Directory} bitvectors (\code{gem5 Ruby}). &
+      $170$ GPU \code{SM}s omit hardware \code{L1TEX} \code{MESI} snooping; shared write-back \code{L2} is the coherence point (\code{MEMBAR.GL}, atomics, \code{.cg}). &
+      Explains $4$-core \code{Ruby} \code{MESI} \code{RFO} misses (\code{LU} $37.5\%$, Ch.~4) vs.\ incoherent \code{L1TEX} in \code{GPUsim} (Ch.~5). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q40a: \code{DRAM} Row Buffers} &
+      On-chip \code{6T} \code{SRAM} ($0.5$--$5\text{ ns}$) needs no refresh; \code{1T1C} \code{DRAM} activates a $2$--$8\text{ KiB}$ page into per-bank \code{SRAM} sense-amp \textbf{Row Buffers}. &
+      \textbf{Open-row hit} (\code{tCAS} $\sim 14\text{ ns}$) is $3$--$4\times$ faster than a \textbf{row-buffer conflict} (\code{tRP}$+$\code{tRCD}$+$\code{tCAS} $\sim 45$--$60\text{ ns}$) plus \code{tRFC} refresh. &
+      Modeled cycle-accurately via \code{Ramulator 2} (\code{FR-FCFS} bank FSMs) in Ch.~4 vs.\ pipe + BW ceiling in Ch.~5. \\
+      \textbf{Q40b: \code{DDR5}/\code{GDDR7}/\code{HBM3e}} &
+      \code{DDR5} uses narrow DIMM channels ($\sim 50$--$100\text{ GB/s/ch}$); \code{GDDR6X}/\code{GDDR7} uses \code{PAM4}/\code{PAM3} PCB ($1.79\text{ TB/s}$); \code{HBM3e} stacks dies on $2.5\text{D}$ interposers ($3.2$--$8\text{ TB/s}$). &
+      \code{GDDR} and \code{HBM} trade higher unloaded latency ($\sim 150$--$200\text{ ns}$) and $32\text{B}$ burst atoms for $10$--$40\times$ higher bandwidth than \code{DDR5}. &
+      Anchors \code{RTX 3090 Ti} (\code{GDDR6X}, $1.01\text{ TB/s}$) and \code{RTX 5090} (\code{GDDR7}, $1.79\text{ TB/s}$, $96\text{ MiB}$ \code{L2}) in Ch.~5. \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Jouppi's \code{Write-Validate} eliminates phantom GPU \code{DRAM} store-reads (\hl{$84.2\% \to 0.0\%$ error}), while \code{NINE} avoids \code{L1} back-invalidation.}
+  {Write allocation, hierarchy inclusion, coherence protocols, and DRAM bank physics dictate off-chip bandwidth efficiency. On a store miss, standard CPU write-allocate caches issue a Read-For-Ownership fetch from DRAM before modifying bytes---a disaster for write-only GPU output tensors. Instead, GPU write-back L2 caches use Jouppi's write-validate policy, allocating the line tag for the 128-byte block with zero DRAM read and marking only written 32-byte sectors valid and dirty. Across cache levels, modern Sunny Cove CPUs and NVIDIA GPUs adopt Non-Inclusive Non-Exclusive hierarchies so L2 capacity evictions never back-invalidate hot L1 ways.\par\vspace{1.4mm}%
+  For multi-core consistency, CPUs maintain private-L1 MESI or MOESI states, scaling beyond bus snooping via slice-distributed LLC directories like gem5 Ruby that send point-to-point invalidations to sharer bitvectors. Conversely, GPUs with up to 170 SMs omit private-L1 hardware coherence entirely; shared L2 acts as the device coherence point, coordinated explicitly through CUDA release-acquire atomics, L1-bypassing accesses, or MEMBAR fences.\par\vspace{1.4mm}%
+  Below LLC, 1T1C DRAM cells sense-amplify an entire 2-to-8-kilobyte page into a per-bank SRAM row buffer, where open-row CAS hits take roughly 14 nanoseconds while row-buffer conflicts pay tRP precharge plus tRCD activation near 50 nanoseconds. CPU DDR5 optimizes DIMM capacity, PAM3 GDDR7 reaches 1.79 terabytes per second on RTX 5090, and 2.5D-stacked HBM3e exceeds 3 terabytes per second---while modeling write-validate in Chapter~5 drops store-read DRAM error from 84.2 percent to zero.}
+
+% -----------------------------------------------------------------------------
+% Module C9 (Q41--Q45): SIMT Warps, Zero-Cycle Occupancy, SASS Stalls & Spills
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C9 (Q41--Q45): SIMT Warps, Occupancy \& Stalls}
+  {How does the \code{CUDA} hierarchy map onto \code{GPC/SM/SMSP} silicon, how do \code{SIMT} active masks and $256\text{ KiB}$ zero-overhead warp switching hide $500$-cycle \code{DRAM} latency without a \code{ROB}, and why is GPU \code{Local Memory} a classic trap?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q42: \code{CUDA} $\leftrightarrow$ Silicon} &
+      \code{Thread}$\to$\code{Warp(32)}$\to$\code{CTA}$\to$\code{Grid} maps onto \code{Lane}$\to$\code{SMSP}($4$/\code{SM}, \code{CGGTY})$\to$\code{SM} (via $4{:}1$ \code{MIO})$\to$\code{GPC}$\to$\code{XBAR}/\code{L2}. &
+      \code{CTA}s pin all-or-nothing to one \code{SM}; $4$ \code{SMSP} sub-cores own private \code{RF}/pipes ($\le 1\text{ inst/clk}$) and share \code{L1TEX}/\code{SMEM} via \code{MIO}. &
+      Exact \code{SMSP} + $4{:}1$ \code{MIO} + \code{XBAR} queuing topology of \code{GPUsim} (\code{GA102} $84\text{ SMs}$, \code{GB202} $170\text{ SMs}$, Ch.~5). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q41: \code{SIMT} \& \code{WARPSYNC}} &
+      Hardware groups $32$ scalar threads into a lockstep \code{Warp} under a $32$-bit active/predicate mask $\mathcal{A}_r \in \{0,1\}^{32}$ across branch divergence. &
+      Unlike CPU \code{SIMD} (\code{AVX-512} compiler-packed vectors), post-Volta (\code{SM70+}) tracks per-lane \code{PC}s and reconciles paths via \code{WARPSYNC}. &
+      Drives exact $32$-lane active-mask address coalescing ($b_r \in \{1..32\}$) and Theorem~5.5.2 in \code{GPUsim} (Ch.~5). \\
+      \textbf{Q43: $0\text{c}$ Switch vs.\ \code{SMT}} &
+      Each \code{SM} holds a \textbf{$256\text{ KiB}$ ($65{,}536 \times 32\text{b}$) live \code{SRAM} register file} keeping up to $48$ warps ($1{,}536$ threads) resident ($0$ \code{ROB}/\code{RAT}). &
+      \code{CGGTY} switches ready warps in \textbf{$0$ cycles} on any stall---until \code{SPMD} lockstep makes \textit{all} warps hit \code{DEPBAR}/\code{BAR.SYNC} ($78.5\%$--$80.7\%$ idle \code{SM} cycles)! &
+      Explains why GPUs omit \code{ROB}s and why next-event stall jumping yields $4.8\times$ algorithmic speedup (Ch.~5). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q44a: $23$-Bit \code{SASS} \& \code{DEPBAR}} &
+      Upper $23$-bit \code{SASS} header encodes a \textbf{$4$-bit static \code{Stall} ($0..15\text{c}$) + \code{Yield}} for fixed pipes, plus \textbf{$6$ barriers (\code{B0..B5})} (\code{WrBar}/\code{RdBar} + \code{WaitMask}). &
+      Replaces $12{,}240$-bit dynamic register busy tables; warps issue past loads and stall \textit{only} when \code{WaitMask} or \code{DEPBAR.LE} checks \code{B0..B5}. &
+      Enables exact algebraic readiness $\tau_{\mathrm{ready}}$ ($0.00\%$ intra-\code{SM} jump drift, Proposition~1, Ch.~5). \\
+      \textbf{Q45 (+ Q8): \code{II}/$L$ \& \code{Local}} &
+      Latency $L$ ($4\text{c}$ \code{FMA}) is end-to-end delay; \code{II} ($1$--$2\text{c}$) is issue spacing. \textbf{\code{Local Memory}} (\code{STL}/\code{LDL} spills) lives in \textbf{off-chip \code{DRAM}}! &
+      \textbf{Trap:} \textit{``Local''} means private per-thread scope, NOT on-chip \code{SRAM}! Spills interleave $\text{tid}\times 4\text{B}$ into $128\text{B}$ \code{L1}/\code{L2}/\code{DRAM} lines, unlike \code{SMEM} ($20$--$29\text{c}$). &
+      Proves why native \code{SASS} \code{LDL}/\code{STL} spill capture (\code{NVBit}) is essential over virtual \code{PTX} (Ch.~5). \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {A $256\text{ KiB}$ live register file hides latency via $0\text{c}$ warp switches, while $23$-bit \code{SASS} scoreboards yield \hl{$0.00\%$ intra-\code{SM} jump drift}.}
+  {In CUDA's execution hierarchy, scalar threads group into 32-lane warps, Cooperative Thread Arrays, GPC thread-block clusters, and kernel grids. Physically, each CTA dispatches all-or-nothing onto one Streaming Multiprocessor split into four SMSP sub-cores that pin warps modulo four under greedy-then-youngest scheduling, while funneling shared and global memory requests through a four-to-one MIO crossbar into L1TEX and shared memory. Unlike CPU SIMD where software explicitly packs vector registers, GPU SIMT executes scalar C++ code under a 32-bit active mask with post-Volta per-lane program counters and explicit WARPSYNC reconvergence barriers.\par\vspace{1.4mm}%
+  Instead of spending silicon area on branch speculation, register renaming, or a 512-entry ROB, each SM keeps up to 48 warps live inside a 256-kilobyte SRAM register file, switching ready warps in zero clock cycles whenever a dependency stalls. Post-Volta 23-bit SASS control headers guard fixed-latency arithmetic pipes with 4-bit static stall counts---cleanly separating pipeline latency $L$ from initiation interval II---while tracking variable-latency L1, shared-memory, and async-copy pipes via six per-warp DEPBAR scoreboard counters B0 through B5.\par\vspace{1.4mm}%
+  Examiners also love testing GPU Local Memory: ``local'' denotes private per-thread scope, not on-chip SRAM---when register pressure spills via LDL and STL, data lands in off-chip DRAM cached by L1 and L2, unlike fast 32-bank on-chip Shared Memory. In Chapter~5, exact 23-bit SASS scoreboard algebra plus 78.5-to-80.7 percent SPMD stall skipping gives GPUsim zero local jump drift.}
+
+% -----------------------------------------------------------------------------
+% Module C10 (Q44b, Q46--Q50): GPU Banking, Swizzling, TMA & Tensor Cores
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C10 (Q46--Q50): Banking, TMA \& Tensor Cores}
+  {How do $2$-bank register files with \code{.reuse} caching, $32$-bank $\mathbb{F}_2$ \code{XOR} \code{SMEM} swizzling, unified \code{L1TEX} fences (\code{BAR.SYNC} vs.\ \code{MEMBAR.GL}), async \code{LDGSTS} versus \code{TMA}, and Tensor Cores work together?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q44b: $2$-Bank \code{RRF} \& \code{RFC}} &
+      Post-Volta replaces $16$-bank dynamic Operand Collectors (\code{OCU}s) with an even/odd \textbf{$2$-bank \code{RRF}} + \textbf{$4$-slot compiler \code{.reuse} \code{RFC}} + \code{URF}. &
+      Same-parity source reads (\code{R2, R4}) stall $1\text{c}$ on a $2$-bank conflict unless cushioned by $0$-cycle \code{ptxas} \code{.reuse} \code{RFC} hits. &
+      Modeled per-\code{SMSP} in \code{GPUsim} without legacy \code{GPGPU-Sim} \code{OCU} distortion (Ch.~5). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q46: \code{SMEM} \& $\mathbb{F}_2$ Swizzle} &
+      \code{SMEM} ($32\times 4\text{B}$ banks) serializes distinct-word collisions but \textbf{broadcasts identical $4\text{B}$ reads in $1\text{c}$}; \code{CuTe} applies $\text{col}' = \text{col} \oplus \text{row}$ over $\mathbb{F}_2$. &
+      Classic $+1$ padding (\code{tile[32][33]}) wastes \code{SRAM} and \textbf{breaks $16\text{B}$/$128\text{B}$ alignment} for \code{LDSM.M88.4}, \code{LDG.128}, and \code{TMA}! &
+      Exact $32$-lane \code{SMEM} wavefront modeling cuts \code{GPUsim} bank-conflict error from \textbf{$90.35\%$ to $2.18\%$} (Ch.~5). \\
+      \textbf{Q38/Q50: \code{L1TEX} \& Fences} &
+      $128\text{ KiB}$ \code{SRAM} carves dynamically between \code{SMEM} and sectored \code{L1D} (\code{.CA}/\code{.EF}/\code{.CS}); \textbf{\code{BAR.SYNC}} vs.\ \textbf{\code{MEMBAR.GL}}. &
+      \textbf{Trap:} \code{BAR.SYNC} halts all \code{CTA} warps + fences \code{CTA}; \code{MEMBAR.GL} is \textbf{strictly a non-blocking device ordering fence}---no warp waits! &
+      Governs \code{GPUsim} \code{BAR.SYNC} join horizons vs.\ \code{MEMBAR} and shows why warp sampling deadlocks \code{BAR.SYNC} (Ch.~5). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q48: \code{LDGSTS} vs.\ \code{TMA}} &
+      \code{LDG}$\to$\code{STS} burns registers; Ampere \textbf{\code{LDGSTS}} (\code{cp.async}) streams \code{L2}$\to$\code{SMEM} via \code{DEPBAR.LE}; Hopper/Blackwell \textbf{\code{TMA}} (\code{UTMALDG}) is hardware \code{DMA}. &
+      \code{LDGSTS} needs $32$-lane address math; \textbf{\code{TMA} issues from $1$ elected thread} via \code{CUtensorMap} + hardware swizzle + \textbf{\code{mbarrier} \code{tx\_bytes}}. &
+      \code{GPUsim} natively models both Ampere \code{LDGSTS} and Blackwell \code{SM120} \code{UTMALDG} + \code{mbarrier} (Ch.~5). \\
+      \textbf{Q47, Q49: Tensor \& \code{LLM}} &
+      \code{HMMA} (warp) and datacenter \code{WGMMA}+\code{DSMEM} ($30$--$60\text{c}$) run matrix tiles across \code{FP16} ($5\text{e}10\text{m}$), \code{BF16} ($8\text{e}7\text{m}$ = \code{FP32} range!), \code{TF32}, \code{FP8}, \code{NVFP4}. &
+      \code{FP16} overflows $>65{,}504$ unlike \code{BF16}; \code{FlashAttention} tiles $Q,K,V$ in \code{SMEM} ($0$ $\mathcal{O}(N^2)$ \code{HBM}); \code{FlashInfer} pages \code{KV}-caches. &
+      Evaluates \code{CUTLASS 3.x}, \code{FP8}/\code{NVFP4} \code{GEMM}s, \code{FlashInfer}, and \code{SOL-ExecBench} across $625$ workloads (Ch.~5). \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {$\mathbb{F}_2$ \code{XOR} swizzling preserves $128\text{B}$ \code{TMA} alignment (cutting conflict error \hl{$90.35\% \to 2.18\%$}), while \code{MEMBAR.GL} fences without halting warps.}
+  {Modern GPU memory and tensor pipelines pair compact hardware datapaths with explicit compiler orchestration. Inside each SMSP, Volta-and-later GPUs replace power-hungry 16-bank operand collectors with an even-odd two-bank register file cushioned by a four-slot compiler-managed reuse cache. In 32-bank Shared Memory, multiple lanes reading the exact same four-byte address finish in one cycle via hardware broadcast, whereas distinct words in the same bank serialize. Rather than classic plus-one column padding---which breaks the 16-byte and 128-byte alignment required by matrix loads and TMA---CuTe applies invertible GF(2) XOR swizzling to eliminate bank conflicts with zero wasted bytes.\par\vspace{1.4mm}%
+  Shared Memory and sectored L1TEX carve dynamically out of one unified 128-kilobyte SRAM macro steered by cache-all, evict-first, and streaming hints. Examiners frequently test fence semantics and async DMA: BAR.SYNC halts every warp in a CTA, whereas MEMBAR.GL is strictly a non-blocking device-scope memory-ordering fence. Meanwhile, Ampere's LDGSTS bypasses staging registers via per-warp DEPBAR counters, and Hopper-to-Blackwell TMA offloads multi-dimensional swizzled tile copies to a single elected thread synchronized on shared mbarrier byte counters.\par\vspace{1.4mm}%
+  Finally, Tensor Cores execute warp or warpgroup matrix tiles across BF16---sharing FP32's full 8-bit exponent range---TF32, FP8, and Blackwell NVFP4, powering CUTLASS, FlashAttention's online-softmax SRAM tiling, and FlashInfer's paged KV-caches, where Chapter~5 cuts shared-memory conflict error from 90.35 to 2.18 percent.}
+
+% -----------------------------------------------------------------------------
+% Module C11 (Q51--Q55a): Stack Inclusion, RD vs. RT & Footprint Slope
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C11 (Q51--Q55): Stack Inclusion, RD/RT \& Slope}
+  {Why does Mattson's Stack Inclusion guarantee monotone \code{MRC}s immune to Belady's Anomaly, how does $\mathcal{O}(\log M)$ Reuse Distance differ from $\mathcal{O}(1)$ Reuse Time (avoiding the $K\times$ strawman), and how does Denning's slope $\Delta fp(w)$ work?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q51: Temporal vs.\ Spatial} &
+      \textbf{Temporal}: re-referencing the \textit{exact same} block soon (\code{LRU} retention, \code{.reuse} \code{RFC}). \textbf{Spatial}: referencing \textit{nearby} bytes ($64\text{B}$/$128\text{B}$ lines, $32\text{B}$ sectors, \code{Bingo}, row buffers). &
+      Conflating word-level temporal reuse with block-level spatial coalescing breaks cache models whenever line or sector sizes change. &
+      Explains why Ch.~3 tracks $64\text{B}$ block \code{RD}, Ch.~4 fuses \code{RD}+stride/offset, and Ch.~5 couples $128\text{B}$+$32\text{B}$ sectors. \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q52a, Q53: Inclusion \& Belady} &
+      Policies satisfying \textbf{Stack Inclusion} ($S_t(C_1) \subseteq S_t(C_2)\;\forall C_1 < C_2$, e.g., FA \code{LRU}, \code{LFU}, \code{MIN}) evaluate \textit{all} capacities $C$ in $1$ pass: hit $\iff \mathrm{RD}_t < C$. &
+      \code{FIFO} violates inclusion and suffers \textbf{Belady's Anomaly} ($3\text{ frames}\to 9\text{ faults}$ vs.\ $4\to 10$!); FA \code{LRU} \code{MRC}s are strictly non-increasing. &
+      Mathematical bedrock of single-pass \code{MRC} profiling and \code{Tab-RD}'s $64$-slot \code{LRU} stack (Chs.~3--5). \\
+      \textbf{Q54: \code{RD} vs.\ \code{RT} Complexity} &
+      On \code{A, B, B, B, A}: \textbf{Reuse Time (\code{RT})} counts \textit{all} intervening accesses ($\mathrm{RT}=3$, $\mathcal{O}(1)$ hash); \textbf{Reuse Distance (\code{RD})} counts \textit{distinct} blocks ($\mathrm{RD}=1$, $\mathcal{O}(\log M)$ Olken/Fenwick tree). &
+      \textbf{Trap:} Never claim a $K\times$ ($21\times$) speedup over $K$ separate \code{LRU} runs---Mattson's $1$-pass tree \textit{already} gets all $K$ points! True gain is $\mathcal{O}(1)$ \code{HOTL} vs.\ $\mathcal{O}(\log M)$ tree ($10$--$20\times$). &
+      \code{GPUsim} benchmarks $\mathcal{O}(1)$ \code{Sectored HOTL} ($+2\%$ overhead) strictly against $1$-pass Fenwick \code{LRU} and \code{Warp-Tick} (Ch.~5). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q55a: Footprint \& Slope} &
+      Sliding-window footprint $fp(w)$ is the average number of \textit{distinct} blocks in a length-$w$ window; discrete forward slope $\Delta fp(w) = fp(w+1)-fp(w)$. &
+      Extending a window by $1$ reference adds a new distinct block iff untouched in the prior $w$ steps: \textbf{$\Delta fp(w) \approx P(\mathrm{RT} > w)$} (plus prefix/suffix boundary terms). &
+      Bridges $\mathcal{O}(1)$ reuse-time histograms directly to analytical \code{MRC}s without an $\mathcal{O}(\log M)$ search tree (Ch.~5). \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Mattson inclusion eliminates Belady's anomaly in $1$ pass, while Denning's slope $\Delta fp(w)=P(\mathrm{RT}>w)$ cuts \hl{$\mathcal{O}(\log M)$ trees to $\mathcal{O}(1)$}.}
+  {Quantitative locality theory separates temporal locality---revisiting the exact same block---from spatial locality across neighboring bytes inside a cache line, sector, or DRAM row buffer. In 1970, Mattson proved that any replacement policy obeying stack inclusion, where the resident set at capacity $C_1$ is guaranteed to be a subset of capacity $C_2$, evaluates every cache capacity in a single pass: under fully associative LRU, an access hits if and only if its stack reuse distance is strictly less than $C$, making LRU mathematically immune to FIFO's Belady's anomaly.\par\vspace{1.4mm}%
+  Examiners closely probe the algorithmic gap between reuse distance and reuse time on a sequence like A, B, B, B, A. Reuse time counts all three intervening references in $\mathcal{O}(1)$ time via one hash-table lookup, whereas reuse distance deduplicates the repeated B's to return RD equals one, requiring an $\mathcal{O}(\log M)$ Olken or Fenwick tree. Crucially, because a single Fenwick tree pass already yields an entire 21-capacity LRU miss-ratio curve, claiming a 21-fold speedup over 21 separate LRU runs is a strawman; true algorithmic gain compares $\mathcal{O}(1)$ histogram updates against $\mathcal{O}(\log M)$ tree maintenance, which is ten to twenty times slower.\par\vspace{1.4mm}%
+  Denning's sliding-window footprint $fp(w)$ provides that $\mathcal{O}(1)$ bridge: extending a window of length $w$ by one reference adds a distinct block with probability $P(\mathrm{RT} > w)$, equating footprint slope directly to miss ratio---which Chapter~5 generalizes to coalesced GPU warp bursts.}
+
+% -----------------------------------------------------------------------------
+% Module C12 (Q52b, Q55b--Q56, Q32b): HOTL Inversion, Sectored RD & Set Conflict
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C12 (Q52, Q55--Q56): HOTL, Sectored RD \& Sets}
+  {How does \code{HOTL} invert concave window footprint $fp(w) = c$, why does multi-granularity \code{HRD} fail on sectored GPU caches (\code{Theorem 5.5.1}), and how does Smith's projection map fully associative \code{MRC}s onto $A$-way set-associative caches?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q55b: \code{HOTL} Fill-Time $vt(c)$} &
+      Defines \textbf{fill time} $vt(c) = fp^{-1}(c)$ as the window length containing $c$ distinct blocks on average, estimating $\widehat{\mathrm{MR}}(c) = P(\mathrm{RT} > vt(c))$ in $\mathcal{O}(1)$ per access. &
+      Requires unit clock slope $fp(1)=1$; naive GPU warp ticks ($\Delta t=1$ when $b_r=1..32$ lines/warp) break $fp(1)=1$ and shift \code{MRC} knees by \textbf{$15.7$--$19.6\text{ pp}$}! &
+      \code{GPUsim} advances coalesced volume clock $V_t = V_{t-1} + b_t$ ($20\text{B}$/line shadow state, $<2\text{ s}$ online, Ch.~5). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q56: Concavity \& Jensen} &
+      Under boundary-completed \code{Xiang-HOTL} accounting ($N = m + \sum h$), $\Delta^2 fp(w) = -P(\mathrm{RT}=w) \le 0$, so $fp(w)$ is \textbf{concave} with a unique root for $c < m$. &
+      Finite traces need prefix/suffix boundary terms (tiny $9$-step traces can show endpoint kinks); \textbf{Jensen's Inequality} ($\mathbb{E}[fp(W)] \le fp(\mathbb{E}[W])$) bounds multi-phase pooling bias. &
+      Explains why pooled \code{Sectored HOTL} stays within \textbf{$0.41$--$0.44\text{ pp}$} \code{MAE} across $23{,}950$ GPU launches (Ch.~5). \\
+      \textbf{Q52b: \code{HRD} vs.\ Thm.\ 5.5.1} &
+      \code{HRD} (\code{HPCA '17}) tracks marginal $(\mathrm{RD}_{32\mathrm{B}}, \mathrm{RD}_{128\mathrm{B}})$; \textbf{Theorem~5.5.1} proves coupled bottleneck $rd_{\mathrm{sec}}(\ell,s,\tau) = \max_{1\le k\le p} rd_{\mathrm{line}}(\ell,\tau_k)$. &
+      \textbf{Counterexample} $\langle A_0,B_0,C_0,A_2,A_0\rangle$ at $c=2$: $C_0$ evicts tag $A$, $A_2$ reloads \textit{only} sector~$2$; marginal $\mathrm{RD}_{128\mathrm{B}}=0<2$ and $\mathrm{RD}_{32\mathrm{B}}=3<8$ both say \textbf{HIT}, yet HW \textbf{MISSES} on $A_0$! &
+      Verified with \textbf{$0$ violations} across $49.9\text{M}$ GPU sector accesses in Ch.~5; \code{Tab-RD} also beats \code{HRD} $6.2\times$ in Ch.~3. \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q32b: Smith Set Projection} &
+      Maps fully associative stack-depth probabilities onto an $S$-set, $A$-way cache via binomial (\code{Smith '78}) or Poisson set-arrival weighting $P(\ge A \text{ prior blocks hit same set})$. &
+      Pure fully associative \code{MRC}s omit set-index conflict misses ($3$rd~\code{C}), under-predicting misses on low-associativity caches without set projection. &
+      Projects \code{GPUsim}'s single-pass \code{HOTL} curves onto $A$-way set-associative \code{L1TEX}/\code{L2} sweeps (Ch.~5, pp.~29, 32). \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Coalesced volume $V_t$ restores $fp(1)=1$, while Theorem~5.5.1 solves coupled tag-sector eviction with \hl{$0$ violations across $49.9\text{M}$ accesses}.}
+  {Xiang's Higher-Order Theory of Locality computes miss-ratio curves in $\mathcal{O}(1)$ time per access by inverting Denning's window footprint. Because reuse-time probabilities are non-negative, the second difference $\Delta^2 fp(w)$ equals $-P(\mathrm{RT} = w)$ once finite-trace prefix and suffix boundary terms are included, making $fp(w)$ monotonically increasing and concave. Solving $fp(w) = c$ therefore yields a unique fill time $vt(c)$, and the estimated miss ratio is $P(\mathrm{RT} > vt(c))$, with Jensen's inequality bounding the sub-half-percentage-point pooling gap across multi-phase GPU kernels---provided logical time advances by coalesced cache-line volume rather than naive warp ticks.\par\vspace{1.4mm}%
+  On sectored GPUs, however, classical multi-granularity Hierarchical Reuse Distance fails fundamentally. Take trace $A_0, B_0, C_0, A_2, A_0$ with two 128-byte-line tags: $C_0$ evicts tag $A$, and sibling reference $A_2$ re-allocates tag $A$ with only sector~2 valid, leaving sector~0 invalid. On the final $A_0$ access, marginal 128-byte reuse distance is zero and 32-byte reuse distance is three---both predicting hits---yet hardware misses. Theorem~5.5.1 proves exact sector survival requires the maximum 128-byte-line parent-tag reuse distance across all intermediate sibling sub-intervals to remain below $c$.\par\vspace{1.4mm}%
+  Finally, projecting stack-depth distributions through Smith's binomial or Poisson set-arrival kernel incorporates set-associative conflict misses alongside capacity misses, achieving 0.34-to-0.84 percentage-point MRC MAE across all 625 GPU workloads in Chapter~5.}
+
+% -----------------------------------------------------------------------------
+% Module C13 (Q57--Q60): Causal GPT-2 Synthesis, Tokenization & Masked Imputation
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C13 (Q57--Q60): Causal GPT-2 vs.\ Imputation}
+  {Why does \code{Tab-RD} use a causal \code{GPT-2} decoder (over \code{CTGAN}/\code{TVAE}) while \code{VitaBeta} uses a bidirectional masked encoder (\code{ImputeFormer} with $\mathcal{O}(WK)$ Router Attention), and how do tokenization and exposure bias affect traces?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q57a, Q59: \code{GPT-2} vs.\ \code{GAN}} &
+      \code{GPT-2} uses a lower-triangular causal mask to factorize $p(x_{1:T}) = \prod_t p(x_t \mid x_{<t})$; tabular \code{CTGAN}/\code{TVAE} sample rows \textbf{independently (\code{i.i.d.})}. &
+      \code{i.i.d.} \code{GAN}/\code{VAE} sampling destroys multi-row loop correlations ($A\to B\to C\to A$); Gumbel-Softmax and Gaussian latents blur $64\text{B}$ block boundaries. &
+      Motivates multi-row autoregressive \code{REaLTabFormer} ($6$-layer \code{GPT-2}) for IP-safe synthesis in \code{Tab-RD} (Ch.~3). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q60: Exposure Bias} &
+      Minimizes $-\frac{1}{T}\sum_t \log p_\theta(y_t^* \mid y_{<t}^*)$ ($\text{Perplexity}=e^{\mathcal{L}}$) under \textbf{Teacher Forcing} (clean prefixes $y_{<t}^*$ at train vs.\ noisy $\hat{y}_{<t}$ at test). &
+      \textbf{Exposure bias:} in \code{(Op, Addr, Size, PC, RD)}, noisy out-of-distribution \code{Addr} digits on \code{deepsjeng}'s $+4\text{B}$ sweep corrupt $P(\mathrm{RD}\mid\dots)$ ($0.879$ miss rate)! &
+      Diagnoses \code{631.deepsjeng\_s} and motivates ordering \code{RD} \textit{before} \code{Addr} (\code{Op, Size, PC, RD}, Ch.~3 p.~63). \\
+      \textbf{Byte \& Token Granularity} &
+      Decimal digit tokenization ($28 \to 22$ tokens/row after dropping $8$-digit \code{IC}): uniform cross-entropy weights every digit ($10^9$ vs.\ $10^0$) equally. &
+      Decimal hundreds ($10^2 \equiv 36 \bmod 64$) split $64\text{B}$ lines, AND \textbf{any $1$-digit flip in upper \code{Block\_ID} tokens} jumps to a wrong block ($1024$ tokens $\approx 46$ rows)! &
+      Proves why even hex/\code{(Block\_ID, Offset)} fails without an \code{LRU} stack; dropping \code{IC} cuts train time $15\%$ (Ch.~3). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q57b, Q58: \code{ImputeFormer}} &
+      When all $W=512$ instructions are \textit{already observed}, bidirectional masked encoders use \textbf{past + future} context; $K \ll W$ routers cut $\mathcal{O}(W^2)$ to \textbf{$\mathcal{O}(WK)$}. &
+      Causal forecasting misses post-stall \code{ROB} recovery; fixed-kernel \code{1D-CNN}s (\code{ModernTCN}) smear sharp cliffs ($4.55\%$--$5.45\%$ miss error vs.\ $1.88\%$--$2.10\%$). &
+      Powers \code{VitaBeta} Stage~2a ($0.50\text{ h}$ RTX~4090 inference across $500\text{M}$-inst slices, Ch.~4). \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Unobserved IP-safe generation needs causal \code{GPT-2}, whereas observed-trace stall disaggregation favors bidirectional \hl{$\mathcal{O}(WK)$ \code{ImputeFormer}}.}
+  {Chapters~3 and~4 deploy opposite Transformer architectures because their observability constraints are exact inverses. In Chapter~3's Tab-RD, proprietary traces cannot cross an IP boundary, so synthesis must generate brand-new rows sequentially from scratch using a causal lower-triangular GPT-2 decoder---whereas tabular GANs and VAEs like CTGAN and TVAE draw rows independently and destroy multi-step loop locality. Conversely, in Chapter~4's VitaBeta, the entire 512-instruction trace window is already observed in-house, making a bidirectional masked encoder strictly superior by conditioning on both past and future locality context while ImputeFormer's learnable router bank reduces quadratic $\mathcal{O}(W^2)$ self-attention to linear $\mathcal{O}(W K)$ complexity.\par\vspace{1.4mm}%
+  Tokenizing raw memory addresses under uniform cross-entropy exposes three structural pitfalls. First, base-ten digits straddle 64-byte boundaries, and uniform token cross-entropy penalizes a harmless one-byte offset jitter identically to a high-order block-digit flip that fabricates a false cache miss---so even hexadecimal block-offset splitting fails without a stack. Second, a 1024-token GPT-2 context spans only about 46 rows, far shorter than real reuse intervals.\par\vspace{1.4mm}%
+  Third, teacher forcing induces train-test exposure bias whenever reuse distance sits after raw address tokens: on deepsjeng's monotonic sweep, noisy sampled addresses push GPT-2 out of distribution, explaining its 0.879 outlier and motivating RD-before-address column ordering alongside dropping cumulative IC tokens.}
+
+% -----------------------------------------------------------------------------
+% Module C14 (Q61--Q62, Q65a): Z-Score Transfer, Neuro-Symbolic Stack & Surrogates
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C14 (Q61--Q62): Z-Score, Stack \& Surrogates}
+  {How do within-trace \code{z}-score normalization, $15\%$ \code{SSL} masking, and Huber loss enable single-trace (\code{bfs-10}) zero-shot transfer, how does \code{Tab-RD}'s hybrid $64$-slot \code{LRU} stack work, and how does pruning differ from \code{Concorde} surrogates?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q61, Q65a: \code{bfs-10} Zero-Shot} &
+      Combines $15\%$ masked-feature \code{SSL} ($\mathcal{L}_{\mathrm{FR}}+\mathcal{L}_{\mathrm{MI}}$), within-trace \code{z}-scoring $\tilde{r}_k = (r_k-\mu_r)/(\sigma_r+\varepsilon)$, $4\text{-D}$ hashed \code{PC}s, and $\log_2(1+\mathrm{RD})$. &
+      Without \code{z}-scoring, \code{mcf} ($0.35\text{ IPC}$) and \code{x264} ($3.55\text{ IPC}$) sit $10\times$ apart; \textbf{zero-shot} freezes $\theta^*$ ($0$ grad steps) vs.\ per-trace \textbf{fine-tuning} ($2.4\text{ h}$ in \code{Tab-RD}). &
+      One \code{ImputeFormer} trained on \code{GAP bfs-10} transfers across all $126$ CPU traces ($0.24\text{ pp}$ seed spread, Ch.~4). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q62: Huber Supervision} &
+      Aggregate \code{ROB} group loss $\mathcal{L}_{\mathrm{AC}}$ uses Huber $\ell_\delta(e)$: quadratic $\frac{1}{2}e^2$ for $|e|\le \delta$ and linear $\delta(|e|-\frac{1}{2}\delta)$ for $|e|>\delta$. &
+      Quadratic $L_2$ (\code{MSE}) lets rare $500\text{c}$ \code{DRAM} row-conflict spikes hijack gradients; pure $L_1$ (\code{MAE}) has a non-smooth $\pm 1$ subgradient jump at $e=0$. &
+      Stabilizes \code{ROB} retire-group stall disaggregation alongside $\lambda_{\mathrm{TV}}\mathcal{L}_{\mathrm{TV}}$ smoothness in \code{VitaBeta} (Ch.~4). \\
+      \textbf{Hybrid \code{GPT-2} + $64$-\code{LRU}} &
+      \code{GPT-2} predicts stack depth $\widehat{\mathrm{RD}}_t \in \{1..64, >64/\infty\}$ from \code{(Op, Size, PC)}; an external \textbf{$64$-slot \code{LRU} stack} emits \code{Stack[RD]} on \textbf{$94.7\%$} of reuses. &
+      Pure \code{GPT-2} (\code{Tab-Base} $0.566$) scrambles block IDs and forgets past $\sim 46$ rows; marginal histograms (\code{HRD} $0.123$ \code{MAE}) miss sequential \code{(Op, Size, PC)} context. &
+      Cuts $128\text{B}$--$2\text{KB}$ \code{L1} miss-ratio \code{MAE} \textbf{$6.2\times$ vs.\ \code{HRD}} ($0.020$ vs.\ $0.123$) and \textbf{$6.8\times$ vs.\ \code{STM}} (Ch.~3). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Surrogates vs.\ Pruning} &
+      Black-box surrogates (\code{Ithemal}, \code{SimNet}, \code{Concorde} \code{ASPLOS '25}) regress scalar \code{CPI}/throughput directly from basic blocks or fixed CDF knobs. &
+      Scalar \code{CPI} regressors cost $10^3+$ core-hours to train and \textbf{cannot test newly written C++/\code{RTL} prefetcher state machines} (\code{SPP}/\code{Bingo}/\code{BERTI}) or \code{TLB}s! &
+      \code{VitaBeta} compresses the \textit{simulator input trace} so the \textbf{unmodified simulator} runs $9.23$--$23.9\times$ faster (Ch.~4). \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Within-trace \code{z}-scoring enables $1$-trace (\code{bfs-10}) zero-shot transfer across $126$ traces, while \code{GPT-2}+$64$-\code{LRU} cuts small-\code{L1} \code{MAE} \hl{$6.2\times$ vs.\ \code{HRD}}.}
+  {Coupling neural sequence models with exact physical invariants solves both zero-shot cross-program transfer and long-horizon cache block identity. In Chapter~4, pre-training ImputeFormer on one irregular graph trace, bfs-10, generalizes zero-shot across all 126 SPEC, GAP, and cloud server benchmarks within a 0.24 percentage-point IPC spread across pre-training seeds. Transfer succeeds because within-trace z-scoring removes tenfold absolute IPC differences between pointer chasing and vector loops, 4-D PC hashing prevents virtual-address memorization, 15 percent self-supervised feature masking regularizes locality representations, and Huber loss caps extreme 500-cycle DRAM row-conflict gradients without $L_1$'s non-smooth kink at zero.\par\vspace{1.4mm}%
+  In Chapter~3's Tab-RD, neuro-symbolic generation divides labor cleanly between causal GPT-2 and Mattson's 1970 stack algorithm: GPT-2 conditions on multi-row \code{(Op, Size, PC)} trajectories to predict discrete stack depth, while a persistent 64-slot LRU stack deterministically emits the exact cached 64-byte block on 94.7 percent of finite reuses across arbitrarily long reuse intervals---cutting small-L1 miss-ratio MAE 6.2-fold over HRD and 6.8-fold over STM.\par\vspace{1.4mm}%
+  Finally, unlike ML throughput surrogates such as Ithemal, SimNet, and Concorde---which regress scalar CPI for fixed parameterized knobs and cannot test brand-new C++ prefetcher state machines like SPP, Bingo, or BERTI---VitaBeta compresses the trace itself so the unmodified cycle-level simulator executes nine to twenty-four times faster.}
+
+% -----------------------------------------------------------------------------
+% Module C15 (Q63--Q65b): Convex 1D-TV, AR(1)-PELT & ScaleAndMerge Bisection
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C15 (Q63--Q65): 1D-TV, PELT \& ScaleAndMerge}
+  {Why does convex \code{1D} Total-Variation (\code{Condat}) preserve sharp phase cliffs where moving averages blur them, how does \code{AR(1)-PELT} find exact change points in expected $\mathcal{O}(L)$ time, and how does \code{ScaleAndMerge} bisect budgets?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q63: \code{1D-TV} vs.\ Moving Avg} &
+      Minimizes $\frac{1}{2}\|s-\tilde{r}\|_2^2 + \lambda_{\mathrm{TV}}\sum_t |s_t-s_{t-1}|$, solved \textbf{exactly in non-iterative $\mathcal{O}(L)$ CPU time} by \textbf{Condat's ($2013$) taut-string solver}. &
+      Quadratic $L_2$ roughness $\sum(s_t-s_{t-1})^2$ penalizes one $1.0$ cliff \textbf{$10\times$ harder} than ten $0.1$ ramps ($1.0$ vs.\ $0.10$), blurring edges; $L_1$ \code{TV} keeps sharp plateaus! &
+      Powers GPU-free \code{VitaBeta} (\code{CPU-Only}): \textbf{$2.78\%$} $4\times$ no-prefetch \code{IPC} error with \textbf{$0.00\text{ h}$ GPU} (Ch.~4, p.~84). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q64a: \code{PELT} Exact Pruning} &
+      Minimizes $\sum_j \mathcal{C}(\tau_j{:}\tau_{j+1}) + \beta m$ over $L=5\times 10^8$ points; Killick's \textbf{\code{PELT}} (\code{JASA '12}) permanently prunes $\tau$ if $F(\tau)+\mathcal{C}(\tau{:}t)+K \ge F(t)$. &
+      Naive \code{DP} is $\mathcal{O}(L^2)$ (infeasible at $5\times 10^8$); \code{PELT} finds the \textbf{exact global \code{DP} optimum} in \textbf{expected $\mathcal{O}(L)$ time} under positive cut density. &
+      Isolates global phase shifts across $500\text{M}$-inst slices via $5$ $\mathcal{O}(1)$ prefix sums (Ch.~4, p.~85). \\
+      \textbf{Q64b: \code{AR(1)} \& \code{BIC} Penalty} &
+      Models pipeline/cache drain autocorrelation $s_t = c_j + \phi_j s_{t-1} + \varepsilon_t$ paired with \textbf{Bayesian Information Criterion (\code{BIC})} $\beta_{\mathrm{cpd}} \propto \sigma_\varepsilon^2 \ln L$. &
+      Flat-mean \code{L2-PELT} over-splits gradual cache-warmup slopes into staircase false alarms; unscaled penalties over-split long traces as $L$ grows. &
+      \code{AR(1)-PELT} cuts $2\times$ \code{BERTI} \code{IPC} error from $2.87\%$ (\code{L2-PELT}) to \textbf{$2.18\%$} on smooth trajectories (Ch.~4). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{ScaleAndMerge} Bisection} &
+      Centers contrast-weighted windows $[b-h_b(\lambda), b+h_b(\lambda)]$ ($h_b(\lambda)=\max(w_{\min},\lfloor\lambda\Delta_b\rfloor)$, $2w_{\min}=256$) on $b\in\mathcal{C}$ and \textbf{bisects $\lambda\ge 0$}. &
+      Merged union length $|U(\lambda)|$ is \textbf{monotonically non-decreasing} in $\lambda$, converging in $\sim 30$ bisection steps within $\pm 2\%$ of feasible budgets ($U(0)\le B$). &
+      Retains chronological warmup + refill windows ($96.8\%$/$95.4\%$ \code{BWAcc} at $2\times$/$4\times$, Ch.~4 Alg.~4.1). \\
+      \textbf{Q65b: $\log_2(1+\mathrm{RD})$ \& $+\varepsilon$} &
+      Maps cold misses $\mathrm{RD}=\infty \to M_{\max}$, compresses $8$-decade Pareto tails ($0..10^8$) via $\log_2(1+\mathrm{RD}_t)$, and guards \code{z}-scores via $\sigma+\varepsilon$ ($10^{-6}$). &
+      Raw power-law \code{RD} explodes linear weights; $\log_2$ aligns $2^k$ cache tiers to linear steps, while $+\varepsilon$ prevents division-by-zero on flat loops ($\sigma\approx 0$). &
+      Ensures numerical stability on uniform kernels like \code{NPB EP} ($245.2\times$ \code{gem5} speedup, Ch.~4). \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Condat's $\mathcal{O}(L)$ \code{1D-TV} preserves sharp cliffs (\hl{$2.78\%$ GPU-free error}), while \code{AR(1)-PELT} + monotone bisection match budgets within $\pm 2\%$.}
+  {Recovering discrete phase transitions from bursty pipeline telemetry requires cliff-preserving optimization rather than quadratic smoothing. A moving-average or quadratic $L_2$ roughness penalty charges ten times more for one sharp unit step than for ten gradual tenth-unit steps, smearing real working-set boundaries into ramps. Convex 1D Total Variation instead penalizes the $L_1$ sum of adjacent differences---charging identical cost for one sharp cliff and ten small steps---and Condat's taut-string algorithm finds the exact global minimizer in non-iterative $\mathcal{O}(L)$ CPU time, enabling VitaBeta's GPU-free mode to achieve 2.78 percent $4\times$ IPC error.\par\vspace{1.4mm}%
+  To segment 500-million-instruction traces without $\mathcal{O}(L^2)$ dynamic programming blowup, Killick's Pruned Exact Linear Time algorithm permanently discards any prior split proven suboptimal by its pruning inequality, guaranteeing the exact global optimum in expected $\mathcal{O}(L)$ time under positive segment density. Modeling intra-segment pipeline drain via first-order AR(1) residuals prevents staircase over-splitting on gradual cache-warmup slopes, while scaling the BIC penalty with $\ln L$ controls false splits on long traces.\par\vspace{1.4mm}%
+  Finally, ScaleAndMerge places contrast-weighted windows around detected change points and bisects the width multiplier $\lambda$---exploiting the monotone growth of merged interval unions to match any feasible target budget within two percent---while $\log(1+\mathrm{RD})$ compression and an $\varepsilon$ variance guard stabilize Pareto reuse tails and uniform loops.}
+
+% -----------------------------------------------------------------------------
+% Module C16 (Q66--Q70, Q20): Means, Error Traps, Amortization & Systems Rigor
+% -----------------------------------------------------------------------------
+\QAEntry
+  {Foundations C16 (Q66--Q70): Means, Error Traps \& Rigor}
+  {When must architects use Geometric, Harmonic, or Arithmetic means, how do \code{MAE} (\code{pp}), \code{MAPE} ($\%$), \code{WMAPE}, \code{P50}/\code{P90}, and $n_{\mathrm{break}}$ avoid zero-denominator traps, and how is zero-leakage rigor enforced across $770$ workloads?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Concept} & \QAThdr{Physical / Math Mechanism} & \QAThdr{Key Contrast / Trap} & \QAThdr{Thesis Link} \\
+      \midrule
+      \textbf{Q66a, Q30: \code{GM}/\code{HM}/\code{AM}} &
+      \textbf{Geometric Mean} $(\prod x_i)^{1/n}$ for normalized speedups; \textbf{Harmonic Mean} $n/\sum(1/R_i)$ for equal-work rates (\code{IPC}); \textbf{Arithmetic Mean} for cycles and \code{pp} \code{MAE}. &
+      AM of normalized speedups flips rankings under baseline swaps; AM of \code{IPC} over-weights fast short loops over long \code{DRAM}-bound slices! &
+      Enforced across all speedup geomeans ($9.23\times$, $21.3\times$, $23.9\times$) and equal-inst \code{CPI}/\code{IPC} summaries (Chs.~3--5). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q67a, Q66b: \code{pp} vs.\ $\%$ \code{APE}} &
+      \textbf{\code{MAE} (\code{pp})} $= |\hat{m}-m|$ (software \code{LRU} \code{MRC}s); \textbf{\code{APE}/\code{MAPE} ($\%$)} $= |\hat{x}-x|/x$ (silicon \code{NCU}); \textbf{\code{WMAPE}} $= \sum|\hat{x}_i-x_i|/\sum x_i$ weights by volume. &
+      \textbf{Zero/tiny-denominator traps:} $0.2\%$ vs.\ $0.1\%$ miss is $0.1\text{ pp}$ yet $100\%$ \code{APE} (Ch.~3 local \code{L2} $96.7\%$ illusion)! Conversely, $0=0$ GPU \code{L1} hits need nonzero-hit audits ($1.50\%$--$1.70\%$). &
+      Slide~40 isolates software \code{pp} \code{MAE} and silicon $\%$ \code{APE} onto separate axes alongside \code{WMAPE} and \code{L4L} scopes (Ch.~5). \\
+      \textbf{Q66c, Q67b: \code{P50}/\code{P90} \& $r,\rho$} &
+      \textbf{\code{P50} (median) + \code{P90} tail} summarize skewed launches; \textbf{Pearson $r$} measures linear fit; \textbf{Spearman $\rho$ / Kendall $\tau$} measure monotonic rank order. &
+      Tiny-kernel outliers skew unweighted \code{MAPE} without moving \code{P50}/\code{P90} or \code{WMAPE}; high Pearson $r$ alone does not prove pairwise \code{DSE} rank order ($\rho,\tau$). &
+      Validates \code{GPUsim} ($r=0.999$ cycle fit + \code{P50}/\code{P90} tails, Ch.~5) and \code{VitaBeta} ($\tau=1.00$ prefetcher ranking, Ch.~4). \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Q20, Q68: $n_{\mathrm{break}}$ \& Fig.\ 5.9} &
+      $n_{\mathrm{break}} = \lfloor T_{\mathrm{prep}}/(T_{\mathrm{base}}-T_{\mathrm{fast}})\rfloor + 1$; strictly separates \textbf{Calibration} ($42$ \code{clock64()} probes), \textbf{Ablation} (\code{M1..M8}), \textbf{Sensitivity}, and \textbf{Zero Tuning}. &
+      \textbf{Fig.~5.9 trap:} ``\code{HOTL}-Guided'' means \textit{offline regime diagnosis} ($<128\text{ KB}$ \code{MSHR}/\code{STG} vs.\ $\gg 128\text{ KB}$ \code{.EF})---at runtime \code{HOTL} and cache sim never tune each other! &
+      $0$ per-workload knobs across $625$ GPU workloads ($n_{\mathrm{break}}=1$, Ch.~5) and $1$ frozen \code{bfs-10} model across $126$ traces ($n_{\mathrm{break}}=2$, Ch.~4). \\
+      \textbf{Q69, Q70: Suites \& \code{Rust}} &
+      Covers $770$ workloads (\code{SPEC06/17}, \code{GAP}, \code{NPB}, \code{Server}, \code{Rodinia}, \code{PolyBench}, \code{SOL-ExecBench}, \code{FlashInfer}, \code{CUTLASS}); $31.4\text{K}$-LOC \textbf{\code{Rust}} engine. &
+      \code{Python} hits \code{GIL} limits; pointer-heavy \code{C++} risks $12$-thread \code{PDES} data races and host \code{LLC} misses; safe \code{Rust} \code{SoA} \code{Vec}s + \code{Send}/\code{Sync} stay \code{L1}-hot and race-free. &
+      Delivers $555\text{ KIPS}$ ($4.4\times$ \code{Rust} $\mathcal{O}(1)$ $\times$ $4.8\times$ event skip $= 21.3\times$ vs.\ \code{Accel-Sim}; $600\times$ vs.\ \code{NCU}, Ch.~5). \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Software \code{pp} \code{MAE} and silicon $\%$ \code{APE}/\code{WMAPE} stay strictly separated with \hl{$0$ per-workload tuning} across $770$ workloads ($n_{\mathrm{break}}=1$--$2$).}
+  {Rigorous architectural evaluation matches every summary statistic to its physical conservation law. Normalized speedup ratios require the geometric mean so rankings remain invariant to baseline choice, equal-instruction throughput rates require the harmonic mean of IPC to respect additive cycle counts, and miss-ratio curves use arithmetic percentage-point MAE. Because unweighted relative APE explodes whenever denominators approach zero and collapses to zero when streaming GPU launches record zero L1 hits, we pair nonzero-hit cohort MAPE with volume-weighted WMAPE, P50 medians, P90 tails, linear Pearson $r$, and rank-order correlation.\par\vspace{1.4mm}%
+  On stage, we also enforce strict baseline and calibration hygiene: multi-size analytical HOTL curves in percentage points are validated solely against exact software sectored LRU stacks, never mixed with fixed-capacity silicon Nsight Compute relative errors. Likewise, ``HOTL-guided'' in Thesis Figure~5.9 denotes offline architectural regime diagnosis---separating short-reuse MSHR coalescing from streaming Evict-First bypass---while at runtime the sectored cache simulator and online HOTL analyzer execute completely independently, with zero per-benchmark tuning across all 770 SPEC, GAP, NPB, Server, Rodinia, PolyBench, FlashInfer, CUTLASS, and SOL-ExecBench workloads, breaking even at one to two DSE runs.\par\vspace{1.4mm}%
+  Finally, implementing GPUsim in 31,400 lines of safe Rust packs per-SM scoreboards and five-integer HOTL shadow states into cache-hot structure-of-arrays vectors with compile-time Send and Sync race freedom across 12 PDES threads, reaching 555 KIPS and 600-fold speedup over Nsight Compute.}

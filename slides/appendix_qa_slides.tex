@@ -1,0 +1,575 @@
+% =============================================================================
+% Final Defense Structured Appendix (PDF Pages 101--262 = 162 Backup Pages)
+%   - Pages 101..103: Untitled, Unmarked Appendix 0 — Part I/II/III Limitations (immediately after References)
+%   - Page 104: Appendix Section Divider
+%   - Page 105: Master Index (1/5) — Summaries (S-01..S-04), Primers (A-01..A-07) & GPUsim Q&A (A-08..A-23, A-48..A-49)
+%   - Page 106: Master Index (2/5) — Tab-RD Q&A (A-24..A-34) & VitaBeta Q&A (A-35..A-47)
+%   - Page 107: Master Index (3/5) — Extended Main-Deck Visual Archive (M-01..M-33)
+%   - Page 108: Master Index (4/5) — Storyboard & Formula-Plate Archive (M-34..M-63)
+%   - Page 109: Master Index (5/5) — Restored Full-Plate & Cut-Slide Archive (M-64..M-100)
+%   - Pages 110..113: S-01 .. S-04
+%   - Pages 114..162: A-01 .. A-49
+%   - Pages 163..262: M-01 .. M-100 (Zero Blind Deletion Conservation Law)
+% Strictly ZERO footnotes, ZERO bottom footlines, ZERO formal frame counters.
+% All jump / return pills live in the top header next to the section tag.
+% =============================================================================
+
+\appendix
+\isinbackuptrue
+\appendixqaframetrue
+
+\input{appendix/appendix_macros}
+
+% Bidirectional return tag for conserved archive slides (links to Index + Main Slide)
+\providecommand{\AppReturnPill}[2]{%
+  \hyperlink{#1}{\tikz[baseline=(r.base)]\node[rounded corners=1.0pt,fill=hkustnavy,text=white,inner xsep=1.6pt,inner ysep=0.40pt,font=\sffamily\bfseries\fontsize{4.50pt}{5.1pt}\selectfont](r){$\hookleftarrow$ #2};}%
+}
+% #1 = index target, #2 = section label, #3 = main-slide target, #4 = pill text
+\providecommand{\AppArchiveTagX}[4]{%
+  \SetSectionTag{\hyperlink{#1}{APPENDIX $\cdot$ #2}\enspace\AppReturnPill{#3}{#4}}%
+}
+\providecommand{\AppArchiveTag}[3]{\AppArchiveTagX{app:index}{#1}{#2}{#3}}
+
+% Q&A slides A-01..A-47 call \AppTag once each, in order.
+% Both \AppReturnPill and \AppQAJumps sit OUTSIDE \hyperlink{app:index*}{...}
+% so zero nested hyperref link-boxes ever occur.
+\newcounter{AppQAIdx}
+\makeatletter
+\newcommand{\AppQAReturn}[2]{\@namedef{AppQARet@#1}{#2}}
+\newcommand{\AppQAJumps}[2]{\@namedef{AppQAJmp@#1}{#2}}
+
+% Main-slide return mappings for A-01 .. A-47
+\AppQAReturn{01}{98}\AppQAReturn{02}{98}\AppQAReturn{03}{3}\AppQAReturn{04}{98}
+\AppQAReturn{05}{98}\AppQAReturn{06}{79}\AppQAReturn{07}{98}
+\AppQAReturn{08}{45}\AppQAReturn{09}{41}\AppQAReturn{10}{38}\AppQAReturn{11}{43}
+\AppQAReturn{12}{44}\AppQAReturn{13}{45}\AppQAReturn{14}{45}\AppQAReturn{15}{43}
+\AppQAReturn{16}{44}\AppQAReturn{17}{45}\AppQAReturn{18}{26}\AppQAReturn{19}{34}
+\AppQAReturn{20}{29}\AppQAReturn{21}{42}\AppQAReturn{22}{45}\AppQAReturn{23}{21}
+\AppQAReturn{24}{71}\AppQAReturn{25}{72}\AppQAReturn{26}{67}\AppQAReturn{27}{72}
+\AppQAReturn{28}{70}\AppQAReturn{29}{71}\AppQAReturn{30}{71}\AppQAReturn{31}{70}
+\AppQAReturn{32}{52}\AppQAReturn{33}{72}\AppQAReturn{34}{71}
+\AppQAReturn{35}{76}\AppQAReturn{36}{87}\AppQAReturn{37}{81}\AppQAReturn{38}{91}
+\AppQAReturn{39}{93}\AppQAReturn{40}{96}\AppQAReturn{41}{97}\AppQAReturn{42}{96}
+\AppQAReturn{43}{92}\AppQAReturn{44}{89}\AppQAReturn{45}{96}\AppQAReturn{46}{97}
+\AppQAReturn{47}{93}\AppQAReturn{48}{28}\AppQAReturn{49}{31}
+
+% Direct 1-click evidence plate jumps for A-01 .. A-47
+\AppQAJumps{01}{\AppJumpBtn{app:M01}{M-01}\hspace{0.5pt}\AppJumpBtn{app:M68}{M-68}\hspace{0.5pt}\AppJumpBtn{app:M70}{M-70}\hspace{0.5pt}\AppJumpBtn{app:M71}{M-71}}
+\AppQAJumps{02}{\AppJumpBtn{app:M01}{M-01}\hspace{0.5pt}\AppJumpBtn{app:M65}{M-65}\hspace{0.5pt}\AppJumpBtn{app:M71}{M-71}\hspace{0.5pt}\AppJumpBtn{app:S04}{S-04}}
+\AppQAJumps{03}{\AppJumpBtn{app:M01}{M-01}\hspace{0.5pt}\AppJumpBtn{app:M66}{M-66}\hspace{0.5pt}\AppJumpBtn{app:M71}{M-71}}
+\AppQAJumps{04}{\AppJumpBtn{app:S01}{S-01}\hspace{0.5pt}\AppJumpBtn{app:M01}{M-01}\hspace{0.5pt}\AppJumpBtn{app:M33}{M-33}\hspace{0.5pt}\AppJumpBtn{app:M72}{M-72}\hspace{0.5pt}\AppJumpBtn{app:A05}{A-05}}
+\AppQAJumps{05}{\AppJumpBtn{app:M01}{M-01}\hspace{0.5pt}\AppJumpBtn{app:M33}{M-33}\hspace{0.5pt}\AppJumpBtn{app:M70}{M-70}\hspace{0.5pt}\AppJumpBtn{app:M72}{M-72}}
+\AppQAJumps{06}{\AppJumpBtn{app:M33}{M-33}\hspace{0.5pt}\AppJumpBtn{app:M66}{M-66}\hspace{0.5pt}\AppJumpBtn{app:M93}{M-93}}
+\AppQAJumps{07}{\AppJumpBtn{app:M01}{M-01}\hspace{0.5pt}\AppJumpBtn{app:M24}{M-24}\hspace{0.5pt}\AppJumpBtn{app:M71}{M-71}}
+
+\AppQAJumps{08}{\AppJumpBtn{app:M11}{M-11}\hspace{0.5pt}\AppJumpBtn{app:M12}{M-12}\hspace{0.5pt}\AppJumpBtn{app:M43}{M-43}\hspace{0.5pt}\AppJumpBtn{app:M45}{M-45}}
+\AppQAJumps{09}{\AppJumpBtn{app:M40}{M-40}\hspace{0.5pt}\AppJumpBtn{app:M42}{M-42}\hspace{0.5pt}\AppJumpBtn{app:M44}{M-44}\hspace{0.5pt}\AppJumpBtn{app:M77}{M-77}}
+\AppQAJumps{10}{\AppJumpBtn{app:M38}{M-38}\hspace{0.5pt}\AppJumpBtn{app:M41}{M-41}\hspace{0.5pt}\AppJumpBtn{app:M43}{M-43}\hspace{0.5pt}\AppJumpBtn{app:M77}{M-77}}
+\AppQAJumps{11}{\AppJumpBtn{app:M03}{M-03}\hspace{0.5pt}\AppJumpBtn{app:M34}{M-34}\hspace{0.5pt}\AppJumpBtn{app:M35}{M-35}\hspace{0.5pt}\AppJumpBtn{app:M79}{M-79}}
+\AppQAJumps{12}{\AppJumpBtn{app:M05}{M-05}\hspace{0.5pt}\AppJumpBtn{app:M06}{M-06}\hspace{0.5pt}\AppJumpBtn{app:M36}{M-36}\hspace{0.5pt}\AppJumpBtn{app:M55}{M-55}\hspace{0.5pt}\AppJumpBtn{app:M75}{M-75}}
+\AppQAJumps{13}{\AppJumpBtn{app:M09}{M-09}\hspace{0.5pt}\AppJumpBtn{app:M10}{M-10}\hspace{0.5pt}\AppJumpBtn{app:M13}{M-13}\hspace{0.5pt}\AppJumpBtn{app:M39}{M-39}\hspace{0.5pt}\AppJumpBtn{app:M58}{M-58}}
+\AppQAJumps{14}{\AppJumpBtn{app:M10}{M-10}\hspace{0.5pt}\AppJumpBtn{app:M13}{M-13}\hspace{0.5pt}\AppJumpBtn{app:M14}{M-14}}
+\AppQAJumps{15}{\AppJumpBtn{app:M14}{M-14}\hspace{0.5pt}\AppJumpBtn{app:M15}{M-15}\hspace{0.5pt}\AppJumpBtn{app:M78}{M-78}}
+\AppQAJumps{16}{\AppJumpBtn{app:M04}{M-04}\hspace{0.5pt}\AppJumpBtn{app:M07}{M-07}\hspace{0.5pt}\AppJumpBtn{app:M56}{M-56}\hspace{0.5pt}\AppJumpBtn{app:M80}{M-80}}
+\AppQAJumps{17}{\AppJumpBtn{app:M14}{M-14}\hspace{0.5pt}\AppJumpBtn{app:M57}{M-57}\hspace{0.5pt}\AppJumpBtn{app:M76}{M-76}}
+\AppQAJumps{18}{\AppJumpBtn{app:M37}{M-37}\hspace{0.5pt}\AppJumpBtn{app:M57}{M-57}\hspace{0.5pt}\AppJumpBtn{app:M79}{M-79}}
+\AppQAJumps{19}{\AppJumpBtn{app:M08}{M-08}\hspace{0.5pt}\AppJumpBtn{app:M09}{M-09}\hspace{0.5pt}\AppJumpBtn{app:M39}{M-39}}
+\AppQAJumps{20}{\AppJumpBtn{app:M07}{M-07}\hspace{0.5pt}\AppJumpBtn{app:M56}{M-56}\hspace{0.5pt}\AppJumpBtn{app:M80}{M-80}}
+\AppQAJumps{21}{\AppJumpBtn{app:M42}{M-42}\hspace{0.5pt}\AppJumpBtn{app:M44}{M-44}\hspace{0.5pt}\AppJumpBtn{app:M77}{M-77}}
+\AppQAJumps{22}{\AppJumpBtn{app:A14}{A-14}\hspace{0.5pt}\AppJumpBtn{app:M14}{M-14}\hspace{0.5pt}\AppJumpBtn{app:M77}{M-77}}
+\AppQAJumps{23}{\AppJumpBtn{app:M05}{M-05}\hspace{0.5pt}\AppJumpBtn{app:M06}{M-06}\hspace{0.5pt}\AppJumpBtn{app:M36}{M-36}\hspace{0.5pt}\AppJumpBtn{app:M72}{M-72}}
+
+\AppQAJumps{24}{\AppJumpBtn{app:M48}{M-48}\hspace{0.5pt}\AppJumpBtn{app:M49}{M-49}\hspace{0.5pt}\AppJumpBtn{app:M60}{M-60}\hspace{0.5pt}\AppJumpBtn{app:M85}{M-85}}
+\AppQAJumps{25}{\AppJumpBtn{app:M50}{M-50}\hspace{0.5pt}\AppJumpBtn{app:M51}{M-51}\hspace{0.5pt}\AppJumpBtn{app:M89}{M-89}\hspace{0.5pt}\AppJumpBtn{app:M90}{M-90}}
+\AppQAJumps{26}{\AppJumpBtn{app:M17}{M-17}\hspace{0.5pt}\AppJumpBtn{app:M59}{M-59}\hspace{0.5pt}\AppJumpBtn{app:M84}{M-84}}
+\AppQAJumps{27}{\AppJumpBtn{app:S02}{S-02}\hspace{0.5pt}\AppJumpBtn{app:M52}{M-52}\hspace{0.5pt}\AppJumpBtn{app:M81}{M-81}\hspace{0.5pt}\AppJumpBtn{app:M86}{M-86}}
+\AppQAJumps{28}{\AppJumpBtn{app:M17}{M-17}\hspace{0.5pt}\AppJumpBtn{app:M47}{M-47}\hspace{0.5pt}\AppJumpBtn{app:M91}{M-91}}
+\AppQAJumps{29}{\AppJumpBtn{app:S03}{S-03}\hspace{0.5pt}\AppJumpBtn{app:M16}{M-16}\hspace{0.5pt}\AppJumpBtn{app:M46}{M-46}\hspace{0.5pt}\AppJumpBtn{app:M47}{M-47}}
+\AppQAJumps{30}{\AppJumpBtn{app:M48}{M-48}\hspace{0.5pt}\AppJumpBtn{app:M50}{M-50}\hspace{0.5pt}\AppJumpBtn{app:M59}{M-59}\hspace{0.5pt}\AppJumpBtn{app:M60}{M-60}}
+\AppQAJumps{31}{\AppJumpBtn{app:A28}{A-28}\hspace{0.5pt}\AppJumpBtn{app:M47}{M-47}\hspace{0.5pt}\AppJumpBtn{app:M86}{M-86}\hspace{0.5pt}\AppJumpBtn{app:M91}{M-91}}
+\AppQAJumps{32}{\AppJumpBtn{app:A29}{A-29}\hspace{0.5pt}\AppJumpBtn{app:M16}{M-16}\hspace{0.5pt}\AppJumpBtn{app:M46}{M-46}\hspace{0.5pt}\AppJumpBtn{app:M87}{M-87}\hspace{0.5pt}\AppJumpBtn{app:M88}{M-88}}
+\AppQAJumps{33}{\AppJumpBtn{app:A25}{A-25}\hspace{0.5pt}\AppJumpBtn{app:A27}{A-27}\hspace{0.5pt}\AppJumpBtn{app:M51}{M-51}\hspace{0.5pt}\AppJumpBtn{app:M82}{M-82}\hspace{0.5pt}\AppJumpBtn{app:M89}{M-89}}
+\AppQAJumps{34}{\AppJumpBtn{app:A24}{A-24}\hspace{0.5pt}\AppJumpBtn{app:A26}{A-26}\hspace{0.5pt}\AppJumpBtn{app:M17}{M-17}\hspace{0.5pt}\AppJumpBtn{app:M49}{M-49}\hspace{0.5pt}\AppJumpBtn{app:M59}{M-59}}
+
+\AppQAJumps{35}{\AppJumpBtn{app:M18}{M-18}\hspace{0.5pt}\AppJumpBtn{app:M53}{M-53}\hspace{0.5pt}\AppJumpBtn{app:M61}{M-61}}
+\AppQAJumps{36}{\AppJumpBtn{app:M22}{M-22}\hspace{0.5pt}\AppJumpBtn{app:M23}{M-23}\hspace{0.5pt}\AppJumpBtn{app:M24}{M-24}\hspace{0.5pt}\AppJumpBtn{app:M94}{M-94}}
+\AppQAJumps{37}{\AppJumpBtn{app:M19}{M-19}\hspace{0.5pt}\AppJumpBtn{app:M25}{M-25}\hspace{0.5pt}\AppJumpBtn{app:M27}{M-27}\hspace{0.5pt}\AppJumpBtn{app:M28}{M-28}}
+\AppQAJumps{38}{\AppJumpBtn{app:M20}{M-20}\hspace{0.5pt}\AppJumpBtn{app:M26}{M-26}\hspace{0.5pt}\AppJumpBtn{app:M54}{M-54}\hspace{0.5pt}\AppJumpBtn{app:M96}{M-96}}
+\AppQAJumps{39}{\AppJumpBtn{app:M29}{M-29}\hspace{0.5pt}\AppJumpBtn{app:M30}{M-30}\hspace{0.5pt}\AppJumpBtn{app:M31}{M-31}\hspace{0.5pt}\AppJumpBtn{app:S04}{S-04}}
+\AppQAJumps{40}{\AppJumpBtn{app:M21}{M-21}\hspace{0.5pt}\AppJumpBtn{app:M32}{M-32}\hspace{0.5pt}\AppJumpBtn{app:M62}{M-62}}
+\AppQAJumps{41}{\AppJumpBtn{app:M19}{M-19}\hspace{0.5pt}\AppJumpBtn{app:M33}{M-33}\hspace{0.5pt}\AppJumpBtn{app:M63}{M-63}}
+\AppQAJumps{42}{\AppJumpBtn{app:M28}{M-28}\hspace{0.5pt}\AppJumpBtn{app:M31}{M-31}\hspace{0.5pt}\AppJumpBtn{app:M62}{M-62}\hspace{0.5pt}\AppJumpBtn{app:M93}{M-93}}
+\AppQAJumps{43}{\AppJumpBtn{app:M31}{M-31}\hspace{0.5pt}\AppJumpBtn{app:M54}{M-54}\hspace{0.5pt}\AppJumpBtn{app:M61}{M-61}\hspace{0.5pt}\AppJumpBtn{app:M95}{M-95}}
+\AppQAJumps{44}{\AppJumpBtn{app:M25}{M-25}\hspace{0.5pt}\AppJumpBtn{app:M27}{M-27}\hspace{0.5pt}\AppJumpBtn{app:M28}{M-28}\hspace{0.5pt}\AppJumpBtn{app:M61}{M-61}}
+\AppQAJumps{45}{\AppJumpBtn{app:M32}{M-32}\hspace{0.5pt}\AppJumpBtn{app:M62}{M-62}\hspace{0.5pt}\AppJumpBtn{app:M94}{M-94}}
+\AppQAJumps{46}{\AppJumpBtn{app:M19}{M-19}\hspace{0.5pt}\AppJumpBtn{app:M33}{M-33}\hspace{0.5pt}\AppJumpBtn{app:M63}{M-63}}
+\AppQAJumps{47}{\AppJumpBtn{app:M30}{M-30}\hspace{0.5pt}\AppJumpBtn{app:M32}{M-32}\hspace{0.5pt}\AppJumpBtn{app:M54}{M-54}\hspace{0.5pt}\AppJumpBtn{app:M96}{M-96}}
+\AppQAJumps{48}{\AppJumpBtn{app:A20}{A-20}\hspace{0.5pt}\AppJumpBtn{app:M07}{M-07}\hspace{0.5pt}\AppJumpBtn{app:M56}{M-56}\hspace{0.5pt}\AppJumpBtn{app:M80}{M-80}}
+\AppQAJumps{49}{\AppJumpBtn{app:A14}{A-14}\hspace{0.5pt}\AppJumpBtn{app:M10}{M-10}\hspace{0.5pt}\AppJumpBtn{app:M12}{M-12}\hspace{0.5pt}\AppJumpBtn{app:M43}{M-43}}
+
+\renewcommand{\AppTag}[1]{%
+  \stepcounter{AppQAIdx}%
+  \edef\AppQA@code{\two@digits{\value{AppQAIdx}}}%
+  \ifnum\value{AppQAIdx}<24\relax
+    \def\AppQA@idxtarget{app:index}%
+  \else
+    \ifnum\value{AppQAIdx}>47\relax
+      \def\AppQA@idxtarget{app:index}%
+    \else
+      \def\AppQA@idxtarget{app:index2}%
+    \fi
+  \fi
+  \let\AppQA@curjmp\empty
+  \@ifundefined{AppQAJmp@\AppQA@code}{}{%
+    \expandafter\let\expandafter\AppQA@curjmp\csname AppQAJmp@\AppQA@code\endcsname
+  }%
+  \@ifundefined{AppQARet@\AppQA@code}{%
+    \edef\AppQA@tmp{\noexpand\SetSectionTag{\noexpand\hyperlink{\AppQA@idxtarget}{APPENDIX $\noexpand\cdot$ \unexpanded{#1}}\ifx\AppQA@curjmp\empty\else\noexpand\enspace\unexpanded\expandafter{\AppQA@curjmp}\fi}}%
+  }{%
+    \edef\AppQA@pg{\csname AppQARet@\AppQA@code\endcsname}%
+    \edef\AppQA@sl{\the\numexpr\AppQA@pg-1\relax}%
+    \edef\AppQA@tmp{\noexpand\SetSectionTag{\noexpand\hyperlink{\AppQA@idxtarget}{APPENDIX $\noexpand\cdot$ \unexpanded{#1}}\noexpand\enspace\noexpand\AppReturnPill{main:p\AppQA@pg}{Slide \AppQA@sl}\ifx\AppQA@curjmp\empty\else\noexpand\enspace\unexpanded\expandafter{\AppQA@curjmp}\fi}}%
+  }%
+  \AppQA@tmp
+}
+\makeatother
+
+% Helper macro for compact clickable index rows
+\newcommand{\AppIdxRow}[4][hkustnavy]{%
+  \noindent\hyperlink{app:#2}{%
+    \tikz[baseline=(b.base)]\node[
+      rounded corners=1.1pt, fill=#1, text=white,
+      inner xsep=1.85pt, inner ysep=0.52pt,
+      font=\sffamily\bfseries\fontsize{5.35pt}{6.0pt}\selectfont
+    ] (b) {#3};%
+    \hspace{0.85mm}{\sffamily\fontsize{5.95pt}{6.95pt}\selectfont\color{micsink}#4}%
+  }\par\vspace{0.42mm}%
+}
+
+% -----------------------------------------------------------------------------
+% PDF Pages 121..123: Untitled, Unmarked Appendix 0 — Part I/II/III Limitations
+% (Immediately after References; ZERO section cover, ZERO TOC/Index, ZERO counter)
+% -----------------------------------------------------------------------------
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:S01}{S-01}\hspace{0.6pt}\AppJumpBtn{app:A17}{A-17}\hspace{0.6pt}\AppJumpBtn{app:M76}{M-76}}
+\begin{frame}{Part I Limitations}
+  \hypertarget{app:lim1}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_limits.pdf}
+\end{frame}
+
+\SetSectionTag{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)\enspace\AppJumpBtn{app:S02}{S-02}\hspace{0.6pt}\AppJumpBtn{app:S03}{S-03}\hspace{0.6pt}\AppJumpBtn{app:M84}{M-84}}
+\begin{frame}{Part II Limitations}
+  \hypertarget{app:lim2}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_limits.pdf}
+\end{frame}
+
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:S04}{S-04}}
+\begin{frame}{Part III Limitations}
+  \hypertarget{app:lim3}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_29.pdf}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% PDF Page 124: Clean Appendix Section Divider (Zero Footnotes / Zero Counter)
+% -----------------------------------------------------------------------------
+\begin{frame}[plain]
+  \hypertarget{app:cover}{}
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[white] (current page.south west) rectangle (current page.north east);
+    \fill[hkustnavy] (current page.south west) rectangle ([xshift=54.0mm]current page.north west);
+    \fill[micsorange] ([xshift=53.0mm]current page.south west) rectangle ([xshift=54.2mm]current page.north west);
+
+    \node[
+      anchor=north west,
+      rounded corners=2.0pt,
+      fill=hkustdeep,
+      draw=micsorange!65,
+      line width=0.45pt,
+      inner xsep=5.2pt,
+      inner ysep=2.6pt,
+      font=\sffamily\bfseries\fontsize{6.2pt}{7.6pt}\selectfont,
+      text=white
+    ] at ([xshift=6.5mm,yshift=-7.5mm]current page.north west) {%
+      \textcolor{micsorange}{$\blacksquare$}\hspace{3.2pt}HKUST\enspace$\cdot$\enspace HKUST(GZ)\enspace$\cdot$\enspace MICS%
+    };
+
+    \node[
+      anchor=west,
+      rounded corners=2.0pt,
+      fill=micsorange,
+      draw=none,
+      text=white,
+      inner xsep=3.8pt,
+      inner ysep=2.4pt,
+      font=\sffamily\bfseries\fontsize{5.70pt}{6.9pt}\selectfont
+    ] at ([xshift=6.5mm,yshift=9.5mm]current page.west) {APPENDIX\enspace$\cdot$\enspace S-01--04, A-01--49 \& M-01--100};
+
+    \node[
+      anchor=south west,
+      inner sep=0pt,
+      text=white!82,
+      font=\sffamily\fontsize{6.15pt}{8.6pt}\selectfont,
+      text width=43.5mm,
+      align=left
+    ] at ([xshift=6.5mm,yshift=6.6mm]current page.south west) {%
+      {\bfseries\color{micsorange}APPENDIX SECTIONS}\\[2.0pt]
+      \textcolor{micsorange}{$\blacktriangleright$}\enspace\textbf{\color{white}S-01 -- S-04:} Chapter Summaries\\[0.9pt]
+      \textcolor{micsorange}{$\blacktriangleright$}\enspace\textbf{\color{white}A-01 -- A-07:} Cross-Thesis \& Primers\\[0.9pt]
+      \textcolor{micsorange}{$\blacktriangleright$}\enspace\textbf{\color{white}A-08--23, 48--49:} \texttt{GPUsim} (Ch.\ 5)\\[0.9pt]
+      \textcolor{micsorange}{$\blacktriangleright$}\enspace\textbf{\color{white}A-24 -- A-34:} \texttt{Tab-RD} (Ch.\ 3)\\[0.9pt]
+      \textcolor{micsorange}{$\blacktriangleright$}\enspace\textbf{\color{white}A-35 -- A-47:} \texttt{VitaBeta} (Ch.\ 4)\\[0.9pt]
+      \textcolor{micsorange}{$\blacktriangleright$}\enspace\textbf{\color{white}M-01 -- M-100:} Extended Archive%
+    };
+
+    \node[anchor=north west, inner sep=0pt] at ([xshift=61.0mm,yshift=-6.8mm]current page.north west) {%
+      \includegraphics[width=92.5mm]{\ThreeLogoStrip}%
+    };
+
+    \node[
+      anchor=north west,
+      inner sep=0pt,
+      text=hkustnavy,
+      font=\sffamily\bfseries\fontsize{16.2pt}{20.0pt}\selectfont,
+      text width=92.5mm,
+      align=left,
+      execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}
+    ] (app_title) at ([xshift=61.0mm,yshift=-26.0mm]current page.north west) {Chapter Summaries, Committee Q\&A \& Extended Archive};
+
+    \fill[micsorange, rounded corners=0.8pt]
+      ([yshift=-4.5mm]app_title.south west) rectangle ([xshift=28.0mm,yshift=-3.0mm]app_title.south west);
+
+    \node[
+      anchor=north west,
+      inner sep=0pt,
+      text width=92.5mm,
+      font=\sffamily\fontsize{8.9pt}{12.8pt}\selectfont,
+      text=micsgray,
+      align=left,
+      execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}
+    ] at ([yshift=-7.8mm]app_title.south west) {%
+      Chapter summaries (\texttt{S-01}--\texttt{S-04}), visual Q\&A and chair-primer matrices (\texttt{A-01}--\texttt{A-49}), and the complete conserved archive of unmasked plates, per-suite breakdowns, ablations, CDFs, and mathematical derivations (\texttt{M-01}--\texttt{M-100}).%
+    };
+  \end{tikzpicture}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% PDF Page 125: Interactive Master Index (1/5) — S-01..S-04 + A-01..A-23, A-48..A-49
+% -----------------------------------------------------------------------------
+\SetSectionTag{INDEX 1/5 $\cdot$ \hyperlink{app:index2}{2/5 $\hookrightarrow$}\enspace\hyperlink{app:index3}{3/5 $\hookrightarrow$}\enspace\hyperlink{app:index4}{4/5 $\hookrightarrow$}\enspace\hyperlink{app:index5}{5/5 $\hookrightarrow$}}
+\begin{frame}[t]{Appendix Index (1/5) $\cdot$ Summaries (\texttt{S-01}--\texttt{04}), Primers (\texttt{A-01}--\texttt{07}) \& \texttt{GPUsim} Q\&A (\texttt{A-08}--\texttt{23}, \texttt{48}--\texttt{49})}
+  \hypertarget{app:index}{}
+  \vspace{-0.5mm}
+  \begin{columns}[T,totalwidth=\linewidth]
+    \begin{column}{0.492\linewidth}
+      \AppTableCard[micscrimson!85!black]{Top $\cdot$ Chapter Summaries \& Scope Transitions (\texttt{S-01}--\texttt{S-04})}{%
+        \AppIdxRow[micsteal]{S01}{S-01}{\textbf{[Ch.\ 5 \texttt{GPUsim}]} Part I Summary \& Transition to Memory \& CPU}
+        \AppIdxRow[micshl]{S02}{S-02}{\textbf{[Ch.\ 3 \texttt{Tab-RD}]} Scope Boundary, Synthesis Cost \& Part III Bridge}
+        \AppIdxRow[micshl]{S03}{S-03}{\textbf{[Ch.\ 3 \texttt{Tab-RD}]} Part II Summary: Memory Workload Synthesis}
+        \AppIdxRow[micsblue]{S04}{S-04}{\textbf{[Ch.\ 4 \texttt{VitaBeta}]} Part III Summary: OoO CPU Trace Pruning}%
+      }
+      \vspace{0.75mm}
+      \AppTableCard[hkustnavy]{Part A $\cdot$ Cross-Thesis Synthesis \& Chair Primers (\texttt{A-01}--\texttt{A-07})}{%
+        \AppIdxRow{A01}{A-01}{End-to-End Prep Cost, Replay Speedup \& Break-Even ($n_{\mathrm{break}}$)}
+        \AppIdxRow{A02}{A-02}{\texttt{KIPS} vs.\ Effective \texttt{MIPS} \& \texttt{770}-Workload Error-Scope Audit}
+        \AppIdxRow{A03}{A-03}{Worked $rt_t$ vs.\ $\mathrm{RD}_t$ Trace \& Why Paradigms Cannot Swap}
+        \AppIdxRow{A04}{A-04}{Practitioner Decision Guide \& Orthogonal Acceleration}
+        \AppIdxRow{A05}{A-05}{Unified Locality Thesis vs.\ Pairwise Swap \& Composition}
+        \AppIdxRow{A06}{A-06}{Chair Primer: Virtual Page Walks, \texttt{VIPT} L1D \& \texttt{MESI} vs.\ GPU}
+        \AppIdxRow{A07}{A-07}{Chair Primer: Causal \texttt{GPT-2} vs.\ Bidirectional Router \& Metrics}%
+      }
+      \vspace{0.75mm}
+      \AppTableCard[micsteal]{Part B+ $\cdot$ Ch.\ 5 \texttt{GPUsim} Live-Q\&A Addendum (\texttt{A-48}--\texttt{A-49})}{%
+        \AppIdxRow[micsteal]{A48}{A-48}{L2 Floor (\texttt{210c}/\texttt{160c}) vs.\ Dynamic Per-Workload Latency}
+        \AppIdxRow[micsteal]{A49}{A-49}{Silicon \texttt{NCU} Ground Truth vs.\ Exact Sectored Stack Tree}%
+      }
+    \end{column}
+    \begin{column}{0.492\linewidth}
+      \AppTableCard[micsteal]{Part B $\cdot$ Ch.\ 5 \texttt{GPUsim} Q\&A \& Dirty-Questions (\texttt{A-08}--\texttt{A-23})}{%
+        \AppIdxRow[micsteal]{A08}{A-08}{Locality Baseline Fairness (\texttt{32B/128B} \& Indiv.\ Sims vs.\ \texttt{HOTL})}
+        \AppIdxRow[micsteal]{A09}{A-09}{Monotone Fill-Time \texttt{HOTL} \& \texttt{64}-Bin Log-Histogram Exactness}
+        \AppIdxRow[micsteal]{A10}{A-10}{Theorem 5.5.1 Coupled Path-Max \& Theorem 5.5.2 Batch Bound}
+        \AppIdxRow[micsteal]{A11}{A-11}{Complete \texttt{SM86}/\texttt{SM120} Hardware Table \& Zero-Leakage Audit}
+        \AppIdxRow[micsteal]{A12}{A-12}{3-Family \texttt{KIPS}, Memory \texttt{RSS} \& \texttt{21.3}$\times$ ($4.4{\times}$/$4.8{\times}$) Split}
+        \AppIdxRow[micsteal]{A13}{A-13}{12-Mechanism Silicon \& \texttt{NVBit} Reconciliation Matrix}
+        \AppIdxRow[micsteal]{A14}{A-14}{Complete \texttt{Nsight Compute} Counter Catalog (\texttt{SM86} \& \texttt{SM120})}
+        \AppIdxRow[micsteal]{A15}{A-15}{Per-Suite Validation Across All \texttt{6} Suites (\texttt{625} Workloads)}
+        \AppIdxRow[micsteal]{A16}{A-16}{Multi-SM \texttt{PDES} Determinism, \texttt{12}-Worker Batch \& Replay DSE}
+        \AppIdxRow[micsteal]{A17}{A-17}{SM Active IPC Dual-Issue Bend \& \texttt{FlashInfer} / \texttt{CUTLASS} Audit}
+        \AppIdxRow[micsteal]{A18}{A-18}{Pre-RTL DSE Under Static \texttt{ptxas} 23-Bit Hints \& ISA Limits}
+        \AppIdxRow[micsteal]{A19}{A-19}{$\mathbb{F}_2$ XOR Bank Swizzling \& Async \texttt{TMA} / \texttt{mbarrier} Fidelity}
+        \AppIdxRow[micsteal]{A20}{A-20}{Causal L2 Lookahead Invariants \& Trace Failure Boundaries}
+        \AppIdxRow[micsteal]{A21}{A-21}{Why \texttt{HOTL} Matches \texttt{16/32-Way} Hashed Caches \& Phase Shifts}
+        \AppIdxRow[micsteal]{A22}{A-22}{Forensic Hygiene: Nonzero-Hit \texttt{SM120} L1, \texttt{WMAPE} \& \texttt{DRAM}}
+        \AppIdxRow[micsteal]{A23}{A-23}{Why Barrier Samplers (\texttt{Photon}/\texttt{STEM}) \& \texttt{Akita} Still Stall}%
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% PDF Page 126: Interactive Master Index (2/5) — A-24..A-34 + A-35..A-47
+% -----------------------------------------------------------------------------
+\SetSectionTag{\hyperlink{app:index}{$\hookleftarrow$ 1/5}\enspace INDEX 2/5 $\cdot$ \hyperlink{app:index3}{3/5 $\hookrightarrow$}\enspace\hyperlink{app:index4}{4/5 $\hookrightarrow$}\enspace\hyperlink{app:index5}{5/5 $\hookrightarrow$}}
+\begin{frame}[t]{Appendix Index (2/5) $\cdot$ \texttt{Tab-RD} Q\&A (\texttt{A-24}--\texttt{34}) \& \texttt{VitaBeta} Q\&A (\texttt{A-35}--\texttt{47})}
+  \hypertarget{app:index2}{}
+  \vspace{-0.4mm}
+  \begin{columns}[T,totalwidth=\linewidth]
+    \begin{column}{0.492\linewidth}
+      \AppTableCard[micshl]{Part C $\cdot$ Ch.\ 3 \texttt{Tab-RD} Matrices, Privacy \& Dirty-Q\&A (\texttt{A-24}--\texttt{A-34})}{%
+        \AppIdxRow[micshl]{A24}{A-24}{Complete \texttt{SPEC17} L1 Miss Matrices (\texttt{8} Sizes \& \texttt{12} Workloads)}
+        \AppIdxRow[micshl]{A25}{A-25}{Signed \texttt{DDR3} Read Latency \& \texttt{256 KB} Local L2 Matrices}
+        \AppIdxRow[micshl]{A26}{A-26}{Why \texttt{631.deepsjeng\_s} Fails \& Scaling \texttt{RD} to \texttt{2 MB} Caches}
+        \AppIdxRow[micshl]{A27}{A-27}{Uncore Hardware Knob Validity Matrix (Single \texttt{Tab-RD} Trace)}
+        \AppIdxRow[micshl]{A28}{A-28}{Privacy Threat Model, Raw-Hash Audit \& Keyed \texttt{4 KB} Page $\pi_K$}
+        \AppIdxRow[micshl]{A29}{A-29}{Synthesis Runtime (Table 3.2), \texttt{GPT-2} Role \& \texttt{A100} Break-Even}
+        \AppIdxRow[micshl]{A30}{A-30}{Why Sweep \texttt{128B--16KB} L1D, $10\times$ Warmup \& \texttt{4 KB} L2 Ratio}
+        \AppIdxRow[micshl]{A31}{A-31}{Memorization Audit: Local Weights, $Q_\delta$ DCR Critic \& $(\varepsilon,\delta)$-DP}
+        \AppIdxRow[micshl]{A32}{A-32}{Why Causal \texttt{GPT-2} + Stack Over \texttt{HRD}, \texttt{GAN} \& \texttt{xVal}/\texttt{FoNE}}
+        \AppIdxRow[micshl]{A33}{A-33}{\texttt{2-Way} Set Conflicts, Dirty Write-Backs \& \texttt{DDR3-1600} \texttt{FR-FCFS}}
+        \AppIdxRow[micshl]{A34}{A-34}{Per-App Residual Audit: Path-0 Collisions, \texttt{gcc} \& 1-vs-0 \texttt{RD}}%
+      }
+    \end{column}
+    \begin{column}{0.492\linewidth}
+      \AppTableCard[micsblue]{Part D $\cdot$ Ch.\ 4 \texttt{VitaBeta} Portability, Ablations \& Dirty-Q\&A (\texttt{A-35}--\texttt{A-47})}{%
+        \AppIdxRow[micsblue]{A35}{A-35}{Three-Tier Hardware Portability \& Pre-Training Source Table 4.6}
+        \AppIdxRow[micsblue]{A36}{A-36}{8-Backbone \& \texttt{CPD} Ablation: Neural vs.\ Convex Stall Recovery}
+        \AppIdxRow[micsblue]{A37}{A-37}{Baseline Fairness vs.\ \texttt{Re-SimPoint}, \texttt{SMARTS} \& ML Surrogates}
+        \AppIdxRow[micsblue]{A38}{A-38}{\texttt{126}-Trace Single-Core Matrix (\texttt{504} Runs vs.\ \texttt{BERTI} Quartiles)}
+        \AppIdxRow[micsblue]{A39}{A-39}{Unseen Prefetcher DSE (\texttt{SPP}, \texttt{Bingo}, \texttt{BERTI}) \& Boundary Behavior}
+        \AppIdxRow[micsblue]{A40}{A-40}{Why Stage 1 Needs OoO \texttt{ROB} Anchors \& \texttt{64B} Window Concatenation}
+        \AppIdxRow[micsblue]{A41}{A-41}{Complete 4-Core \texttt{gem5} \texttt{NPB-A} Table \& \texttt{LU} \texttt{MESI} Audit}
+        \AppIdxRow[micsblue]{A42}{A-42}{\texttt{64}-Worker Cluster Amortization \& Operational Scope Boundaries}
+        \AppIdxRow[micsblue]{A43}{A-43}{\texttt{ChampSim} \texttt{64B} \texttt{fseek} Concatenation Safety \& $>2\text{ MB}$ Tail}
+        \AppIdxRow[micsblue]{A44}{A-44}{Neural vs.\ 0-GPU \texttt{1D-TV}, Zero-Shot Physics \& JVM \texttt{TLB} Outlier}
+        \AppIdxRow[micsblue]{A45}{A-45}{Empirical vs.\ Analytical Cache Scope \& Core-Width Re-Anchoring}
+        \AppIdxRow[micsblue]{A46}{A-46}{Why Not Fewer \texttt{LoopPoint} Clusters ($k{=}4$)? 4-Core Bias Audit}
+        \AppIdxRow[micsblue]{A47}{A-47}{Why Unweighted $N_{\mathrm{kept}}/C_{\mathrm{kept}}$ Is Unbiased, Floor Clamp \& Margins}%
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% PDF Page 127: Interactive Master Index (3/5) — Conserved Archive (M-01..M-33)
+% -----------------------------------------------------------------------------
+\SetSectionTag{\hyperlink{app:index}{$\hookleftarrow$ 1/5}\enspace\hyperlink{app:index2}{$\hookleftarrow$ 2/5}\enspace INDEX 3/5 $\cdot$ \hyperlink{app:index4}{4/5 $\hookrightarrow$}\enspace\hyperlink{app:index5}{5/5 $\hookrightarrow$}}
+\begin{frame}[t]{Appendix Index (3/5) $\cdot$ Extended Main-Deck Visual \& Ablation Archive (\texttt{M-01}--\texttt{M-33})}
+  \hypertarget{app:index3}{}
+  \vspace{-0.4mm}
+  \begin{columns}[T,totalwidth=\linewidth]
+    \begin{column}{0.492\linewidth}
+      \AppTableCard[micsteal]{Part E1 $\cdot$ Overview \& Ch.\ 5 \texttt{GPUsim} Archive (\texttt{M-01}--\texttt{M-15})}{%
+        \AppIdxRow[hkustnavy]{M01}{M-01}{Extended Formula \& Locality Trilogy Architecture Map}
+        \AppIdxRow[micsteal]{M02}{M-02}{Full SIMT GPU vs.\ Out-of-Order CPU Pipeline Comparison}
+        \AppIdxRow[micsteal]{M03}{M-03}{Pre-Volta Lockstep Masking vs.\ Post-Volta Register File}
+        \AppIdxRow[micsteal]{M04}{M-04}{Theoretical Origins: Chandy-Misra PDES \& \texttt{HOTL}}
+        \AppIdxRow[micsteal]{M05}{M-05}{State-of-the-Art GPU Simulator Taxonomy}
+        \AppIdxRow[micsteal]{M06}{M-06}{Three-Panel Cycle-Stepped vs.\ Next-Event SM Loops}
+        \AppIdxRow[micsteal]{M07}{M-07}{Complete Five-Class Shared-L2 Latency \& Lookahead Table}
+        \AppIdxRow[micsteal]{M08}{M-08}{\texttt{CuTe} Tensor Layouts, 32-Lane Bit Slicing \& Coalescing}
+        \AppIdxRow[micsteal]{M09}{M-09}{Algebraic $\mathbb{F}_2$ XOR Shared-Memory Bank Swizzling}
+        \AppIdxRow[micsteal]{M10}{M-10}{Sectored L1 4-Bit MSHR, Streaming (\texttt{.EF}) \& Store Residency}
+        \AppIdxRow[micsteal]{M11}{M-11}{Worked 6-Bundle Sectored \texttt{HOTL} Closure Audit}
+        \AppIdxRow[micsteal]{M12}{M-12}{Sectored Cache Locality Ablation (\texttt{SM86} \& \texttt{SM120})}
+        \AppIdxRow[micsteal]{M13}{M-13}{Hardware Calibration \& \texttt{NVBit} Reconciliation Ablation}
+        \AppIdxRow[micsteal]{M14}{M-14}{Full 625-Workload Scatter Parity \& Error CDF Plots}
+        \AppIdxRow[micsteal]{M15}{M-15}{Per-Suite Accuracy Across All Six GPU Benchmark Suites}%
+      }
+    \end{column}
+    \begin{column}{0.492\linewidth}
+      \AppTableCard[micshl]{Part E2 $\cdot$ Ch.\ 3 \texttt{Tab-RD} Archive (\texttt{M-16}--\texttt{M-17})}{%
+        \AppIdxRow[micshl]{M16}{M-16}{Uniform Digit Cross-Entropy vs.\ Stepwise 64B Cache Miss}
+        \AppIdxRow[micshl]{M17}{M-17}{Worked 64-Slot Stack Lookup, 2-Way Address Mux \& MRU Update}%
+      }
+      \vspace{0.85mm}
+      \AppTableCard[micsblue]{Part E3 $\cdot$ Ch.\ 4 \texttt{VitaBeta} Archive (\texttt{M-18}--\texttt{M-33})}{%
+        \AppIdxRow[micsblue]{M18}{M-18}{Three-Generation Sampling: \texttt{SimPoint}, \texttt{BarrierPoint} \& \texttt{LoopPoint}}
+        \AppIdxRow[micsblue]{M19}{M-19}{Table 4.1 Filter Ceiling \& \texttt{Re-SimPoint} Sub-Window Warmup}
+        \AppIdxRow[micsblue]{M20}{M-20}{Stage 3 Full Plate: Expected $\mathcal{O}(L)$ \texttt{AR(1)-PELT} \& Warmup}
+        \AppIdxRow[micsblue]{M21}{M-21}{Methodological Origins: Masked Imputation \& Trend Cuts}
+        \AppIdxRow[micsblue]{M22}{M-22}{Complete 12-D Stage-1 Locality Schema \& Z-Score Alignment}
+        \AppIdxRow[micsblue]{M23}{M-23}{Cross-Batch Reuse Consistency \& $\mathcal{O}(WC)$ Stall Formulation}
+        \AppIdxRow[micsblue]{M24}{M-24}{Stage 2a Full Plate: 12-D Masked \texttt{ImputeFormer} \& Throughput}
+        \AppIdxRow[micsblue]{M25}{M-25}{Stage 2b Architecture: Practical $\mathcal{O}(L)$ 1D-TV Solver (CPU)}
+        \AppIdxRow[micsblue]{M26}{M-26}{Stage 3 Prefix-Sum \& Expected $\mathcal{O}(L)$ \texttt{AR(1)-PELT} Recursion}
+        \AppIdxRow[micsblue]{M27}{M-27}{Cross-Suite Zero-Retraining Transfer \& Break-Even Curve}
+        \AppIdxRow[micsblue]{M28}{M-28}{Eight-Model Backbone \& Changepoint Detector Shootout}
+        \AppIdxRow[micsblue]{M29}{M-29}{Single-Core Error Quartile Boxplots Across 126 Traces}
+        \AppIdxRow[micsblue]{M30}{M-30}{Restored $2\times$ Five-Metric Benchmark (Fig.\ 4.6) \& $2\times$/$4\times$/$10\times$}
+        \AppIdxRow[micsblue]{M31}{M-31}{Prefetcher Mechanisms (\texttt{BERTI}, \texttt{Bingo}, \texttt{SPP}) \& Profiling}
+        \AppIdxRow[micsblue]{M32}{M-32}{Multi-Level L1D \& L2 Cache Capacity Sensitivity Curves}
+        \AppIdxRow[micsblue]{M33}{M-33}{Managed \& Web Server Workloads (JVM, \texttt{Node.js}, \texttt{PHP-FPM})}%
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% PDF Page 128: Interactive Master Index (4/5) — Storyboard Migrations (M-34..M-63)
+% -----------------------------------------------------------------------------
+\SetSectionTag{\hyperlink{app:index}{$\hookleftarrow$ 1/5}\enspace\hyperlink{app:index2}{$\hookleftarrow$ 2/5}\enspace\hyperlink{app:index3}{$\hookleftarrow$ 3/5}\enspace INDEX 4/5 $\cdot$ \hyperlink{app:index5}{5/5 $\hookrightarrow$}}
+\begin{frame}[t]{Appendix Index (4/5) $\cdot$ Storyboard \& Formula-Plate Archive (\texttt{M-34}--\texttt{M-63})}
+  \hypertarget{app:index4}{}
+  \vspace{-0.4mm}
+  \begin{columns}[T,totalwidth=\linewidth]
+    \begin{column}{0.492\linewidth}
+      \AppTableCard[micsteal]{Part E4 $\cdot$ Ch.\ 5 \texttt{GPUsim} \& \texttt{HOTL} Archive (\texttt{M-34}--\texttt{45}, \texttt{M-55}--\texttt{58})}{%
+        \AppIdxRow[micsteal]{M34}{M-34}{CUDA Thread Hierarchy to Silicon Die \& Sectored L2}
+        \AppIdxRow[micsteal]{M35}{M-35}{Inside One Post-Volta SM \& Sub-Core (SMSP) Datapath}
+        \AppIdxRow[micsteal]{M36}{M-36}{State-of-the-Art GPU Simulators \& Locality Models (Table)}
+        \AppIdxRow[micsteal]{M37}{M-37}{23-Bit SASS Control Prefix, Stall Bitmasks \& Readiness}
+        \AppIdxRow[micsteal]{M38}{M-38}{Warp Coalescing Ring Walkthrough}
+        \AppIdxRow[micsteal]{M39}{M-39}{SM Memory Datapath: Write-Validate, Coalescer \& \texttt{TMA}}
+        \AppIdxRow[micsteal]{M40}{M-40}{Sizing GPU Caches: Exact Tree vs.\ Scalar \& Volume \texttt{HOTL}}
+        \AppIdxRow[micsteal]{M41}{M-41}{Mattson Stack Inclusion, Reuse Distance \& Tree Cost}
+        \AppIdxRow[micsteal]{M42}{M-42}{Analytical \texttt{HOTL}: Reuse Time, Window Footprint \& Slope}
+        \AppIdxRow[micsteal]{M43}{M-43}{Coupled Line Tag + 32B Sector \& Intra-Warp Order Bound}
+        \AppIdxRow[micsteal]{M44}{M-44}{Coalesced Volume Clock, 5-Tuple State \& \texttt{HOTL} Equations}
+        \AppIdxRow[micsteal]{M45}{M-45}{Complete Six-Bundle Sectored \texttt{HOTL} State-Update Table}
+        \AppIdxRow[micsteal]{M55}{M-55}{Three-Column SM Sub-Core Floorplan (Full Hardware Plate)}
+        \AppIdxRow[micsteal]{M56}{M-56}{Formal Cross-SM L2 Lookahead Horizon \& MSHR Derivation}
+        \AppIdxRow[micsteal]{M57}{M-57}{Detailed 514-Cycle Ampere Tensor Core Tile \& Hex-PC Table}
+        \AppIdxRow[micsteal]{M58}{M-58}{Formal Sectored Lookup \& \texttt{DEPBAR.LE} FIFO Countdown}%
+      }
+    \end{column}
+    \begin{column}{0.492\linewidth}
+      \AppTableCard[micshl]{Part E5 $\cdot$ Ch.\ 3 \texttt{Tab-RD} Migrations (\texttt{M-46}--\texttt{52}, \texttt{M-59}--\texttt{60})}{%
+        \AppIdxRow[micshl]{M46}{M-46}{Shorter Token Sequences Reduce Training \& Generation Time}
+        \AppIdxRow[micshl]{M47}{M-47}{End-to-End Memory Trace Synthesis \& Evaluation Workflow}
+        \AppIdxRow[micshl]{M48}{M-48}{L1 Miss-Ratio Curves \& Error Across Cache Sizes}
+        \AppIdxRow[micshl]{M49}{M-49}{L1 Miss-Ratio Error Across SPEC CPU2017 Benchmarks}
+        \AppIdxRow[micshl]{M50}{M-50}{L2 Miss-Ratio Accuracy \& L1 Cache Filtering}
+        \AppIdxRow[micshl]{M51}{M-51}{Memory Read-Latency Error Across Sizes \& Benchmarks}
+        \AppIdxRow[micshl]{M52}{M-52}{\texttt{Tab-RD} Scope Limits \& Out-of-Order CPU Bridge}
+        \AppIdxRow[micshl]{M59}{M-59}{Complete 12-Benchmark Reuse Coverage Matrix (Table 3.9)}
+        \AppIdxRow[micshl]{M60}{M-60}{Complete 12-Benchmark SPEC CPU2017 Domains \& Setup Table}%
+      }
+      \vspace{0.9mm}
+      \AppTableCard[micsblue]{Part E6 $\cdot$ Ch.\ 4 \texttt{VitaBeta} Migrations (\texttt{M-53}--\texttt{54}, \texttt{M-61}--\texttt{63})}{%
+        \AppIdxRow[micsblue]{M53}{M-53}{Motivation: Pre-RTL CPU Exploration \& Portable Pruning}
+        \AppIdxRow[micsblue]{M54}{M-54}{Stage 4 Analytical Window-Sizing \& Budget-Search Equations}
+        \AppIdxRow[micsblue]{M61}{M-61}{Four-Panel Intra-Slice Phases \& Pruning Paradigm Plate}
+        \AppIdxRow[micsblue]{M62}{M-62}{Detailed Four-Stage \texttt{VitaBeta} Parameter \& Loss Plate}
+        \AppIdxRow[micsblue]{M63}{M-63}{Offline Window Concatenation vs.\ 4-Core \texttt{gem5} Timeline}%
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% PDF Page 109: Interactive Master Index (5/5) — Restored Archive (M-64..M-100)
+% -----------------------------------------------------------------------------
+\SetSectionTag{\hyperlink{app:index}{$\hookleftarrow$ 1/5}\enspace\hyperlink{app:index2}{$\hookleftarrow$ 2/5}\enspace\hyperlink{app:index3}{$\hookleftarrow$ 3/5}\enspace\hyperlink{app:index4}{$\hookleftarrow$ 4/5}\enspace INDEX 5/5}
+\begin{frame}[t]{Appendix Index (5/5) $\cdot$ Restored Full-Plate \& Cut-Slide Archive (\texttt{M-64}--\texttt{M-100})}
+  \hypertarget{app:index5}{}
+  \vspace{-0.4mm}
+  \begin{columns}[T,totalwidth=\linewidth]
+    \begin{column}{0.492\linewidth}
+      \AppTableCard[hkustnavy]{Part E7 $\cdot$ Overview \& Cross-Thesis Full Plates (\texttt{M-64}--\texttt{M-71})}{%
+        \AppIdxRow{M64}{M-64}{Silicon vs.\ Academic Simulator Speed Wall (Dual-Axis)}
+        \AppIdxRow{M65}{M-65}{Architectural Simulation Speed Wall (Full Unmasked Plate)}
+        \AppIdxRow{M66}{M-66}{Memory Hierarchy, Sectored Cache Lines \& \texttt{RD} Primer}
+        \AppIdxRow{M67}{M-67}{Mainline 1: Three Simulation Bottlenecks Across Stack}
+        \AppIdxRow{M68}{M-68}{Three Simulation Bottlenecks (Full Unmasked Plate)}
+        \AppIdxRow{M69}{M-69}{Complete 12-Cell Cross-Stack Method \& Locality Roadmap}
+        \AppIdxRow{M70}{M-70}{Visual Architecture Map of the Three-System Trilogy}
+        \AppIdxRow{M71}{M-71}{Master Symbol Disambiguation \& Positioning (Tables 2.2--2.3)}%
+      }
+      \vspace{0.85mm}
+      \AppTableCard[micsteal]{Part E8 $\cdot$ Ch.\ 5 \texttt{GPUsim} Restored Plates (\texttt{M-72}--\texttt{M-80})}{%
+        \AppIdxRow[micsteal]{M72}{M-72}{Why CPU Trace Synthesis \& Loop Sampling Break on GPUs}
+        \AppIdxRow[micsteal]{M73}{M-73}{Full Pre-RTL Design Pipeline \& Dual GPU Bottlenecks}
+        \AppIdxRow[micsteal]{M74}{M-74}{Two Hardware Insights (Full Unmasked Plate)}
+        \AppIdxRow[micsteal]{M75}{M-75}{Full Cycle-Driven Stall Breakdown \& Speed-Error Pareto}
+        \AppIdxRow[micsteal]{M76}{M-76}{Extended Scope: Async Overlap, \texttt{SMEM} Bypass \& \texttt{DSMEM}}
+        \AppIdxRow[micsteal]{M77}{M-77}{128B Line \& 32B Sector MRCs, Envelope \& 5-Stage Trajectory}
+        \AppIdxRow[micsteal]{M78}{M-78}{Per-Workload IPC Boxplots \& 7-Subsystem Heatmap (Fig.\ 5.15)}
+        \AppIdxRow[micsteal]{M79}{M-79}{Intra-SM Aliased \texttt{B0}, \texttt{.reuse} RFC \& \texttt{BAR.SYNC} Walkthrough}
+        \AppIdxRow[micsteal]{M80}{M-80}{Proposition 2 Cross-SM Store, MSHR \& \texttt{MEMBAR} Invariants}%
+      }
+    \end{column}
+    \begin{column}{0.492\linewidth}
+      \AppTableCard[micshl]{Part E9 $\cdot$ Ch.\ 3 \texttt{Tab-RD} Restored Plates (\texttt{M-81}--\texttt{M-92})}{%
+        \AppIdxRow[micshl]{M81}{M-81}{Pre-RTL Memory Exploration in Chip Design \& EDA Flow}
+        \AppIdxRow[micshl]{M82}{M-82}{\texttt{Tab-Base} (19 Tokens) \& Worked 2-Way Set-Conflict Eviction}
+        \AppIdxRow[micshl]{M83}{M-83}{64B SRAM Byte Lattice, $+8\text{B}$ Stride Wrap \& Base-10 Shift}
+        \AppIdxRow[micshl]{M84}{M-84}{Workload Failure Modes: $>4\text{ KB}$ Tiles, $+4\text{B}$ \& Compute}
+        \AppIdxRow[micshl]{M85}{M-85}{Unified 4-Panel \texttt{SPEC17} L1, L2 \& Read-Latency Dashboard}
+        \AppIdxRow[micshl]{M86}{M-86}{Full Client-to-Vendor IP Boundary \& \texttt{gem5} Hierarchy}
+        \AppIdxRow[micshl]{M87}{M-87}{Five Coupled Trace Fields vs.\ \texttt{WEST}, \texttt{STM}, \texttt{HRD} \& \texttt{Mocktails}}
+        \AppIdxRow[micshl]{M88}{M-88}{Discrete Digit Tokenization vs.\ Continuous \texttt{GAN}/\texttt{VAE} Blur}
+        \AppIdxRow[micshl]{M89}{M-89}{Arrival Burst Queueing (\texttt{MSHR} + \texttt{DDR3}) \& 64B Residency}
+        \AppIdxRow[micshl]{M90}{M-90}{Why 27-Token \texttt{Tab-IC} Stretches Gaps \& Drains \texttt{DDR3} Queues}
+        \AppIdxRow[micshl]{M91}{M-91}{Base-Address Relocation Invariance \& Stack Inclusion}
+        \AppIdxRow[micshl]{M92}{M-92}{Complete 9-Request LRU Stack Walkthrough (Table 3.1)}%
+      }
+      \vspace{0.45mm}
+      \AppTableCard[micsblue]{Part E10 $\cdot$ Restored \& Cut Main-Deck Plates (\texttt{M-93}--\texttt{M-100})}{%
+        \AppIdxRow[micsblue]{M93}{M-93}{Warm Steady-State Loops vs.\ Phase Transitions (Full Plate)}
+        \AppIdxRow[micsblue]{M94}{M-94}{Out-of-Order Commit Batches \& Stall Hiding (Table 4.2)}
+        \AppIdxRow[micsblue]{M95}{M-95}{Stage 4 Full Plate: Window Sizing, Budget Search \& 250K}
+        \AppIdxRow[micsblue]{M96}{M-96}{Complete \texttt{ScaleAndMerge} Algorithm 4.1 \& Multi-Anchor Eq.\ 4.2}
+        \AppIdxRow[micsteal]{M97}{M-97}{Sectored Line Anatomy \& Async Copy Wakeup (\texttt{DEPBAR.LE})}
+        \AppIdxRow[micshl]{M98}{M-98}{\texttt{SPEC CPU2017} Synthesis Cost \& Scaled \texttt{gem5} Setup}
+        \AppIdxRow[micsblue]{M99}{M-99}{Trace-Driven Core Setup \& 133-Workload Matrix}
+        \AppIdxRow[micsteal]{M100}{M-100}{Worked 6-Step Sectored \texttt{HOTL} Trace (Full Plate)}%
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% Chapter Summaries & Scope Transitions (S-01 .. S-04, Pages 130..133)
+% -----------------------------------------------------------------------------
+\AppArchiveTag{PART I $\cdot$ CH.\ 5 SUMMARY}{main:p45}{Slide 44}
+\begin{frame}[c]{S-01 $\cdot$ Part I Summary \& Transition to Memory \& CPU Simulation}
+  \hypertarget{app:S01}{}
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[inner sep=0pt,anchor=north] at ([yshift=-8.2mm]current page.north) {%
+      \includegraphics[width=157.8mm,height=77.4mm,keepaspectratio]{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_appx_s01.pdf}%
+    };
+  \end{tikzpicture}
+\end{frame}
+
+\AppArchiveTag{PART II $\cdot$ CH.\ 3 SCOPE}{main:p72}{Slide 71}
+\begin{frame}{S-02 $\cdot$ \texttt{Tab-RD} Scope Boundary, Synthesis Cost, and Motivation for Part III}
+  \hypertarget{app:S02}{}
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[inner sep=0pt,anchor=north] at ([yshift=-8.2mm]current page.north) {%
+      \includegraphics[width=157.8mm,height=77.4mm,keepaspectratio]{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_tabrd_s02.pdf}%
+    };
+  \end{tikzpicture}
+\end{frame}
+
+\AppArchiveTag{PART II $\cdot$ CH.\ 3 SUMMARY}{main:p72}{Slide 71}
+\begin{frame}[c]{S-03 $\cdot$ Part II Summary: Memory Workload Synthesis (\texttt{Tab-RD})}
+  \hypertarget{app:S03}{}
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[inner sep=0pt,anchor=north] at ([yshift=-8.2mm]current page.north) {%
+      \includegraphics[width=157.8mm,height=77.4mm,keepaspectratio]{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_appx_s03.pdf}%
+    };
+  \end{tikzpicture}
+\end{frame}
+
+\AppArchiveTag{PART III $\cdot$ CH.\ 4 SUMMARY}{main:p97}{Slide 96}
+\begin{frame}{S-04 $\cdot$ Part III Summary: Out-of-Order CPU Trace Pruning (\texttt{VitaBeta})}
+  \hypertarget{app:S04}{}
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=center, inner sep=0pt]
+      at ([yshift=-2.08mm]current page.center) {%
+        \includegraphics[width=157.80mm,height=75.00mm,keepaspectratio]{\VBOpenFigDir/fig_vb_ch4_30.pdf}%
+      };
+  \end{tikzpicture}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% Visual Q&A Slides A-01 .. A-49 (PDF Pages 134 .. 182)
+% -----------------------------------------------------------------------------
+\input{appendix/part1_a01_a09}
+\input{appendix/part2_a10_a14}
+\input{appendix/part3_a15_a20}
+\input{appendix/part4_a21_a28}
+
+% -----------------------------------------------------------------------------
+% Extended Main-Deck Visual & Ablation Archive M-01 .. M-100 (PDF Pages 163 .. 262)
+% -----------------------------------------------------------------------------
+\input{appendix/part0_migrated_main}

@@ -1,0 +1,112 @@
+% =============================================================================
+% Shared Macros for Final Defense Visual Q&A Appendix (A-01 .. A-28)
+% Strictly ZERO footnotes, ZERO bottom takeaway strips, ZERO bottom footlines.
+% Canvas: 16:9 Beamer (160.0mm x 90.0mm, margins 4.2mm => \linewidth = 151.6mm).
+% =============================================================================
+
+\providecommand{\AppFigDir}{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/appendix}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\hyphenpenalty=10000\exhyphenpenalty=10000}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash\hyphenpenalty=10000\exhyphenpenalty=10000}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash\hyphenpenalty=10000\exhyphenpenalty=10000}p{#1}}
+
+% Top-right header pill linking back to the interactive Appendix Index (Page 104)
+\newcommand{\AppTag}[1]{%
+  \SetSectionTag{\hyperlink{app:index}{APPENDIX $\cdot$ #1}}%
+}
+
+% Compact status pills inside tables (eliminates any need for table footnotes)
+\newcommand{\PillGood}[1]{%
+  \tikz[baseline=(p.base)]\node[
+    rounded corners=1.2pt, fill=micsteal!14, draw=micsteal!65, line width=0.35pt,
+    text=micsteal!90!black, inner xsep=2.2pt, inner ysep=0.65pt,
+    font=\sffamily\bfseries\fontsize{5.6pt}{6.4pt}\selectfont
+  ] (p) {#1};%
+}
+\newcommand{\PillWarn}[1]{%
+  \tikz[baseline=(p.base)]\node[
+    rounded corners=1.2pt, fill=micswarmbg, draw=micshl!70, line width=0.35pt,
+    text=micshl!95!black, inner xsep=2.2pt, inner ysep=0.65pt,
+    font=\sffamily\bfseries\fontsize{5.6pt}{6.4pt}\selectfont
+  ] (p) {#1};%
+}
+\newcommand{\PillBad}[1]{%
+  \tikz[baseline=(p.base)]\node[
+    rounded corners=1.2pt, fill=hkustsoftred, draw=micscrimson!65, line width=0.35pt,
+    text=micscrimson!90!black, inner xsep=2.2pt, inner ysep=0.65pt,
+    font=\sffamily\bfseries\fontsize{5.6pt}{6.4pt}\selectfont
+  ] (p) {#1};%
+}
+\newcommand{\PillInfo}[1]{%
+  \tikz[baseline=(p.base)]\node[
+    rounded corners=1.2pt, fill=hkustsoftblue, draw=hkustnavy!45, line width=0.35pt,
+    text=hkustnavy, inner xsep=2.2pt, inner ysep=0.65pt,
+    font=\sffamily\bfseries\fontsize{5.6pt}{6.4pt}\selectfont
+  ] (p) {#1};%
+}
+
+% Full-width Question Banner directly under the 7.2mm Beamer header
+\newcommand{\AppendixQABanner}[1]{%
+  \vspace{-0.3mm}%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=micsslatesoft,
+    colframe=hkustnavy!28,
+    borderline west={2.3pt}{0pt}{micsorange},
+    boxrule=0.4pt,
+    arc=0.9mm,
+    left=1.9mm,right=1.7mm,top=0.75mm,bottom=0.75mm,
+    boxsep=0pt,
+    before skip=0pt,
+    after skip=1.2mm,
+    fontupper=\sffamily\fontsize{7.25pt}{8.75pt}\selectfont\color{micsink}\micsragged
+  ]
+    \textbf{\color{hkustnavy}Question:}\enspace #1%
+  \end{tcolorbox}%
+}
+
+% Framed panel for tables and structured evidence matrices
+\newcommand{\AppTableCard}[3][hkustnavy]{%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=white,
+    colframe=#1!38,
+    colbacktitle=#1,
+    coltitle=white,
+    fonttitle=\sffamily\bfseries\fontsize{7.1pt}{8.4pt}\selectfont\micsragged,
+    title={#2},
+    boxrule=0.45pt,
+    arc=1.0mm,
+    toptitle=0.75mm,bottomtitle=0.75mm,
+    left=1.3mm,right=1.3mm,top=0.9mm,bottom=0.9mm,
+    boxsep=0pt,
+    before skip=0pt,
+    after skip=0pt,
+    fontupper=\sffamily\fontsize{6.6pt}{8.0pt}\selectfont\color{micsink}\micsragged
+  ]
+    #3%
+  \end{tcolorbox}%
+}
+
+% Framed panel for Matplotlib vector figures
+\newcommand{\AppFigCard}[3][micsteal]{%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=white,
+    colframe=#1!38,
+    colbacktitle=#1,
+    coltitle=white,
+    fonttitle=\sffamily\bfseries\fontsize{7.1pt}{8.4pt}\selectfont\micsragged,
+    title={#2},
+    boxrule=0.45pt,
+    arc=1.0mm,
+    toptitle=0.75mm,bottomtitle=0.75mm,
+    left=1.0mm,right=1.0mm,top=0.8mm,bottom=0.8mm,
+    boxsep=0pt,
+    before skip=0pt,
+    after skip=0pt,
+    halign=center
+  ]
+    #3%
+  \end{tcolorbox}%
+}

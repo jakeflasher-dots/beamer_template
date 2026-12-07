@@ -1,0 +1,711 @@
+\SectionCoverSlide
+  {SELF-REVIEWED Q\&A\quad$\cdot$\quad PART III VITABETA}
+  {Part III Technical Defense Q\&A (\code{VitaBeta})}
+  {{\bfseries\color{hkustnavy}Out-of-Order CPU \& Prefetcher Trace Acceleration}\\[3.2pt]{\fontsize{8.3pt}{11.5pt}\selectfont\color{micsmuted}Submitted to ACM TACO\enspace$\cdot$\enspace Self-Explanatory Audit Tables + 60--120s Verbal Answers}}
+\SetSectionTag{SELF-REVIEWED Q\&A\quad$\cdot$\quad PART III VITABETA}
+
+% -----------------------------------------------------------------------------
+% Q1: Three-Tier Hardware Portability Matrix (Page 69)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q1: Three-Tier Hardware Portability Matrix}
+  {Chapter~4 frames \code{VitaBeta} as hardware-independent locality pruning, yet Stage~1 logs \code{ROB} retirement-window \code{IPC} anchors $r_k$ on one fixed $4\text{ GHz}$, $6$-wide, $512$-entry \code{ROB} core (\code{ChampSim} + \code{Ramulator 2.0}). Which components genuinely transfer across hardware, and where does a core-pipeline change require re-anchoring?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Portability Tier} &
+      \QAThdr{What Stays Frozen / Reused} &
+      \QAThdr{Empirical Transfer Scope \& Error} &
+      \QAThdr{Hard Boundary / Re-Profiling Cost} \\
+      \midrule
+      \textbf{1.\ Neural Weights} &
+      Single \code{bfs-10} checkpoint frozen; zero gradient updates ($0.50\text{ h}$ GPU) &
+      Transfers across all $126$ \code{SPEC06/17}, \code{GAP} \& \code{Server} slices ($3.22\%$--$3.46\%$ $2\times$ \code{IPC} spread across $3$ pre-train traces, Table~4.6) &
+      Relies on dimensionless \code{64B} stack $\mathrm{RD}$, stride, hashed \code{PC} + within-trace $z$-scoring (Eq.~4.1) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{2a.\ Keep-List (Prefetchers)} &
+      Single no-prefetch keep-list $T'$ replayed on unmodified \code{ChampSim} &
+      Transfers zero-shot to unseen \code{BERTI}, \code{Bingo} \& \code{SPP}; preserves \code{SPP} $>$ \code{Bingo} $>$ \code{BERTI} ($\tau = 1.00$, $1.06\%$ mean $10\times$ $\Delta\mathrm{IPC}$ err, Table~4.4) &
+      Assumes speculative prefetches do not create off-core \code{DDR5} bank cliffs invisible to demand $\mathrm{RD}$ \\
+      \textbf{2b.\ Keep-List (Cache Sizes)} &
+      Same no-prefetch keep-list $T'$ without re-pruning &
+      \code{48 KB} L1D / \code{512 KB} L2 directly measured ($3.46\%$--$5.47\%$ \code{IPC}); \code{16 KB}--\code{2 MB} ensemble power-law projection bounded $< 8.6\%$ (Fig.~4.11) &
+      Breaks across discrete software-tile cliffs (shrinking L1D below a \code{48 KB} tile to \code{16 KB} hits $8.55\%$ err) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{3.\ Core / \code{ROB} Width} &
+      Frozen \code{bfs-10} weights (or $0\text{ h}$ GPU \code{1D-TV} smoother) reused &
+      \textbf{Not} keep-list-invariant to \code{ROB} depth ($128$ vs.\ $512$), commit width ($4$- vs.\ $8$-wide), \code{SMT}, or \code{ISA} (\S4.5.2) &
+      Requires $1$ fast no-prefetch Stage~1 anchor pass ($3.54\text{ h}$) per core width; amortizes across $N \ge 2$ uncore configs \\
+      \textbf{4.\ Multi-Core FS \code{gem5}} &
+      Frozen \code{bfs-10} weights + \code{AR(1)-PELT}; $\langle\code{PC}, \Delta\code{inst}\rangle$ markers &
+      Transfers to 4-core x86-64 \code{SkyLakeCPU} + \code{Ruby MESI} (\code{NPB-A}: $23.9\times$ speedup, $9.9\%$ unweighted / $9.6\%$ weighted \code{IPC} err) &
+      Per-thread \code{IPC} anchor misses cross-core \code{MESI} \code{RFO} invalidations ($16.3\%$ weighted miss err; \code{LU} $37.5\%$) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {\code{VitaBeta} separates weight portability (universal across suites/ISAs) from keep-list portability (valid across unseen prefetchers and uncore sweeps, re-anchored across core/\code{ROB} widths).}
+  {Chapter~4 separates hardware portability into three distinct levels rather than claiming universal invariance across every processor structure. At the neural-model level, \code{ImputeFormer} weights pre-trained once on a single \code{GAP} \code{bfs-10} graph trace remain completely frozen across all $126$ \code{SPEC06}, \code{SPEC17}, \code{GAP}, and cloud \code{Server} regions without gradient updates. Cross-benchmark transfer succeeds because eleven of our twelve input features capture dimensionless program locality---logarithmic 64-byte Mattson stack reuse distance, address stride, opcode class, and hashed program counters---while Stage~1 standardizes \code{ROB} retirement-window throughput $r_k$ via within-trace $z$-scoring. Swapping the pre-training trace among \code{astar}, \code{bfs-10}, and \code{gcc} shifts two-fold geomean \code{IPC} error by less than $0.24$ percentage points.\par\vspace{1.4mm}%
+  At the pruned-trace level, a single keep-list $\mathcal{M}^\star$ generated with all prefetchers disabled transfers directly across unseen uncore memory hierarchies. Replaying that identical pruned trace across \code{BERTI}, \code{Bingo}, and \code{SPP} preserves the exact \code{SPP} over \code{Bingo} over \code{BERTI} suite ranking through ten-fold compression with $1.06\%$ mean speedup error, and keeps ensemble cache-capacity projections within $8.6\%$ down to $16\text{ kilobytes}$.\par\vspace{1.4mm}%
+  At the core-pipeline level, Section~4.5.2 states a firm boundary: keep-lists are not invariant to \code{ROB} depth, commit width, or \code{SMT} changes, which require one $3.54$-hour no-prefetch anchor pass per core width while reusing the frozen neural weights.}
+
+% -----------------------------------------------------------------------------
+% Q2: ML Throughput Surrogates vs. Trace Pruning & Break-Even (Page 70)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q2: ML Surrogates vs.\ Trace Pruning \& Break-Even}
+  {Parameterized ML surrogates like \code{Concorde} (ASPLOS\,'25) already accept \code{ROB} and cache knobs to predict \code{CPI} across unseen cache sizes, while \code{VitaBeta} pays a $3.54\text{ h}$ Stage~1 pass per unseen slice. How is \code{VitaBeta} positioned fairly against \code{Concorde}, and what does ``Zero Training'' actually cost?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Paradigm / Tool} &
+      \QAThdr{Unseen C++ State Machines?} &
+      \QAThdr{Telemetry \& Fidelity Scope} &
+      \QAThdr{Upfront Cost \& Break-Even $n_{\mathrm{break}}$} \\
+      \midrule
+      \textbf{Block ML (\code{Ithemal})} &
+      No --- assumes ideal L1 cache hits &
+      Basic-block throughput only; blind to cache misses, \code{MSHR}s, \code{TLB} walks \& \code{DDR5} &
+      Offline training once; fails on memory-stalled workloads ($\mathrm{LLC\ MPKI} > 1.0$) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Fixed-uArch ML (\code{SimNet})} &
+      No --- weights locked to one pipeline &
+      Instruction latency prediction on trained config; zero uncore transfer &
+      Multi-thousand-CPU-hour ground-truth sim + GPU re-training per uArch change \\
+      \textbf{Knob-Aware ML (\code{Concorde})} &
+      Scalar knobs (\code{ROB}, cache size) only; \textbf{cannot} run new C++ prefetcher logic &
+      Outputs scalar \code{CPI} only; emits zero \code{MSHR}, \code{TLB}, or prefetcher coverage/accuracy counters &
+      Multi-thousand-core-hour multi-config training campaign; fast scalar \code{CPI} inference thereafter \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{VitaBeta} (Neural)} &
+      \textbf{Yes} --- replays compact \code{64B} trace on \textbf{unmodified} C++ simulator &
+      Full cycle-level \code{IPC}, cache miss/latency, \code{TLB} \& prefetcher coverage ($3.46\%$--$5.47\%$ \code{IPC} err) &
+      \textbf{Zero weight updates}; $3.54\text{ h}$ Stage~1 $+ 1.38\text{ h}$ Stage~2--4 $= 4.92\text{ h}$ (\textbf{$n_{\mathrm{break}} = 2$}, Eq.~4.10) \\
+      \textbf{\code{VitaBeta} (\code{CPU-Only})} &
+      \textbf{Yes} --- identical \code{64B} binary trace output for unmodified simulator &
+      Full simulator telemetry ($2.78\%$ $4\times$ no-prefetch \code{IPC} err, $0.00\text{ h}$ GPU) &
+      $3.54\text{ h}$ Stage~1 $+ 0.88\text{ h}$ CPU $= 4.42\text{ h}$ ($4.96\text{ h}$ vs.\ $5.00\text{ h}$ at $10\times$ $N=1$; net speedup at $N \ge 2$) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Parameterized surrogates (\code{Concorde}) predict scalar \code{CPI} across known knobs; \code{VitaBeta} compresses input traces so unmodified C++ simulators test brand-new prefetcher logic (\hl{$n_{\mathrm{break}}=2$}).}
+  {\code{Concorde} and \code{VitaBeta} address complementary stages of pre-RTL exploration rather than competing on the same modeling task. Static block models like \code{Ithemal} assume ideal L1 cache hits, and \code{SimNet} locks weights to one fixed pipeline. Recent parameterized surrogates such as \code{Tao} and \code{Concorde} do accept scalar architectural knobs---including \code{ROB} size and cache capacity---as analytical CDF inputs after multi-thousand-core-hour training campaigns. Even so, a scalar \code{CPI} regressor cannot test a newly written C++ hardware state machine, such as arbitrating \code{SPP} path-confidence tables against \code{Bingo} 2-kilobyte spatial bitmaps under \code{Ramulator 2.0} \code{DDR5} bank contention, because no feature representation exists for an unbuilt prefetcher algorithm prior to ground-truth simulation.\par\vspace{1.4mm}%
+  \code{VitaBeta} instead compresses the input stream into native 64-byte \code{ChampSim} records so the unmodified cycle-level C++ simulator executes the new hardware logic directly, emitting full telemetry for \code{IPC}, \code{MSHR} fill latency, \code{TLB} page walks, and prefetcher coverage and accuracy.\par\vspace{1.4mm}%
+  Candidly, ``Zero Training'' on Slide~69 denotes zero neural weight updates---eliminating $36.88$ GPU hours of per-trace training---not zero profiling cost. Every unseen $500\text{M}$-instruction slice requires one $3.54$-hour no-prefetch Stage~1 pass plus $1.38$ hours of inference and segmentation ($4.92\text{ h}$ total), losing time at $N=1$ ($5.46\text{ h}$ vs.\ $5.00\text{ h}$) and breaking even strictly at $n_{\mathrm{break}} = 2$ configurations.}
+
+% -----------------------------------------------------------------------------
+% Q3: Macro Sampling vs. SMARTS Warming & Unweighted Cluster Bias (Page 71)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q3: Macro Sampling vs.\ SMARTS \& Unweighted Bias}
+  {Why omit \code{SMARTS} periodic micro-sampling with continuous functional warming on Slide~70, and why doesn't dropping $80\%$--$90\%$ of high-\code{IPC} steady loops inside a \code{SimPoint} or \code{LoopPoint} slice without re-weighting retained instructions systematically bias cumulative \code{IPC} downward?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Sampling Paradigm} &
+      \QAThdr{Simulator Coupling \& Warming} &
+      \QAThdr{Standalone Trace / Parallel Support?} &
+      \QAThdr{Intra-Region Weighting \& Residual Bias} \\
+      \midrule
+      \textbf{\code{SimPoint} / \code{LoopPoint}} &
+      Checkpoint per $100\text{M}$--$500\text{M}$ slice; full timing inside slice &
+      \textbf{Yes} --- standalone $500\text{M}$ \code{ChampSim} traces \& parallel \code{gem5} \code{RID}s &
+      Inter-region cluster weights $w_r$; uniform $1.0$ weight inside each $500\text{M}$ slice ($0\%$ intra-slice bias) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{SMARTS} Micro-Sampling} &
+      Tight dual-mode engine: functional warming on \textbf{every} skipped inst &
+      \textbf{No} --- requires sequential full-binary execution; incompatible with standalone $500\text{M}$ traces &
+      Unbiased periodic sampling ($1\text{K}$ detail per $1\text{M}$ period) when functional warming is exact \\
+      \textbf{\code{Re-SimPoint} ($1\text{M}$ Cuts)} &
+      Pure trace cuts + $50\text{K}$ warmup ($<4{,}000 / 32{,}768$ \code{LLC} lines touched) &
+      Runs on unmodified \code{ChampSim}, but $>88\%$ \code{2 MB} \code{LLC} ways start cold &
+      $k$-means favors steady plateaus yet cold \code{LLC}/prefetcher resets inflate \code{GAP} $10\times$ \code{IPC} error to $26.4\%$ \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{VitaBeta} ($2\times$--$4\times$)} &
+      Zero simulator edits; chronological keep-list carries warm L2/\code{LLC} &
+      \textbf{Yes} --- native \code{ChampSim} binary traces \& parallel \code{LoopPoint} \code{gem5} \code{RID}s &
+      Symmetric $[b - h_b(\lambda^\star), b + h_b(\lambda^\star)]$ keeps pre/post steady plateaus ($3.46\%$ $2\times$, $4.32\%$ $4\times$ \code{IPC} err) \\
+      \textbf{\code{VitaBeta} ($10\times$ Pruning)} &
+      Same unmodified replay ($50\text{M}$ budget across merged transition spans) &
+      \textbf{Yes} --- $9.23\times$ \code{ChampSim} replay speedup; $23.9\times$ \code{LP+VB} 4-core \code{gem5} &
+      Unweighted replay ($N_{\mathrm{kept}}/C_{\mathrm{kept}}$) shifts $10\times$ mean \code{IPC} error to $5.47\%$ ($<17.5\%$ streaming tail) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {\code{SMARTS} requires sequential full-program functional warming unavailable in standalone \code{ChampSim} traces; \code{VitaBeta} bounds unweighted bias via symmetric plateau-straddling windows.}
+  {\code{SMARTS}, surveyed in Chapter~2 Section~2.2, represents the online functional-warming paradigm rather than offline trace or checkpoint reduction. \code{SMARTS} requires tight dual-mode simulator coupling that continuously updates functional cache tags, \code{TLB}s, and branch predictors across every skipped instruction of a multi-billion-instruction binary sequentially. By contrast, championships like DPC-3 distribute standalone $500\text{M}$-instruction \code{ChampSim} traces with no full-program emulator attached, and \code{SimPoint} or \code{LoopPoint} workflows execute checkpoints embarrassingly in parallel. \code{VitaBeta} prunes those standalone slices offline without modifying \code{ChampSim}'s execution engine.\par\vspace{1.4mm}%
+  On cumulative weighting, keeping $100\%$ stall spikes and zero steady-state iterations while computing region \code{IPC} as unweighted retired instructions over cycles would indeed underestimate region \code{IPC}. Stages~3 and~4 prevent spike-only selection through two coupled mechanisms: every change point $b$ receives a symmetric window $[b - h_b(\lambda^\star), b + h_b(\lambda^\star)]$ straddling both the exit plateau of the preceding loop and the post-warmup plateau of the new regime, and bisection expands $\lambda^\star$ until retained instructions fill the full $50\text{M}$-to-$250\text{M}$-instruction budget.\par\vspace{1.4mm}%
+  Across all $126$ single-core traces, consolidated \code{IPC} error grows modestly from $3.46\%$ at two-fold to $5.47\%$ at ten-fold pruning, though unweighted replay leaves a bounded $<17.5\%$ tail on bandwidth-saturated streaming codes like \code{bwaves} and \code{mcf}.}
+
+% -----------------------------------------------------------------------------
+% Q4: Splicing 64B ChampSim Records & Streaming LLC Tag Rotation (Page 72)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q4: Splicing 64B Records \& Streaming LLC Tag Rotation}
+  {When \code{VitaBeta} concatenates discontinuous \code{64B} \code{ChampSim} binary windows across millions of deleted instructions, why doesn't the pipeline deadlock or corrupt branch/\code{LSQ} state at splice seams---and what happens when a ``steady'' loop streams over an \code{8 MB} array that rotates tags in a \code{2 MB} \code{LLC}?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Microarchitectural Aspect} &
+      \QAThdr{Behavior at Splice $W_k \to W_{k+1}$} &
+      \QAThdr{Empirical Impact Across 126 Traces} &
+      \QAThdr{Hard Failure / Boundary Condition} \\
+      \midrule
+      \textbf{Functional (\code{input\_instr})} &
+      Pre-encodes resolved virtual addrs ($4$ load, $2$ store), reg IDs \& branch outcomes &
+      \textbf{Zero} functional crashes or wrong-path divergence (\code{ChampSim} never computes addrs from regs) &
+      Cannot splice live binaries directly in \code{gem5} FS --- must use \code{PcCountTracker} checkpoints (Page~96) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{ROB} / \code{LSQ} Seam Transient} &
+      False reg/address dependencies across seam drain within $1$ $512$-entry \code{ROB} window &
+      Window floor $2w_{\min} \ge 256$ (typical $71\text{K}$--$24\text{M}$ merged width) amortizes seam to $<0.1\%$ of insts &
+      Fragmented $<10$-inst cuts would thrash \code{ROB}/\code{LQ} wakeup chains (prevented by Alg.~4.1 floor) \\
+      \textbf{Branch (\code{Perceptron} + \code{BTB})} &
+      \code{GHR} sees $1$ synthetic \code{PC} jump per splice across $|\mathcal{M}^\star| \approx 10$--$100$ windows &
+      $2\times$ branch-mispredict error: \textbf{$0.126\%$} (\code{SPEC06}), \textbf{$0.117\%$} (\code{SPEC17}), \textbf{$0.489\%$} (\code{GAP}) (\S4.4.3) &
+      Negligible across macro-windows; \code{4K BTB} and perceptron tables stay warm across splices \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Warm Loop ($\mathrm{WS} \le 2\text{ MB}$)} &
+      L2/\code{LLC} tags \& prefetcher confidence remain stationary across skipped iterations &
+      Median \code{BERTI} \code{IPC} error stays $1.30\% / 2.14\% / 2.51\%$ at $2\times / 4\times / 10\times$ ($\mathrm{P75} \le 5.13\%$, Page~90) &
+      Minor \code{48 KB} L1D tag-phase offset absorbed inside pre-boundary guard $[b_2 - h_2, b_2)$ \\
+      \textbf{Streaming ($\code{8 MB} > \code{2 MB}$)} &
+      Rate metric (\code{IPC}/miss rate) is stationary, \textbf{but \code{LLC} tags rotate every iteration} &
+      Disjoint next phase misses regardless; \textbf{reused array tail} sees wrong \code{2 MB} slice in \code{LLC} &
+      Explains worst $10\times$ outliers: \code{bwaves}, \code{GemsFDTD}, \code{roms} \& \code{mcf} ($10.8\%$--$17.5\%$ \code{IPC} tail, \S4.4.2) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Pre-resolved \code{64B} \code{ChampSim} records make splicing crash-free (\hl{$0.12\%$} branch error), while cyclic \code{LLC} tag rotation on $>2\text{ MB}$ streaming arrays explains the \hl{$<17.5\%$} $10\times$ tail.}
+  {Concatenating discontinuous windows on unmodified \code{ChampSim} is functionally crash-free because each 64-byte \code{input\_instr} record pre-encodes resolved virtual load and store addresses, architectural register IDs, and branch outcomes. \code{ChampSim} never computes target addresses or data values from register state, so omitting interior loop iterations cannot cause wrong-path divergence or address corruption---unlike live full-system \code{gem5} on Slide~95, where binaries cannot be spliced and CPU switching uses \code{PcCountTracker} markers.\par\vspace{1.4mm}%
+  At each splice seam in \code{ChampSim}, a brief timing transient does occur: false register or load-store-queue dependencies drain within one $512$-entry \code{ROB} window, and the Global History Register sees one synthetic \code{PC} jump. Because Stage~4 enforces a $256$-instruction floor and merges clustered boundaries into windows tens of thousands to millions of instructions wide, seam transients occur only a few dozen times per $500\text{M}$-instruction slice, keeping two-fold branch-prediction error at $0.12\%$ on \code{SPEC17} and \code{SPEC06}.\par\vspace{1.4mm}%
+  Your cyclic $8\text{ MB}$ streaming example identifies our exact ten-fold outlier mechanism. Although miss rate is stationary inside an array loop exceeding the $2\text{ MB}$ \code{LLC}, tags rotate every iteration; if the next phase reuses that array's tail, splicing leaves the wrong $2\text{ MB}$ slice resident, explaining why \code{bwaves}, \code{GemsFDTD}, \code{roms}, and \code{mcf} reach up to $17.5\%$ error.}
+
+% -----------------------------------------------------------------------------
+% Q5: Why Stage 1 Runs a 3.54h OoO Core Pass vs. Pure Functional RD (Page 73)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q5: 3.54h OoO Core Pass vs.\ Pure Functional RD}
+  {Stage~1 already computes hardware-independent \code{64B} Mattson stack reuse distance ($\mathrm{RD}$) per instruction, and classical locality work (Shen et al., ASPLOS\,'04) segments phases directly from $\mathrm{RD}$. Why pay $3.54\text{ h}$ per slice to run an OoO core in Stage~1 instead of running \code{PELT} on functional $\mathrm{RD}$ and \code{BBV}s?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Pipeline Phenomenon} &
+      \QAThdr{Pure Functional $\mathrm{RD}$ + \code{BBV}} &
+      \QAThdr{Stage~1 OoO \code{ROB}-Anchored \code{PTS}} &
+      \QAThdr{Concrete Chapter~4 Workload Impact} \\
+      \midrule
+      \textbf{\code{MLP} vs.\ Pointer Chasing} &
+      Identical $\mathrm{RD} = \infty$ cold misses appear equally costly &
+      $512$-entry \code{ROB} + $16$ L1D / $32$ L2 \code{MSHR}s separate overlapped fills ($173\text{c}$ hidden) from serial stalls &
+      Distinguishes overlapped streaming bursts from pointer-chasing stalls (\code{mcf}, \code{bfs} at $0.35\text{ IPC}$) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{ROB}-Hidden L2 Hits ($9\text{c}$)} &
+      Flags L1D capacity shifts ($\mathrm{RD} > 768$ lines) as phase boundaries &
+      $512$-entry \code{ROB} absorbs moderate $\sim 5.5\%$ L1D misses hitting \code{512 KB} L2 $\to$ flat $s_t$, zero cuts &
+      Prevents false \code{PELT} cuts on \code{602.gcc} $[4.98\text{B}, 5.10\text{B}]$ square-wave L1D swings (Page~74) \\
+      \textbf{Control-Flow \& L1I Shifts} &
+      Data $\mathrm{RD}$ is blind to data-dependent branch mispredict bursts \& L1I misses &
+      Pipeline squashes and L1I fetch bubbles directly depress \code{ROB} retirement rate $r_k$ &
+      Captures both $1.6\%$ L1I ($1.03\text{B}$--$1.30\text{B}$) \& $18.8\%$ L1D ($4.85\text{B}$--$5.17\text{B}$) shifts in \code{602.gcc} \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{DDR5} Bank \& \code{SQ} Stalls} &
+      Single-stack \code{LRU} $\mathrm{RD}$ ignores \code{Ramulator 2.0} bank conflicts \& $114$-entry \code{SQ} stalls &
+      Off-core \code{DDR5-3200} row conflicts elongate \code{ROB} head blocking $\Delta C_k$, lowering $r_k$ &
+      Weights working-set shifts by true pipeline critical-path commit stall impact \\
+      \textbf{Profiling Wall-Clock Cost} &
+      Fast functional pass ($\sim$minutes, zero OoO timing visibility) &
+      $3.54\text{ h}$ no-prefetch \code{ChampSim} pass ($-29.3\%$ vs.\ $5.00\text{ h}$ prefetcher baseline) &
+      Amortizes at $n_{\mathrm{break}} = 2$; zero-sim functional-$\mathrm{RD}$ \code{PELT} ablation noted as fair future work (\S4.6) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Functional $\mathrm{RD}$ measures line recency but misses \code{MLP}/\code{MSHR} overlap, \code{ROB} hiding, branch squashes, and \code{DDR5} contention; Stage~1 weights shifts by true commit stalls.}
+  {Purely functional Mattson reuse distance tracks single-level \code{LRU} data-block recency, which misses three microarchitectural effects that govern out-of-order CPU phase transitions. Functional reuse distance cannot separate Memory-Level Parallelism from pointer chasing: sixteen independent cold misses with infinite reuse distance overlapped across L1D and L2 \code{MSHR}s incur a fraction of the stall cycles caused by sixteen serialized pointer-chasing misses in \code{mcf} or \code{bfs} carrying the exact same reuse distance.\par\vspace{1.4mm}%
+  Out-of-order latency hiding also filters out cache shifts that never stall retirement. On \code{602.gcc} Slide~73 between $4.98$ and $5.10\text{ billion}$ instructions, L1D miss rates jump repeatedly up to $8.5\%$, yet those misses hit inside the $9$-cycle \code{512 KB} L2 cache and are hidden by the $512$-entry \code{ROB}. Segmenting raw functional reuse distance would spend budget on those non-stalling L1D swings, while remaining blind to data-dependent branch-misprediction bursts, L1I code-footprint shifts, store-queue contention, and \code{Ramulator 2.0} \code{DDR5} bank conflicts.\par\vspace{1.4mm}%
+  Running one $3.54$-hour prefetcher-off Stage~1 pass weights every locality transition by whether it actually depresses \code{ROB} commit throughput $r_k$, amortizing at $n_{\mathrm{break}} = 2$ runs---though evaluating a zero-simulation functional-$\mathrm{RD}$ \code{PELT} baseline remains valuable future work.}
+
+% -----------------------------------------------------------------------------
+% Q6: Neural Mode (ImputeFormer) vs. CPU-Only Mode (1D-TV) (Pages 73, 83-84, 89, 92)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q6: Neural Mode (\code{ImputeFormer}) vs.\ CPU-Only (\code{1D-TV})}
+  {In Fig.~4.10 ($4\times$ no-prefetch pruning), CPU-only \code{VitaBeta-}$\beta$ ($20$ lines of Condat's \code{1D-TV} solver on blurred $\tilde{r}_k$, $0\text{ h}$ GPU) achieves $2.78\%$ mean \code{IPC} error and $1.38\%$ cache-miss error---beating pre-trained neural \code{VitaBeta-}$\alpha$ ($3.70\%$ \code{IPC}, $2.10\%$ miss)! Why shouldn't architects always use \code{VitaBeta-}$\beta$?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Stage~2 Backbone / Mode} &
+      \QAThdr{$4\times$ No-Prefetch \code{IPC} Error} &
+      \QAThdr{$4\times$ Cache-Miss \& Latency Error} &
+      \QAThdr{Compute Cost \& Architectural Scope} \\
+      \midrule
+      \textbf{\code{VitaBeta-}$\beta$ (\code{1D-TV}, Eq.~4.8)} &
+      \textbf{$2.78\% \pm 2.20\%$ SD} (zero domain-transfer gap) &
+      \textbf{$1.38\%$ Miss} $\cdot$ $1.92\%$ Demand Latency &
+      \textbf{$0.00\text{ h}$ GPU} ($4.42\text{ h}$ CPU setup); piecewise-constant on whole \code{ROB} retirement groups $\mathcal{G}_k$ \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{VitaBeta-}$\alpha$ (Pre-Trained)} &
+      $3.70\% \pm \mathbf{1.80\%}$ \textbf{SD} (\code{bfs-10} zero-shot transfer) &
+      $2.10\%$ Miss $\cdot$ \textbf{$1.61\%$ Demand Latency} &
+      $0.50\text{ h}$ RTX~4090 ($4.92\text{ h}$ setup); tighter cross-trace variance \& $1.06\%$ $10\times$ prefetcher $\Delta\mathrm{IPC}$ err \\
+      \textbf{\code{VitaBeta-}$\alpha$ (App-Specific)} &
+      $2.95\% \pm \mathbf{1.50\%}$ \textbf{SD} (oracle in-domain fit) &
+      $1.52\%$ Miss $\cdot$ \textbf{$1.35\%$ Demand Latency} &
+      $36.88\text{ h}$ GPU per-trace training (unamortized; upper-bound reference only) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{SAITS} (App-Specific Attn)} &
+      $2.82\% \pm \mathbf{1.50\%}$ \textbf{SD} &
+      $1.30\%$ Miss $\cdot$ $1.42\%$ Demand Latency &
+      Heavy per-trace GPU training; confirms sharp step preservation of masked attention \\
+      \textbf{\code{ModernTCN} / \code{TEFN} (CNN)} &
+      $3.85\%$--$4.12\% \pm 2.45\%$ SD &
+      $4.55\%$--$5.45\%$ Miss ($3\times$ worse --- blurs cliffs) &
+      Fixed convolutional kernels low-pass-filter sharp \code{ROB} stall jumps into gradual ramps \\
+      \rowcolor{micssoftteal!75}
+      \textbf{\color{micsteal!90!black}Pragmatic Mode Rule (\S4.4.3)} &
+      \textbf{Default $\le 4\times$: \code{VitaBeta-}$\beta$} (\code{CPU-Only}) &
+      \textbf{Aggressive $8\times$--$10\times$: \code{VitaBeta-}$\alpha$} &
+      Both modes share Stage~1 anchoring + Stage~3 \code{AR(1)-PELT} + Stage~4 \code{ScaleAndMerge} \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Target-trace convex \code{1D-TV} wins on $4\times$ no-prefetch mean error (\hl{$2.78\%$}) with zero transfer gap; pre-trained \code{ImputeFormer} cuts variance (\hl{$\pm 1.80\%$}) and latency error (\hl{$1.61\%$}).}
+  {That comparison in Figure~4.10 is the central scientific audit of Chapter~4, which is why we highlighted CPU-only \code{VitaBeta-}$\beta$'s $2.78\%$ error prominently on Slide~83. Most macro-pruning accuracy comes from our shared four-stage architecture---Stage~1 \code{ROB} throughput anchoring, piecewise-sharp denoising, Stage~3 \code{AR(1)-PELT}, and Stage~4 \code{ScaleAndMerge}---which is why both \code{ImputeFormer} and convex \code{1D-TV} outperform convolutional backbones like \code{ModernTCN} and \code{TEFN}, whose low-pass kernels blur sharp stall cliffs and triple cache-miss error to $5.45\%$.\par\vspace{1.4mm}%
+  CPU-only \code{VitaBeta-}$\beta$ beats pre-trained \code{VitaBeta-}$\alpha$ on four-fold no-prefetch mean \code{IPC} error ($2.78\%$ vs.\ $3.70\%$) because Figure~4.10 tests the exact no-prefetcher hardware state where Stage~1 recorded $\tilde{r}_k$: Condat's convex fused-lasso solver optimizes directly on the target trace with zero domain-transfer gap, whereas pre-trained \code{ImputeFormer} transfers weights frozen on a single graph trace \code{bfs-10} (in-domain \code{ImputeFormer} reaches $2.95\%$). By convex optimality on Equation~4.8, \code{VitaBeta-}$\beta$ is strictly constant inside each \code{ROB} retirement group $\mathcal{G}_k$, proving cross-window cliff preservation outweighs sub-6-instruction splitting.\par\vspace{1.4mm}%
+  Pre-trained \code{VitaBeta-}$\alpha$ earns its $0.50$ GPU hours through tighter cross-trace error standard deviation ($\pm 1.80\%$ vs.\ $\pm 2.20\%$) and lower demand-latency error ($1.61\%$ vs.\ $1.92\%$). Practically, \code{VitaBeta-}$\beta$ is our recommended default up to four-fold pruning, while \code{VitaBeta-}$\alpha$ targets aggressive eight-to-ten-fold sweeps.}
+
+% -----------------------------------------------------------------------------
+% Q7: 602.gcc Phase Anatomy, ROB-Hidden L2 Hits & Bingo Eviction Training (Pages 74-75)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q7: \code{602.gcc} Anatomy, ROB-Hidden L2 \& \code{Bingo} Training}
+  {On \code{602.gcc} (Pages~74--75), why do Panels~(a) and~(b) span disjoint instruction coordinates ($4.85\text{B}$--$5.17\text{B}$ vs.\ $1.03\text{B}$--$1.30\text{B}$), why are the $0.2\% \leftrightarrow 8.5\%$ L1D miss jumps in $4.98\text{B}$--$5.10\text{B}$ ignored as a ``steady loop,'' and how does \code{Bingo}'s eviction-triggered \code{PHT} train if iterations $11$--$1000$ are skipped?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Diagnostic Point (Pages~74--75)} &
+      \QAThdr{Underlying Hardware / Trace Reality} &
+      \QAThdr{How \code{VitaBeta} Handles It} &
+      \QAThdr{Empirical Verification} \\
+      \midrule
+      \textbf{Disjoint Axes ($4.85\text{B}$ vs.\ $1.03\text{B}$)} &
+      Two sub-traces from Thesis Fig.~4.3: $324\text{M}$ D-cache-active ($18.8\%$ peak) \& $270\text{M}$ I-cache-active ($1.6\%$ peak) &
+      Both L1I fetch bubbles and L1D misses depress unified \code{ROB} rate $r_k$; \code{PELT} cuts on union of both &
+      $<20\%$ denotes transition-window budget fraction; disjoint L1I/L1D shifts in one slice both trigger cuts \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{$4.86\text{B}$--$4.90\text{B}$ ($6$ \code{PELT} Cuts)} &
+      $18.8\%$ L1D miss bursts cascade through \code{512 KB} L2 / \code{2 MB} \code{LLC} to \code{DDR5}, collapsing \code{ROB} \code{IPC} $r_k$ &
+      $s_t$ drops sharply across $6$ regime boundaries; \code{ScaleAndMerge} merges cluster into $24.3\text{M}$ window &
+      Local $\mathrm{BWAcc}$ around true boundaries stays $96.8\%$ ($2\times$) and $95.4\%$ ($4\times$) (Eq.~4.9, Page~89) \\
+      \textbf{$4.98\text{B}$--$5.10\text{B}$ ($0$ \code{PELT} Cuts)} &
+      $0.2\% \leftrightarrow 8.5\%$ ($\sim 5.5\%$ avg) L1D misses hit in $9$-cycle \code{512 KB} L2; $512$-entry \code{ROB} hides latency &
+      \code{PELT} segments \textbf{\code{IPC}-anchored \code{PTS} $s_t$} (stationary within $\beta_{\mathrm{cpd}} = C\log L$), \textit{not} raw L1D miss rate &
+      Avoids wasting budget on L1D-thrashing / L2-resident loops whose commit \code{IPC} never shifts \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Page~75 Schematic vs.\ Config} &
+      $94.5\%$ warm $= 100\% - 5.5\%$; $4\times 8$ grid \& \code{CR3} walk illustrate unified \code{ChampSim} + \code{gem5} FS concepts &
+      Evaluated 1-core \code{ChampSim} uses $12$-way \code{48 KB} L1D, $8$-way \code{512 KB} L2, $16$-way \code{2 MB} \code{LLC} (Table~4.3) &
+      Full hardware $4$-level \code{CR3} radix page walks execute in physical memory in \code{gem5} x86-64 FS (Table~4.8) \\
+      \textbf{\code{Bingo} Eviction \code{PHT} Commit} &
+      \code{Bingo} commits Accumulation Table bitmaps (\code{2 KB}) to \code{PHT} only upon L2/\code{LLC} region eviction &
+      Kept transition bursts ($18.8\%$ misses) drive evictions that flush $\code{AT} \to \code{PHT}$; skipped warm loops rarely evict &
+      $10\times$ \code{Bingo} coverage error is $\le 1.23\%$, while longer \code{2 KB} lifecycle gives $1.43\%$ speedup err vs.\ $0.73\%$ \code{SPP} \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {\code{PELT} segments \code{IPC}-anchored $s_t$ rather than raw L1D miss rate (ignoring \code{ROB}-hidden L2 hits), while kept eviction bursts naturally populate \code{Bingo}'s \code{PHT} (\hl{$\le 1.23\%$} coverage error).}
+  {On Slide~73, Panels~(a) and~(b) plot the two diagnostic sub-traces from Thesis Figure~4.3 rather than one shared interval: a $324\text{M}$-instruction D-cache-active span ($4.85\text{B}$--$5.17\text{B}$, $18.8\%$ peak L1D miss) and a $270\text{M}$-instruction I-cache-active span ($1.03\text{B}$--$1.30\text{B}$, $1.6\%$ peak L1I miss). Whenever L1I code shifts and L1D working-set shifts occur at separate timestamps inside the same region, both depress \code{ROB} commit rate $r_k$, so \code{PELT} detects change points on the unified throughput curve $s_t$ and keeps windows around the union of both boundaries.\par\vspace{1.4mm}%
+  Between $4.98$ and $5.10\text{ billion}$ instructions in Panel~(a), zero red \code{PELT} boundaries appear despite $0.2\%$-to-$8.5\%$ L1D miss swings because \code{PELT} segments \code{IPC}-anchored $s_t$ rather than raw L1D miss rate. Unlike the $4.86\text{B}$ burst that cascades to \code{DRAM}, those $\sim 5.5\%$ L1D misses hit in the $9$-cycle \code{512 KB} L2 cache and are hidden by the $512$-entry \code{ROB}, keeping $s_t$ stationary within the $C\log L$ \code{BIC} penalty.\par\vspace{1.4mm}%
+  Similarly on Slide~74---a pedagogical schematic pairing $94.5\%$ warm hits with \code{ChampSim}'s $12$-way \code{48 KB} L1D and \code{gem5}'s $4$-level \code{CR3} walks---kept eviction bursts naturally flush \code{Bingo}'s Accumulation Table into its \code{PHT}, holding ten-fold \code{Bingo} coverage error within $1.23\%$ ($1.43\%$ speedup error).}
+
+% -----------------------------------------------------------------------------
+% Q8: Why Instruction Filtering Hits the < 1.08x Speedup Wall (Pages 76-77)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q8: Why Instruction Filtering Hits the $<1.08\times$ Wall}
+  {In Table~4.1, \code{Constable} (ISCA\,'24) is a silicon energy optimization rather than a trace pruner, and in Fig.~4.1, \code{Re-SimPoint} gets only a $50\text{K}$-instruction warmup without functional cache warming. Why can't tuning $\mathrm{RD}$ thresholds or lengthening \code{Re-SimPoint} warmup on unmodified \code{ChampSim} match \code{VitaBeta}?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Granularity Baseline} &
+      \QAThdr{Mechanism on Unmodified \code{ChampSim}} &
+      \QAThdr{Fundamental Speedup / Accuracy Bottleneck} &
+      \QAThdr{Measured Result (Table~4.1 / Fig.~4.1)} \\
+      \midrule
+      \textbf{Fine-Grained \code{GSL}} &
+      Deletes value-stable loads from \code{64B} trace ($8.9\%$ of dynamic insts) &
+      Breaks register/wakeup chains in $205$-entry scheduler; removes $4\text{c}$ L1 hits off \code{DRAM} critical path &
+      \textbf{$1.08\times$ wall-clock speedup} ($<1.10\times$ inst ratio), $5.88\%$ \code{IPC} drift, $7.46\%$ cache-miss error \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Short-$\mathrm{RD}$ / \code{Footprint}} &
+      Deletes short-stack-distance or zero-footprint loads ($<8.5\%$ insts) &
+      $\sim 73\%$ of trace is non-memory (\code{ALU}, branches, addr math) $\to$ dropping \textbf{$100\%$ of loads} caps at $\le 1.37\times$ &
+      \textbf{$1.06\times$--$1.07\times$ speedup}, $2.94\%$--$4.12\%$ \code{IPC} error; raising $\mathrm{RD}$ cutoff destroys \code{MSHR} contention \\
+      \textbf{\code{Re-SimPoint} ($50\text{K}$ Warmup)} &
+      $50$ $k$-means $1\text{M}$ \code{BBV} medoids ($10\times$ budget) on unmodified \code{ChampSim} &
+      $50\text{K}$ warmup touches $<4{,}000$ of $32{,}768$ \code{2 MB} \code{LLC} lines ($>88\%$ cold ways) + cold \code{Bingo}/\code{SPP} tables &
+      $6.60\times$ net speedup ($50 \times 50\text{K}$ warmup tax), \textbf{$26.4\%$ \code{IPC} error} \& $31.8\%$ \code{LLC} miss error ($20$ \code{GAP}) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{Re-SimPoint} ($1\text{M}$ Warmup)} &
+      $50 \times (1\text{M}\text{ warmup} + 1\text{M}\text{ detail}) = 100\text{M}$ insts on unmodified \code{ChampSim} &
+      Warming $32{,}768$ \code{LLC} lines per disconnected cut doubles simulated instructions ($50\text{M} \to 100\text{M}$) &
+      Caps $10\times$ speedup \textbf{below $<5.0\times$}, while $k$-means centroids still miss brief transition spikes \\
+      \rowcolor{micssoftteal!75}
+      \textbf{\color{micsteal!90!black}\code{VitaBeta} Windows (Ours)} &
+      Chronological $[b - h_b, b + h_b]$ windows ($0$ separate warmup slices) &
+      Keeps full dependency chains intact inside windows and carries warm L2/\code{LLC}/prefetchers across seams &
+      \textbf{\color{micsteal!90!black}$9.87\times$ speedup on $20$ \code{GAP}} ($9.6\%$ 1-config / $8.55\%$ 4-config \code{IPC} err; $9.23\times$ across $126$ traces) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Instruction filtering hits an Amdahl wall (\hl{$<1.08\times$}) because $\sim 73\%$ of instructions are non-memory, while disconnected $1\text{M}$ cuts face a cold-\code{LLC} vs.\ warmup-budget trap on unmodified \code{ChampSim}.}
+  {Both baselines' original domains are distinct---\code{Constable} eliminates stable loads inside silicon hardware using an \code{xPRF} table, while classical sampling frameworks like \code{SMARTS} attach continuous functional warming. Section~4.2 specifically tests whether instruction-level load filtering or million-instruction \code{BBV} sub-sampling can accelerate an unmodified \code{ChampSim} binary directly without building custom functional warmers or storing multi-gigabyte cache checkpoints.\par\vspace{1.4mm}%
+  Fine-grained load filtering hits an inescapable Amdahl ceiling no matter how aggressively reuse-distance or footprint cutoffs are tuned. Deleting $8.9\%$ stable or short-$\mathrm{RD}$ loads removes $4$-cycle L1 hits sitting off the \code{DRAM} critical path while breaking register wakeup chains in the $205$-entry scheduler---yielding just $1.06$-to-$1.08$-fold wall-clock speedup at up to $5.88\%$ \code{IPC} drift. Even dropping $100\%$ of loads and stores ($\sim 27\%$ of instructions) leaves $73\%$ \code{ALU} and branch instructions executing, capping reduction below $1.37$-fold while ruining memory timing.\par\vspace{1.4mm}%
+  Disconnected $1\text{M}$ sub-sampling (\code{Re-SimPoint}) faces an analogous cold-state versus warmup-tax trap: a $50\text{K}$ warmup leaves $>88\%$ of $32{,}768$ \code{2 MB} \code{LLC} lines cold ($26.4\%$ \code{GAP} \code{IPC} error), whereas a $1\text{M}$ warmup per slice doubles simulated instructions and cuts ten-fold speedup below five-fold---while chronological \code{VitaBeta} windows hit $9.87\times$ \code{GAP} speedup with zero extra warmup slices.}
+
+% -----------------------------------------------------------------------------
+% Q9: Stage 1-2 ROB Retirement Window Disaggregation, z-Score & Page 80 (Pages 78-83)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q9: ROB Window Disaggregation, $z$-Score \& Page~80 Audit}
+  {Walk through the exact physical \code{retire\_rob} cycle timeline of group $\mathcal{G}_{19} = \{t_3, t_4, t_5\}$ on Page~80 ($8.7\text{c}$ burst vs.\ $182\text{c}$ \code{DRAM} load $t_5$), clarify whether $\tilde{r}_k$ enters \code{ImputeFormer} as an input channel or strictly through $\mathcal{L}_{\mathrm{AC}}$ (Eq.~4.3), and explain why $z$-scoring doesn't break flat compute-bound traces.}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Stage~1--2 Audit Point} &
+      \QAThdr{Mathematical / Simulator Spec} &
+      \QAThdr{Physical Resolution \& Edge-Case Handling} &
+      \QAThdr{Verified Thesis Ground Truth} \\
+      \midrule
+      \textbf{Page~80 Burst ($\mathcal{G}_{19}=\{t_3,t_4,t_5\}$)} &
+      Strictly in-order $512$-entry \code{retire\_rob} ($6$-wide max) &
+      Older $t_3$ ($8.7\text{c}$) blocks completed $4\text{c}$ hit $t_4$; younger $182\text{c}$ \code{DRAM} load $t_5$ ($173.3\text{c}$ hidden under $t_1,t_2$ $+ 8.7\text{c}$ tail) finishes in same cycle &
+      Sweeps $\{t_3, t_4, t_5\}$ in one $8.7\text{c}$ \code{ROB} commit burst ($r_{19}=3/8.7=0.345$, $\tilde{r}_{19}=-0.35$), refining Table~4.2 prose \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Width $|\mathcal{G}_{g(t)}|$ (Dim~12)} &
+      $u_t \in \mathbb{R}^{12}$: Dims~$1$--$11$ functional + Dim~$12$ width $|\mathcal{G}_{g(t)}| \in \{1..6\}$ &
+      Co-retiring pairs regularized smooth by $\mathcal{L}_{\mathrm{TV}}$; Dim~$12$ de-confounds solo flush bubbles ($1.0\text{ IPC}$ max) from $6$-wide bursts ($6.0\text{ IPC}$) &
+      Cold misses ($\mathrm{RD}=\infty$) map to sentinel log-bin cap; non-memory ops zero-pad addr/$\mathrm{RD}$ via mask $M_t^{(d)}$ (Eq.~4.4) \\
+      \textbf{Eq.~4.3 vs.\ Slide~82 Diagram} &
+      Thesis Eq.~4.3: $s_t, \tilde{u}_t = f_\theta(\{u_\tau\}_{\tau \in \mathcal{W}(t)}, \mathrm{PE}(t))$ ($12$-D input) &
+      Standardized $\tilde{r}_k$ enters \textbf{strictly via supervision loss $\mathcal{L}_{\mathrm{AC}}$ (Eq.~4.5)}, never as an unmasked shortcut input channel &
+      $15\%$ random masking ($\mathcal{L}_{\mathrm{FR}} + \mathcal{L}_{\mathrm{MI}}$) regularizes \code{bfs-10} encoder latents ($13$-D box on Slide~82 is schematic shorthand) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Flat Trace $z$-Score ($\sigma_r \to 0$)} &
+      $\tilde{r}_k = (r_k - \mu_r)/(\sigma_r + 10^{-6})$ removes $0.35$ vs.\ $3.55$ \code{IPC} scale gap &
+      On flat compute-bound \code{EP} ($\sigma_r \approx 0.005$), every sub-interval has identical \code{IPC} anyway $\to$ \textbf{any} $1/\rho$ subset gives $\sim 0\%$ error &
+      \code{EP} hits $245.2\times$ speedup in \code{gem5} (Backup~B16); \code{ChampSim} suite pre-filters $\mathrm{LLC\ MPKI} > 1.0$ (\S4.4.1) \\
+      \textbf{$512$-Window Stitching ($50\%$)} &
+      $W = 512$ tokens, $256$-inst stride + global Mattson $\mathrm{RD}_t$ horizon &
+      Bidirectional $256$-interior blending + $\mathcal{L}_{\mathrm{TV}}$ ($\lambda_{\mathrm{TV}}=0.1$) eliminates $256$-stride seam steps &
+      While $W=512$ is local, input $\mathrm{RD}_t$ has \textbf{infinite} $500\text{M}$ lookback and Stage~3 \code{PELT} runs globally over $L$ \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {In-order \code{retire\_rob} bursts overlap $173.3\text{c}$ of older stall history with younger \code{DRAM} tails; Thesis Eq.~4.3 feeds only $12$-D $u_t$ into \code{ImputeFormer} while supervising against $z$-scored $\tilde{r}_k$ via $\mathcal{L}_{\mathrm{AC}}$.}
+  {On Slide~79, \code{ChampSim}'s \code{retire\_rob} commits from the $512$-entry circular \code{ROB} strictly in program order---older instructions never wait on younger ones. After older stalls $t_1$ and $t_2$ retire, instruction $t_3$ reaches the \code{ROB} head needing $8.7$ cycles, holding completed $4$-cycle L1 hit $t_4$ queued behind it. Meanwhile, younger cold \code{DRAM} load $t_5$ entered the \code{ROB} over $173$ cycles earlier and issued out-of-order while $t_1$ blocked retirement; its remaining $8.7$-cycle \code{DRAM} tail finishes inside the exact cycle $t_3$ completes, sweeping $\{t_3, t_4, t_5\}$ out in one $8.7$-cycle \code{ROB} commit burst ($r_{19}=3/8.7=0.345$), refining printed Table~4.2.\par\vspace{1.4mm}%
+  To clarify Slide~81's diagram against Thesis Equation~4.3: \code{ImputeFormer} takes only the twelve-dimensional instruction vector $u_t$ as input---eleven functional locality channels plus \code{ROB} retirement-window width $|\mathcal{G}_{g(t)}|$ to de-confound narrow flush bubbles---while standardized anchors $\tilde{r}_k$ enter strictly via the supervision loss $\mathcal{L}_{\mathrm{AC}}$, never as an unmasked shortcut channel. Fifteen-percent random masking regularizes the \code{bfs-10} encoder, and $50\%$-overlapping $512$-token windows blend smoothly under $\mathcal{L}_{\mathrm{TV}}$ while $\mathrm{RD}_t$ carries global $500\text{M}$ lookback.\par\vspace{1.4mm}%
+  Within-trace $z$-scoring (Eq.~4.1) bridges $0.35$ to $3.55\text{ IPC}$ suites; on flat compute-bound kernels like \code{EP} where $\sigma_r$ is tiny, every sub-interval has identical \code{IPC} anyway, yielding near-zero error and $245.2\times$ \code{gem5} speedup.}
+
+% -----------------------------------------------------------------------------
+% Q10: Stage 3-4 AR(1)-PELT BIC Scaling & Symmetric ScaleAndMerge (Pages 84-87)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q10: \code{AR(1)-PELT} BIC \& \code{ScaleAndMerge} Bisection}
+  {In Stage~3 (\code{AR(1)-PELT}), how does the \code{BIC} penalty $\beta_{\mathrm{cpd}} = C\log L$ interact with residual variance $\hat{\sigma}_\varepsilon^2$ and backbone smoothness (Table~4.7), and in Stage~4 (\code{ScaleAndMerge}), what happens when the $256$-instruction floor exceeds budget $B$ ($U(0) > B$) or symmetric windows clamp at edges?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Stage~3--4 Element} &
+      \QAThdr{Formulation \& Edge Condition} &
+      \QAThdr{Statistical / Pipeline Behavior} &
+      \QAThdr{Empirical Impact \& Candid Refinement} \\
+      \midrule
+      \textbf{\code{AR(1)} vs.\ \code{L2} Cost (Table~4.7)} &
+      $s_t = c_j + \phi_j s_{t-1} + \varepsilon_t$ via $5$ $\mathcal{O}(1)$ prefix sums &
+      Absorbs gradual cache/prefetcher warmup ramps without false staircase splits &
+      \code{TimeMixer}: \code{AR-CPD} \textbf{$2.18\%$} beats \code{L2-CPD} $2.87\%$ ($2\times$ \code{BERTI}); \code{TimesNet} FFT blocks favor \code{L2-CPD} ($3.03\%$ vs.\ $3.51\%$) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{BIC} $\beta_{\mathrm{cpd}} = C\log L$} &
+      $C=1$ ($\log(5\times 10^8) \approx 20.03$) + ridge $\epsilon I$ on flat $2\times 2$ OLS &
+      Unnormalized $\mathrm{RSS}$ requires residual-variance calibration ($\hat{\sigma}_\varepsilon^2 \log L$) or Gaussian log-likelihood $n_j \log(\mathrm{RSS}_j/n_j)$ &
+      Yields sparse macro-boundaries ($|\mathcal{C}| \approx 10$--$100$ per $500\text{M}$ slice); $0.88\text{ h}$ Xeon time includes Python + $32\text{ GB}$ trace I/O \\
+      \textbf{Floor $2w_{\min} = 256$ vs.\ $\lambda^\star$} &
+      $h_b(\lambda) = \max(w_{\min}, \lceil \lambda \Delta_b \rceil)$, $w_{\min}=128$ &
+      Sparse $|\mathcal{C}| \ll L$ drives bisection $\lambda^\star \gg 1$ ($\lambda^\star \approx 280 \to 71\text{K}$--$179\text{K}$ on Page~86; $1\text{M}$--$24\text{M}$ on \code{602.gcc}) &
+      Actual windows are $10^4$--$10^7$ insts wide (warming $512$-\code{ROB} \& L2); $256$ is purely a dense-cluster fragment guard \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Infeasible Clamp (Alg.~4.1 L17)} &
+      \code{if U(0) >= B then return M*} (when $256|\mathcal{C}| > B$) &
+      Exact $\pm 2\%$ match holds for \textbf{feasible} budgets $U(0) \le (1+\epsilon)B$ (Backup~B13) &
+      Floor clamp + $10\text{M}$ warmup explain why $10\times$ target yields \textbf{$9.23\times$ measured speedup} ($3.90\times$ at $4\times$, $1.95\times$ at $2\times$) \\
+      \textbf{Symmetric $[b - h_b, b + h_b]$} &
+      $50\%$ pre-boundary steady plateau + $50\%$ post-boundary refill &
+      Pre-boundary $[b-h_b, b)$ aligns L1D/\code{BTB} phase \& balances cumulative \code{IPC} against spike bias &
+      Right-clamping at $b_3 = 999.95\text{K}$ (Page~86) leaves $70.95\text{K}$ pre vs.\ $50$ post insts; $25\%/75\%$ split is clean future tuning \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {\code{AR(1)-PELT} prevents false cache-warmup cuts on smooth backbones (\hl{$2.18\%$} vs.\ $2.87\%$), while sparse boundaries scale $\lambda^\star \gg 1$ into multi-hundred-thousand-instruction windows (\hl{$9.23\times$} net $10\times$ replay).}
+  {In Stage~3, \code{AR(1)-PELT} fits local linear drift $s_t = c_j + \phi_j s_{t-1} + \varepsilon_t$ via five $\mathcal{O}(1)$ prefix sums so gradual cache and prefetcher warmup ramps stay intact as a single phase instead of triggering false staircase splits. Table~4.7 confirms backbone-detector coupling: \code{AR(1)-PELT} cuts two-fold \code{IPC} error from $2.87\%$ to $2.18\%$ on smooth \code{TimeMixer} trajectories, whereas discontinuous 2D-FFT blocks in \code{TimesNet} favor flat-mean \code{L2-PELT} ($3.03\%$ vs.\ $3.51\%$). On heavily smoothed plateaus where residual innovation variance $\hat{\sigma}_\varepsilon^2 \ll 1$, ridge regularization on the $2\times 2$ OLS matrix and variance-matched \code{BIC} scaling prevent singular splits, while the $0.88\text{ h}$ Xeon time reflects Python plus $32\text{ GB}$ trace I/O.\par\vspace{1.4mm}%
+  In Stage~4, the $256$-instruction floor never warms caches alone: because \code{PELT} detects only $10$ to $100$ macro-shifts per $500\text{M}$ slice, bisection scales $\lambda^\star$ into the hundreds, creating $71\text{K}$-to-$24\text{M}$ merged windows. Whenever dense shifts push $U(0) > B$ at Algorithm~4.1 Line~17, returning the floor union explains why ten-fold pruning averages $9.23\times$ measured speedup rather than $10.00\times$.\par\vspace{1.4mm}%
+  Symmetric windows $[b - h_b, b + h_b]$ preserve pre-boundary L1D/\code{BTB} alignment and balance plateau-versus-refill \code{IPC}, though a $25\%/75\%$ asymmetric split would improve right-clamped edge shifts like $b_3$ on Slide~85.}
+
+% -----------------------------------------------------------------------------
+% Q11: Single-Core 126-Trace Evaluation & Suite Error Reconciliation (Pages 87-91)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q11: 126-Trace Single-Core Evaluation \& Suite Reconciliation}
+  {Across the $126$ single-core traces (\code{SPEC06}, \code{SPEC17}, \code{GAP}, \code{Server}), why do Page~90 (\code{BERTI}: $2.28\% / 3.18\% / 3.70\%$ \code{IPC}; $4.11\%$--$5.26\%$ Miss) and Page~91 (Table~4.5 consolidated: $3.46\% / 4.32\% / 5.47\%$ \code{IPC}; $2.37\%$--$4.01\%$ Miss) move in opposite directions, and why does \code{GAP} hit $8.55\%$ $10\times$ \code{IPC} error while \code{Server} stays at $3.96\%$?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Evaluation Slice / Suite} &
+      \QAThdr{Replay Speedup ($2\times / 4\times / 10\times$)} &
+      \QAThdr{\code{IPC} Error ($2\times / 4\times / 10\times$)} &
+      \QAThdr{Cache-Miss \& Latency Error + Mechanism} \\
+      \midrule
+      \textbf{126 Traces (\code{BERTI}, Fig.~4.9)} &
+      $1.95\times / 3.90\times / 9.23\times$ &
+      Mean $2.28\% / 3.18\% / 3.70\%$ (Median $1.30\% / 2.14\% / 2.51\%$) &
+      Miss $4.11\% / 4.71\% / 5.26\%$, Lat $2.34\%$--$3.74\%$: timely \code{BERTI} shrinks residual \code{MPKI} denominator \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{126 Traces (4-Config, Table~4.5)} &
+      $1.95\times / 3.90\times / 9.23\times$ ($504$ runs) &
+      \textbf{$3.46\% / 4.32\% / 5.47\%$} (\code{No-Pref}, \code{BERTI}, \code{Bingo}, \code{SPP}) &
+      Miss \textbf{$2.37\% / 3.08\% / 4.01\%$}, Lat \textbf{$1.93\% / 2.41\% / 2.97\%$}: larger unprefetched miss count lowers $\%$ miss APE \\
+      \textbf{\code{Server} ($10$ Cloud Traces)} &
+      $1.96\times / 3.92\times / 9.35\times$ &
+      \textbf{$1.37\% / 2.50\% / 3.96\%$} (lowest suite \code{IPC} error) &
+      Lat $\le 4.43\%$; stationary event-driven \code{JIT}/\code{RPC} loops, while sparse $10\times$ \code{TLB} walks reach $30.5\%$--$40.1\%$ (Fig.~4.8) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{SPEC17} ($49$) \& \code{SPEC06} ($47$)} &
+      $1.95\times / 3.90\times / 9.21\times$ &
+      \code{SPEC17}: $3.31\%$--$5.02\%$ $\cdot$ \code{SPEC06}: $3.64\%$--$5.72\%$ &
+      Lat $2.65\%$--$3.05\%$ at $10\times$; upper whisker ($10.84\%$) + $<17.5\%$ tail from streaming \code{bwaves}, \code{GemsFDTD}, \code{roms}, \code{mcf} \\
+      \textbf{\code{GAP} ($20$ Graph Traces)} &
+      $1.94\times / 3.88\times / 9.23\times$ ($9.87\times$ No-Pref) &
+      \textbf{$5.18\% / 6.42\% / 8.55\%$} (highest suite \code{IPC} err) &
+      Lat \textbf{$3.31\%$} ($<4.5\%$); irregular vertex-degree pointer-chasing bursts lack repetitive steady-loop padding \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Trace Setup Scope (Table~4.3)} &
+      \code{64B} committed records ($10\text{M}$ warmup $+ 500\text{M}$ detail) &
+      Pre-filtered for \textbf{$\mathrm{LLC\ MPKI} > 1.0$} to stress memory stalls &
+      Models fetch mispredict stalls \& $114$-\code{SQ} drain; wrong-path cache pollution validated in FS \code{gem5} (\S4.5) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {\code{BERTI} stabilizes \code{IPC} (\hl{$3.70\%$} at $10\times$) while shrinking residual \code{MPKI} denominators; consolidated $504$-run errors stay \hl{$3.46\%$--$5.47\%$} \code{IPC} and \hl{$<4.5\%$} cache-latency across every suite.}
+  {The opposite error trends between Slides~89 and~90 stem directly from L1D prefetching denominators. All $126$ \code{SimPoint} slices---$47$ \code{SPEC06}, $49$ \code{SPEC17}, $20$ \code{GAP}, and $10$ cloud \code{Server} workloads---were pre-filtered for baseline $\mathrm{LLC\ MPKI} > 1.0$ and evaluated separately across four memory configurations (\code{No-Prefetch}, \code{BERTI}, \code{Bingo}, and \code{SPP}, $504$ runs total). Slide~89 isolates \code{BERTI}-enabled runs: timely local-delta prefetching stabilizes \code{ROB} retirement---holding $2\times / 4\times / 10\times$ median \code{IPC} error at $1.30\% / 2.14\% / 2.51\%$ and mean at $2.28\% / 3.18\% / 3.70\%$---while removing predictable stride misses so small seam perturbations divide by a smaller residual \code{MPKI} denominator ($4.11\%$--$5.26\%$ miss error, yet $\le 3.74\%$ latency error).\par\vspace{1.4mm}%
+  Slide~90 Panel~(b) (Table~4.5) consolidates all $504$ runs: unprefetched demand stalls raise four-config mean \code{IPC} error to $3.46\% / 4.32\% / 5.47\%$ across $1.95\times / 3.90\times / 9.23\times$ speedups, whereas larger unprefetched miss counts lower relative cache-miss error to $2.37\% / 3.08\% / 4.01\%$ ($1.93\%$--$2.97\%$ latency error).\par\vspace{1.4mm}%
+  Across suites, irregular \code{GAP} pointer chasing hits $8.55\%$ ten-fold \code{IPC} error ($3.31\%$ latency error) from non-repetitive frontier bursts, whereas event-driven \code{Server} loops hit just $3.96\%$ \code{IPC} error (\code{TLB} walks reported separately in Fig.~4.8).}
+
+% -----------------------------------------------------------------------------
+% Q12: Unseen Prefetcher Exploration & Anchored Cache-Capacity Scope (Pages 91-95)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q12: Unseen Prefetcher Ranking \& Cache-Capacity Scope}
+  {Does Stage~1's no-prefetch keep-list preserve prefetcher rankings during fine-margin ($<1$--$2\text{ pp}$) threshold tuning as well as coarse family selection (\code{SPP} $>$ \code{Bingo} $>$ \code{BERTI}), why is prefetch \textit{accuracy} error ($5.80\%$) $9\times$ higher than \textit{coverage} error ($0.66\%$), and how much of Fig.~4.11 is directly measured?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Uncore DSE Dimension} &
+      \QAThdr{Directly Measured Ground Truth} &
+      \QAThdr{$10\times$ Error Bounds \& Mechanism} &
+      \QAThdr{Hard Scope Boundary \& Practical Rule} \\
+      \midrule
+      \textbf{Family Ranking (Table~4.4)} &
+      \code{SPP} ($+34.5\%$) $>$ \code{Bingo} ($+27.8\%$) $>$ \code{BERTI} ($+20.3\%$) &
+      \textbf{Kendall's $\tau = 1.00$} at $2\times, 4\times, 8\times, 10\times$; \textbf{$1.06\%$ mean} $\Delta\mathrm{IPC}$ err ($0.73\%$ \code{SPP}, $1.01\%$ \code{BERTI}, $1.43\%$ \code{Bingo}) &
+      Observed max gap shift is $0.40\text{ pp}$ ($16.8\times$ safety margin; $0.65\text{ pp}$ worst-case triangle bound) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Fine Tuning ($<1$--$2\text{ pp}$)} &
+      Per-suite max $10\times$ $\Delta\mathrm{IPC}$ error hits $9.22\%$ (\code{GAP}), $7.70\%$ (\code{SPEC06}) &
+      At $10\times$, bursty \code{GAP} frontiers ($+63.3\%$ baseline gain) can perturb $<2\text{ pp}$ single-trace threshold sweeps &
+      \textbf{Use $2\times$ ($0.32\%$ mean / $0.39\%$ max) or $4\times$ ($0.62\%$ / $0.78\%$)} for $<1$--$2\text{ pp}$ micro-tuning \\
+      \textbf{Coverage vs.\ Accuracy ($10\times$)} &
+      Coverage err \textbf{$0.66\%$ mean} ($1.23\%$ max) vs.\ Accuracy \textbf{$5.80\%$ mean} ($6.16\%$ max) &
+      At seam $W_k \to W_{k+1}$, warm tables issue orphan prefetches from end of $W_k$ never demanded in $W_{k+1}$ &
+      Orphan prefetches inflate \code{issued} denominator (\code{useful/issued}) without hurting true Coverage in $W_{k+1}$ \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Cache Capacity (Fig.~4.11)} &
+      \textbf{\code{48 KB} L1D \& \code{512 KB} L2 directly measured} ($504$ runs) &
+      \code{16--128 KB} L1D \& \code{256 KB--2 MB} L2 use ensemble power-law $\mathrm{err}(C)=\mathrm{err}(C_0)(C/C_0)^{-k}$ ($<8.6\%$) &
+      Slight $10\times$ uptick at \code{128 KB} L1D ($3.36\%$) / \code{2 MB} L2 ($3.32\%$) reflects longer cache fill horizon $vt(C)$ \\
+      \textbf{Discrete Tile Cliff (Page~98a)} &
+      Hand-tiled loop fitting \code{48 KB} L1D ($4.85\%$ err at $\ge 64\text{ KB}$) &
+      Shrinking L1D to \code{16 KB} converts pruned steady-loop hits into uncaptured capacity misses ($8.55\%$ err) &
+      Power-law holds for $126$-trace ensemble mean, \textbf{not} across an individual kernel's discrete tile cliff \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Cluster Savings (Page~95)} &
+      $64$-worker cluster, $126\text{ traces} \times 4\text{ configs} = 504$ runs &
+      Cuts \textbf{$78.69\text{ h} \to 19.28\text{ h}$ ($4.08\times$ net speedup at $N=4$)} including $4.92\text{ h}$/slice Stage~1--4 prep &
+      Replay alone is $9.23\times$ ($0.54\text{ h}$ vs.\ $5.00\text{ h}$); net speedup approaches $9.23\times$ asymptotically as $N \ge 20$ \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Coarse prefetcher ranking stays exact (\hl{$\tau=1.00$}, \hl{$1.06\%$} mean $\Delta\mathrm{IPC}$ error, \hl{$4.08\times$} net cluster speedup at $N=4$), while $<2\text{ pp}$ tuning uses $2\times$--$4\times$ and Fig.~4.11 non-default sizes are projected.}
+  {We separate coarse prefetcher-family selection from sub-$2$-percentage-point threshold micro-tuning. Across all $126$ traces, replaying one no-prefetcher keep-list preserves Kendall's $\tau = 1.00$ ranking of \code{SPP} ($+34.5\%$) over \code{Bingo} ($+27.8\%$) over \code{BERTI} ($+20.3\%$) up to ten-fold compression, achieving $1.06\%$ mean speedup error and an observed suite-margin shift of $0.40\text{ pp}$ ($0.65\text{ pp}$ analytical triangle bound). Because single-suite maximum speedup error at ten-fold compression reaches $9.22\%$ on bursty \code{GAP} frontiers, ten-fold pruning is too coarse for $<1$--$2\text{ pp}$ confidence-threshold sweeps; architects tuning fine parameters should use $2\times$ ($0.32\%$ mean / $0.39\%$ max error) or $4\times$ ($0.62\%$ / $0.78\%$). \par\vspace{1.4mm}%
+  Ten-fold prefetch accuracy error ($5.80\%$) exceeds coverage error ($0.66\%$) because warm prefetcher tables across each splice $W_k \to W_{k+1}$ issue orphan prefetches extrapolated from $W_k$'s exit that are never demanded in $W_{k+1}$, inflating the \code{issued} denominator without hurting demand-miss coverage.\par\vspace{1.4mm}%
+  In Figure~4.11, only the default \code{48 KB} L1D and \code{512 KB} L2 capacities were directly measured ($504$ runs), with \code{16 KB}--\code{2 MB} curves projected via ensemble power-law scaling ($<8.6\%$), while end-to-end cluster runtime across $504$ runs drops $4.08\times$ ($78.69\text{ h} \to 19.28\text{ h}$ at $N=4$).}
+
+% -----------------------------------------------------------------------------
+% Q13: Multi-Core gem5 Full-System Validation & PcCountTracker Seams (Pages 96-97)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q13: Multi-Core \code{gem5} FS Validation \& \code{PcCountTracker}}
+  {In 4-core x86-64 full-system \code{gem5} (Ubuntu~24.04, \code{SkyLakeCPU} + \code{Ruby MESI\_Two\_Level} on \code{NPB-A}), how do you jump across pruned loops without corrupting OS/OpenMP barriers or \code{MESI} state, how does a $4\times$ target yield $5.55\times$ intra-region speedup ($\sim 24\times$ / $23.9\times$ total), and why does \code{LU} hit $37.5\%$ miss error while unweighted \code{LP+VB} ($9.0\%$) beats \code{LoopPoint} ($13.3\%$)?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Multi-Core FS \code{gem5} Aspect} &
+      \QAThdr{Mechanism / Protocol (\code{NPB-A}, 4-Core)} &
+      \QAThdr{Quantitative Result (Table~4.9)} &
+      \QAThdr{Physical Root Cause \& Candid Concession} \\
+      \midrule
+      \textbf{Live FS Seam (\code{PcCountTracker})} &
+      Cannot delete bytes from live Linux + OpenMP binary; strips \code{libgomp}/\code{pthread} spin \code{PC}s via \code{/proc/PID/maps} &
+      Coordinated 4-vCPU switch into \code{SkyLakeCPU} + \code{Ruby MESI} at $\langle\code{PC}, \Delta\code{inst}\rangle$ micro-checkpoints &
+      Preserves guest \code{CR3} page tables, stack pointers \& \code{futex} barriers without deadlock (\S4.5.1) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Inter-Window \code{MESI} State} &
+      Explicit Stage~4 architectural warmup prefix before each $[\code{start}, \code{end}]$ timing window &
+      Unweighted \code{IPC} err \textbf{$9.9\%$} ($9.57\%$ weighted); weighted cache-latency err \textbf{$8.3\%$} &
+      Jumping checkpoints loses long-range \code{2 MB} L2 \& \code{MESI} sharer/owner history beyond local warmup span \\
+      \textbf{$4\times$ Target $\to 5.55\times$ ($23.9\times$)} &
+      \code{LoopPoint} fixes $400\text{M}$-inst \code{RID}s ($4.31\times$); uniform \code{EP}/\code{FT} have $m \approx 0$--$1$ \code{PELT} cuts $\to 1$ prefix kept &
+      \textbf{$23.91\times$ 7-app geomean} ($4.31\times \cdot 5.55\times$, $\sim 24\times$; Thesis p.\,111 prose typo $20.9\times$); \textbf{$11.0\times$ 5-app} (excl.\ \code{EP}/\code{FT}) &
+      Bimodal spread: \code{EP} ($16.8\times$ intra / $245.2\times$ total) \& \code{FT} ($10.5\times$ / $115.4\times$) vs.\ barrier-heavy \code{LU}/\code{BT} ($1.7\times$ intra) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{LU} Outlier ($37.5\%$ Miss Err)} &
+      Pipelined Gauss-Seidel wavefront with tight 4-core producer-consumer write-sharing &
+      Drives \textbf{multiplicity-weighted cache-miss error to $16.3\%$} (vs.\ $8.96\%$ unweighted) &
+      Per-thread \code{IPC} anchor cannot distinguish local capacity misses from cross-core \code{MESI} \code{RFO} invalidations \\
+      \textbf{Unweighted $9.0\%$ $<$ \code{LP} $13.3\%$} &
+      \code{LoopPoint} alone has $13.3\%$ miss err \& $4.2\%$ \code{IPC} err across $18$ top \code{RID}s &
+      Unweighted \code{LP+VB} drops to $8.96\%$ miss err, \textbf{but weighted rises to $16.3\%$} ($9.9\%$ \code{IPC} err) &
+      \textbf{Opposite-sign error cancellation} between \code{LoopPoint} cluster bias and \code{VitaBeta} window bias (\S4.5.2, p.\,63) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Speedup Accounting Rule} &
+      Compares detailed \code{SkyLakeCPU} + \code{Ruby MESI} timing cycles vs.\ full-program timing &
+      Excludes one-time \code{KVM}/trace setup (amortized across $N \ge 2$ multi-core DSE sweeps) &
+      Matches \code{LoopPoint} (HPCA\,'22) evaluation protocol directly \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {\code{PcCountTracker} micro-checkpoints compose orthogonally with \code{LoopPoint} (\hl{$23.9\times$} 7-app / \hl{$11.0\times$} 5-app speedup, \hl{$9.9\%$} \code{IPC} error), while \code{MESI} invalidations raise weighted miss error to \hl{$16.3\%$}.}
+  {In four-core x86-64 full-system \code{gem5} booting Ubuntu~24.04 with OpenMP \code{NPB-A}, deleting bytes from a live binary would corrupt registers, guest \code{CR3} page tables, and \code{futex} barriers. Instead, after stripping non-deterministic \code{libgomp} and \code{pthread} spin-wait \code{PC}s via \code{/proc/PID/maps}, \code{VitaBeta} converts each $400\text{M}$-instruction \code{LoopPoint} region into $\langle\code{PC}, \Delta\code{inst}\rangle$ micro-checkpoints. \code{gem5}'s \code{PcCountTracker} triggers a synchronized four-core switch into \code{SkyLakeCPU} and \code{Ruby MESI\_Two\_Level} timing following an explicit Stage~4 architectural warmup span before each timing window.\par\vspace{1.4mm}%
+  A $4\times$ pruning target delivers a $5.55\times$ intra-region geomean speedup---combining with \code{LoopPoint}'s $4.31\times$ for $23.91\times$ total speedup in Table~4.9 ($\sim 24\times$, correcting a $20.9\times$ prose typo on page~111)---because \code{LoopPoint} fixes $400\text{M}$-instruction regions: uniform \code{EP} and \code{FT} exhibit zero or one interior \code{PELT} shift and compress by $10.5\times$--$16.8\times$, whereas barrier-coupled \code{LU} and \code{BT} compress by $1.7\times$ ($11.0\times$ conservative 5-app geomean excluding \code{EP}/\code{FT}).\par\vspace{1.4mm}%
+  Candidly, checkpoint jumps lose long-range \code{2 MB} L2 and \code{MESI} directory state beyond local warmup, and per-thread \code{IPC} anchors miss cross-core \code{RFO} invalidations in wavefront \code{LU} ($37.5\%$ miss error). Unweighted \code{LP+VB} ($9.0\%$ vs.\ $13.3\%$ \code{LP}) reflects opposite-sign bias cancellation, whereas multiplicity-weighted miss error ($16.3\%$, $9.9\%$ unweighted / $9.6\%$ weighted \code{IPC} error) captures true pruning cost.}
+
+% -----------------------------------------------------------------------------
+% Q14: Limitations & Scope Boundaries of VitaBeta (Pages 95, 98-99)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q14: Limitations \& Hard Scope Boundaries}
+  {Summarize the exact regimes where single-anchor (\code{IPC}-only) $10\times$ \code{VitaBeta} breaks down---specifically core/\code{ROB} width changes, sub-tile cache sweeps (\code{16 KB}), \code{Server} $10\times$ \code{TLB} walks ($30.5\%$--$40.1\%$), streaming tails, spin-lock multithreading, and whether multi-anchor supervision (Eq.~4.2) was empirically evaluated.}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Scope Boundary} &
+      \QAThdr{Root Physical Mechanism} &
+      \QAThdr{Measured Error Impact} &
+      \QAThdr{Verified Mitigation vs.\ Future Work} \\
+      \midrule
+      \textbf{Core / \code{ROB} Width Sweeps} &
+      Changing $512$-\code{ROB} or $6$-wide commit alters \code{MLP} hiding \& Dim-12 $|\mathcal{G}_k|$ &
+      Keep-list $\mathcal{M}^\star$ is \textbf{not} invariant across core pipelines (\S4.5.2) &
+      \textbf{Verified:} Re-run $1$ fast $3.54\text{ h}$ no-prefetch Stage~1 pass per core width; reuse frozen \code{bfs-10} weights \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Sub-Tile Cliff (\code{16 KB} $<$ Tile)} &
+      Degenerate $m=0$ kernel keeps $1$ contiguous prefix ($b_0=0$, $0$ cuts); pruned hits become misses below tile &
+      $\ge 64\text{ KB}$ L1D: \textbf{$4.85\%$ \code{IPC} err} $\to$ \code{16 KB} L1D: rises to \textbf{$8.55\%$ \code{IPC} err} (Pages~94, 98a) &
+      \textbf{Verified:} Re-anchor when sweeping caches smaller than a discrete software-blocked inner-loop tile \\
+      \textbf{\code{Server} $10\times$ \code{TLB} (Fig.~4.8)} &
+      Sparse \code{GC}/\code{JIT} \code{4 KB} radix walks hardly dent \code{ROB} \code{IPC}; \code{BERTI} virtual vs.\ \code{Bingo}/\code{SPP} physical prefetches shift \code{STLB} &
+      $10\times$ \code{TLB}-miss err \textbf{$30.5\%$--$40.1\%$}, yet \textbf{\code{IPC} err $\le 4.00\%$} ($>99\%$ \code{STLB} hit rate) &
+      \textbf{Verified:} Restrict $\rho \le 4\times$ ($2.50\%$ \code{Server} \code{IPC}, $4.70\%$ cache-miss err) for \code{MMU}/\code{TLB} studies \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{4-Core \code{MESI} \& Spin-Locks} &
+      Per-thread \code{IPC} anchor misses cross-core \code{RFO} invalidations; \code{futex}/spin loops depend on timing &
+      \code{NPB} weighted miss err \textbf{$16.3\%$} (\code{LU} \textbf{$37.5\%$}), \code{IPC} err \textbf{$9.9\%$} (Pages~97, 98b) &
+      \textbf{Verified:} Strip \code{libgomp}/\code{pthread} spin \code{PC}s + keep $\rho \le 4\times$; spin-lock contention needs full timing \\
+      \textbf{Streaming Tails ($10\times$)} &
+      Unweighted replay ($N_{\mathrm{kept}}/C_{\mathrm{kept}}$) + cyclic \code{2 MB} \code{LLC} tag rotation across skipped sweeps &
+      $126$-trace \code{BERTI} median is $2.51\%$, while \code{bwaves}, \code{GemsFDTD}, \code{roms}, \code{mcf} reach \textbf{$10.8\%$--$17.5\%$} &
+      \textbf{Verified:} Use $\rho \le 4\times$ ($3.18\%$ mean, $8.77\%$ whisker); importance-weighted window replay is future work \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Multi-Anchor Loss (Eq.~4.2)} &
+      $\sum_j \alpha_j \ell_\delta(\hat{y}^{(j)}, \tilde{r}^{(j)})$ over \code{IPC} + \code{TLB} + Coherence channels &
+      \textbf{Formulated in \S4.3.1 only} --- \textit{all} Ch.~4 runs used single-anchor \code{IPC} (Eq.~4.1) &
+      \textbf{Future empirical work} (strictly separated from verified $\rho \le 4\times$ mitigation) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {All Chapter~4 experiments use single-anchor \code{IPC} supervision (Eq.~4.1): keeping \hl{$\rho \le 4\times$} is our empirically verified fix for \code{Server} \code{TLB} and \code{MESI} sharing, while multi-anchor Eq.~4.2 is future work.}
+  {Let us separate empirically verified mitigations from formulated extensions across \code{VitaBeta}'s four scope boundaries. Every experiment in Chapter~4---all $126$ \code{ChampSim} traces and all seven 4-core \code{gem5} \code{NPB} workloads---used single-anchor \code{IPC} supervision (Eq.~4.1). Multi-anchor Huber supervision in Equation~4.2 combining \code{IPC}, \code{TLB}, and coherence channels is formulated in Section~4.3.1 as a drop-in architectural extension, not an empirically evaluated ablation in this dissertation; our empirically verified mitigation for non-\code{IPC} subsystems is restricting compression to $\rho \le 4\times$.\par\vspace{1.4mm}%
+  On cloud \code{Server} workloads at ten-fold pruning (Fig.~4.8), sparse garbage-collection and \code{JIT} \code{4 KB} radix page walks barely dent \code{ROB} retirement rate and get pruned, raising relative \code{TLB}-miss error to $30.5\%$--$40.1\%$---differing across \code{BERTI} virtual versus \code{Bingo}/\code{SPP} physical-page prefetching---yet end-to-end \code{Server} \code{IPC} error stays $\le 4.00\%$ because $>99\%$ of translations hit in the \code{DTLB}/\code{STLB} ($2.50\%$ \code{IPC} and $4.70\%$ cache-miss error at $4\times$).\par\vspace{1.4mm}%
+  On globally phase-free kernels ($\mathcal{C}=\emptyset$), Algorithm~4.1 retains one prefix from $b_0 = 0$, staying accurate ($4.85\%$ at $\ge 64\text{ KB}$ L1D) unless L1D shrinks below a software tile ($8.55\%$ at \code{16 KB}), alongside our core-width, streaming-tail ($<17.5\%$), and spin-lock/\code{MESI} boundaries.}
+
+% -----------------------------------------------------------------------------
+% Q15: Cross-Chapter Comparison of VitaBeta vs. GPUsim & Tab-RD (Pages 99-100)
+% -----------------------------------------------------------------------------
+\QAEntry
+  {VitaBeta Q15: Cross-Chapter Synthesis vs.\ \code{GPUsim} \& \code{Tab-RD}}
+  {Stepping back across all $770$ workloads ($625$ \code{GPUsim} $+ 12$ \code{Tab-RD} $+ 133$ \code{VitaBeta}), what general architectural law dictates when to deploy deterministic next-event algebra, neuro-symbolic synthesis, or \code{ROB}-anchored trace pruning---and how do their ML roles and break-even points $n_{\mathrm{break}}$ compare?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}l Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Comparison Axis} &
+      \QAThdr{Part~I: \code{GPUsim} (Ch.~5, ISCA)} &
+      \QAThdr{Part~II: \code{Tab-RD} (Ch.~3, MEMSYS\,'23)} &
+      \QAThdr{Part~III: \code{VitaBeta} (Ch.~4, TACO)} \\
+      \midrule
+      \textbf{Observability \& Speculation} &
+      In-house \code{SASS} trace; \textbf{non-speculative} $23$-bit scoreboards + \code{BAR.SYNC} warp coupling &
+      \textbf{IP-censored firewall} (raw binary/trace cannot leave proprietary cluster) &
+      In-house trace/checkpoint; \textbf{deeply speculative $512$-\code{ROB}} + $>80\%$ redundant steady loops \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Matched Mattson Locality} &
+      Coupled $(\code{128B}, 4\times\code{32B})$ bottleneck $\mathrm{RD}$ + coalesced burst clock $V_t = V_{t-1} + b_t$ &
+      Explicit $64$-slot \code{64B} \code{LRU} stack (Path~1, $94.7\%$ finite reuses) + byte fallback (Path~0) &
+      $12$-D instruction \code{64B} stack $\mathrm{RD}$/stride + \code{ROB} retirement-window conservation (Eq.~4.5) \\
+      \textbf{Exact Role of ML} &
+      \textbf{Zero ML} --- exact algebraic readiness horizon $\tau_{\mathrm{ready}}$ ($0.00\%$ intra-SM jump drift) &
+      \textbf{Generative sequence prior ($6$-layer \code{GPT-2})} over $(\code{Op}, \code{Size}, \code{PC}, \code{Addr}, \mathrm{RD})$ &
+      \textbf{Inverse \code{ROB} stall disaggregation} (\code{ImputeFormer} $0.50\text{ h}$ GPU --- or \textbf{$0$-ML \code{1D-TV}}) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Setup \& Break-Even $n_{\mathrm{break}}$} &
+      $1$ \code{NVBit} pass ($10.2\text{ min}$); \textbf{$n_{\mathrm{break}} = 1$} (beats $1$ \code{Accel-Sim} run + $21$-pt \code{MRC} free) &
+      $2\text{h }44\text{m}$ \code{A100} training/trace; \textbf{$n_{\mathrm{break}} \ge 60$--$100$} external \code{gem5} sweeps &
+      $4.92\text{ h}$ neural / $4.42\text{ h}$ CPU setup per $500\text{M}$ slice; \textbf{$n_{\mathrm{break}} = 2$} ($4.08\times$ net at $N=4$) \\
+      \textbf{Speedup \& Core Fidelity} &
+      \textbf{$21.3\times$} ($552.6\text{ KIPS}$, $625$ wkls); $7.9\%$--$8.6\%$ cycle MAPE, $0.34$--$0.84\text{ pp}$ \code{MRC} MAE &
+      \textbf{$10\times$} ($10\text{M} \to 1\text{M}$, $12$ \code{SPEC17}); $0.020$ small-L1 MAE ($6.2\times < \code{HRD}$), $12.0\%$ \code{DDR3} lat err &
+      \textbf{$9.23\times$} ($126$ 1-core, $3.46\%$--$5.47\%$ \code{IPC}, $\tau=1.00$ pref) $\cdot$ \textbf{$23.9\times$} ($7$ 4-core \code{gem5}, $9.9\%$ \code{IPC}) \\
+      \rowcolor{micssoftteal!75}
+      \textbf{\color{micsteal!90!black}Composition \& Blind Spot} &
+      Composes with \code{VitaBeta} \textbf{\code{CTA}-wave \code{AR(1)-PELT} pruning} ($100\times+$ LLM prefill target, Ch.~6) &
+      Blind to $>4\text{ KB}$ stack depth ($\mathrm{RD} > 64$) \& uniform $\Delta\mathrm{IC}=1$ burst spacing ($+12.0\%$ lat bias) &
+      Shared boundary: \textbf{unanchored system state} (Async \code{TMA} / $\Delta\mathrm{IC}$ / \code{TLB} \& \code{MESI} \code{RFO}) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Observability and speculation dictate the tool: algebraic next-event jumping for non-speculative GPUs (\hl{$n_{\mathrm{break}}=1$}), \code{GPT-2}+stack for firewalled uncore (\hl{$n_{\mathrm{break}}\ge 60$}), and \code{ROB}-anchored pruning for speculative CPUs (\hl{$n_{\mathrm{break}}=2$}).}
+  {Across all $770$ evaluated workloads, two physical axes govern which simulation paradigm an architect should deploy: trace observability and execution speculation. When traces are observable in-house and hardware is non-speculative---such as SIMT GPUs with $23$-bit \code{SASS} scoreboards, or systolic TPUs and NPUs---local readiness horizons are exact algebraic functions of issue timestamps. Machine learning is unnecessary: \code{GPUsim} jumps across stall cycles with $0.00\%$ local drift and pairs online \code{HOTL} with a coalesced burst clock $V_t = V_{t-1} + b_t$, breaking even on the very first run ($n_{\mathrm{break}} = 1$) at $21.3\times$ speedup.\par\vspace{1.4mm}%
+  When proprietary workloads sit behind a corporate IP firewall, deterministic replay is impossible: \code{Tab-RD} pairs a causal \code{GPT-2} sequence prior with a live $64$-slot Mattson \code{LRU} stack, spending $2\text{h }44\text{m}$ on an \code{A100} to break even across $60+$ external uncore sweeps ($6.2\times$ lower small-L1 error than \code{HRD}). When traces are observable on a speculative $512$-entry \code{ROB} CPU where $>80\%$ of instructions repeat warm loops, \code{VitaBeta} recovers stall shifts via \code{ImputeFormer} or $0$-GPU \code{1D-TV} plus \code{AR(1)-PELT}, breaking even at $n_{\mathrm{break}} = 2$ ($9.23\times$ 1-core, $23.9\times$ 4-core \code{gem5}).\par\vspace{1.4mm}%
+  Furthermore, \code{VitaBeta}'s \code{PELT} pruning composes multiplicatively across GPU \code{CTA} waves atop \code{GPUsim} (Chapter~6), while all three pillars share one candid boundary whenever unanchored system state (Async \code{TMA}, $\Delta\mathrm{IC}$ bursts, or \code{MESI}/\code{TLB} traffic) dominates timing.}

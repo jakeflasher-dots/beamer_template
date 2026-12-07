@@ -1,0 +1,1457 @@
+{
+  "pdfpcFormat": 2,
+  "duration": 40,
+  "endSlide": 112,
+  "disableMarkdown": false,
+  "noteFontSize": 18,
+  "pages": [
+    {
+      "idx": 0,
+      "label": "1",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [1/181 · Opening & Overview] Locality-Driven Workload Synthesis and Trace Acceleration for Accurate and Fast Architectural Simulation\n\n1. Good morning, Chairperson, committee members, and guests.\n2. My name is Chengao Shi, supervised by Professor Wei Zhang and Professor Jiang Xu.\n3. Today I present my dissertation on locality-driven workload synthesis and trace acceleration for fast, accurate chip simulation."
+    },
+    {
+      "idx": 1,
+      "label": "2",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [2/181 · Opening & Overview] Why Chip Design Needs Simulation (1/2): Testing Unbuilt Silicon\n\n1. Before fabricating a modern processor that costs over fifty million dollars, chip architects face a fundamental question.\n2. How do we size cores, memory caches, and data queues before any hardware circuits exist?\n3. At this early design stage, called pre-RTL exploration, engineers rely on software simulators to test hundreds of candidate designs."
+    },
+    {
+      "idx": 2,
+      "label": "3",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [3/181 · Opening & Overview] Why Chip Design Needs Simulation (2/2): The 10^5x Speed Wall\n\n1. However, as the red bars on the right illustrate, detailed cycle-level software simulators hit a severe speed wall.\n2. Because software must tick every internal wire and queue on every single clock cycle, simulation runs one hundred thousand times slower than real silicon.\n3. One second of real AI or server execution takes days of simulator time, turning a hundred-design sweep into weeks."
+    },
+    {
+      "idx": 3,
+      "label": "4",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [4/181 · Opening & Overview] Foundation Primer — Caches (1/2): Fast Workbench vs. Distant Warehouse\n\n1. To see why simulators spend most of their effort on memory, let us build a simple physical picture of a cache.\n2. Think of the processor core as a carpenter working at a tiny, fast workbench on the chip called SRAM cache, which responds in about four clock cycles.\n3. Off-chip main memory, called DRAM, is a giant distant warehouse that takes two hundred to five hundred cycles per trip."
+    },
+    {
+      "idx": 4,
+      "label": "5",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [5/181 · Opening & Overview] Foundation Primer — Caches (2/2): Fixed-Size Cache Lines (64B / 128B)\n\n1. Crucially, hardware never walks to that distant warehouse to fetch a single four-byte number by itself.\n2. Instead, memory always moves fixed-size contiguous boxes of bytes called cache lines, specifically sixty-four bytes on CPUs and one hundred twenty-eight bytes on GPUs.\n3. For example, because one standard floating-point number occupies four bytes, one sixty-four-byte CPU cache line packs sixteen neighboring numbers together."
+    },
+    {
+      "idx": 5,
+      "label": "6",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [6/181 · Opening & Overview] Foundation Primer — Reuse Distance (1/2): Counting Distinct Lines\n\n1. How can we predict whether a memory request will still sit on that fast workbench without re-simulating every possible cache size?\n2. In nineteen seventy, Mattson introduced Reuse Distance, written as RD, which counts how many distinct cache lines were touched since we last used the same line.\n3. In the stream on the left, between two touches to Line A, the program touches B, C, and B again, which is two distinct lines, so RD equals two."
+    },
+    {
+      "idx": 6,
+      "label": "7",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [7/181 · Opening & Overview] Foundation Primer — Reuse Distance (2/2): Sizing All Caches in One Pass\n\n1. Think of your cache as a stack of books where every book you read moves straight to the top.\n2. Because only two distinct books, B and C, sit above Book A, any workbench that holds at least three books guarantees a cache hit, while a two-book workbench misses.\n3. This stack inclusion rule lets one single Reuse Distance pass predict miss-ratio curves, or MRCs, across every cache size at once."
+    },
+    {
+      "idx": 7,
+      "label": "8",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [8/181 · Opening & Overview] Three Simulation Bottlenecks (1/3): Idle GPU Stalls & Sectored Caches\n\n1. Yet when we apply classical locality to modern heterogeneous systems, three distinct simulation bottlenecks emerge.\n2. First, in Part I on GPUs, massive parallel cores sit completely stalled on off-chip memory for roughly eighty percent of all clock cycles, while existing simulators still tick every empty clock.\n3. Even worse, modern GPUs split each one-hundred-twenty-eight-byte cache line into four thirty-two-byte sectors, breaking flat Reuse Distance math."
+    },
+    {
+      "idx": 8,
+      "label": "9",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [9/181 · Opening & Overview] Three Simulation Bottlenecks (2/3): Confidential Traces & Slow Sweeps\n\n1. Second, in Part II on memory systems, cloud customers cannot share proprietary binaries or raw memory traces outside corporate boundaries due to strict confidentiality.\n2. Meanwhile, sweeping a ten-million-request trace across dozens of cache and DRAM settings in the gem5 simulator takes weeks.\n3. Architects therefore need a ten-times-shorter, confidentiality-preserving synthetic trace that still reproduces exact cache behavior."
+    },
+    {
+      "idx": 9,
+      "label": "10",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [10/181 · Opening & Overview] Three Simulation Bottlenecks (3/3): Repetitive Steady-State CPU Loops\n\n1. Third, in Part III on out-of-order CPUs, even sampled five-hundred-million-instruction slices still take five hours per design configuration.\n2. Over eighty percent of each slice merely repeats already-warm steady-state inner loops that no longer change hardware state.\n3. Yet naively cutting short disconnected snippets wipes out warm multi-megabyte caches and introduces over twenty-six percent performance error."
+    },
+    {
+      "idx": 10,
+      "label": "11",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [11/181 · Opening & Overview] One Locality Principle, Three Tailored Forms (1/2): GPU & Memory\n\n1. My dissertation resolves all three bottlenecks through one unified thesis, tailoring locality to each hardware paradigm's physical unit of data movement.\n2. In Part I, Chapter 3, GPUsim jumps deterministically across eighty percent idle GPU stalls and models coupled thirty-two-byte cache sectors in constant time.\n3. In Part II, Chapter 4, Tab-RD replaces fragile decimal addresses inside a generative transformer with symbolic sixty-four-byte stack Reuse Distance."
+    },
+    {
+      "idx": 11,
+      "label": "12",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [12/181 · Opening & Overview] One Locality Principle, Three Tailored Forms (2/2): CPU & Roadmap\n\n1. Finally, in Part III, Chapter 5, VitaBeta uses sixty-four-byte Reuse Distance to separate overlapping CPU stalls and retain only ordered phase-transition windows.\n2. Together, these three tools deliver nine-times to over twenty-times speedups with single-digit error across seven hundred seventy workloads.\n3. Notice the blue button at the bottom right, which links to our full mathematical archive in the Appendix whenever needed."
+    },
+    {
+      "idx": 12,
+      "label": "13",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [13/181 · Part I · Ch. 3: GPUsim] Next-Event GPU Simulation & Sectored Cache Locality\n\n1. Let us begin with Part I, Chapter 3, GPUsim, submitted to ISCA.\n2. Here we accelerate pre-RTL GPU core timing and sectored cache exploration across NVIDIA Ampere and Blackwell architectures."
+    },
+    {
+      "idx": 13,
+      "label": "14",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [14/181 · Part I · Ch. 3: GPUsim] Motivation: Sizing Unbuilt GPU Cores & Caches Before Hardware Design\n\n1. Why do GPU architects urgently need faster pre-RTL simulation today?\n2. Before writing hardware circuits for a new AI accelerator, architects must sweep core counts, cache capacities, and memory bandwidth across hundreds of kernels.\n3. Cycle-by-cycle GPU simulators crawl at twenty-six to fifty-four thousand instructions per second, while exact Reuse Distance search trees add another ten-times slowdown."
+    },
+    {
+      "idx": 14,
+      "label": "15",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [15/181 · Part I · Ch. 3: GPUsim] GPU Primer — Threads to Silicon (1/2): 32-Thread Lockstep Warps\n\n1. To understand how GPUsim breaks both barriers without losing accuracy, let us first build a clear picture of how an NVIDIA GPU executes a program.\n2. Instead of running one heavy thread, a GPU groups thirty-two parallel threads into a lockstep squad called a Warp.\n3. Under Single-Instruction, Multiple-Threads execution, called SIMT, all thirty-two threads in a warp march through the exact same instruction together."
+    },
+    {
+      "idx": 15,
+      "label": "16",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [16/181 · Part I · Ch. 3: GPUsim] GPU Primer — Threads to Silicon (2/2): GPU Cores (SMs) & Shared L2\n\n1. Several warps are grouped into a Thread Block, also called a CTA, and assigned to a physical GPU core called a Streaming Multiprocessor, or SM.\n2. An RTX 3090 Ti Ampere chip packs eighty-four SMs, while an RTX 5090 Blackwell chip scales to one hundred seventy SMs.\n3. All SMs connect through an on-chip crossbar network of thirty-two-byte links to a shared L2 cache and off-chip GDDR memory."
+    },
+    {
+      "idx": 16,
+      "label": "17",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [17/181 · Part I · Ch. 3: GPUsim] GPU Primer — Sectored Caches (1/2): Over-Fetch vs. Tag-Storage Dilemma\n\n1. Now look closely at how a GPU cache stores data, because it differs fundamentally from a standard CPU cache.\n2. If a GPU always fetched whole one-hundred-twenty-eight-byte lines on scattered reads, seventy-five percent of the memory bus would carry unused bytes.\n3. Conversely, shrinking the entire cache line to thirty-two bytes would quadruple the on-chip address-tag storage hardware."
+    },
+    {
+      "idx": 17,
+      "label": "18",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [18/181 · Part I · Ch. 3: GPUsim] GPU Primer — Sectored Caches (2/2): One 128B Tag + Four 32B Sectors\n\n1. Modern NVIDIA GPUs get the best of both worlds using a Sectored Cache, shown on the right.\n2. Let us check the byte arithmetic step by step.\n3. One float is four bytes, eight threads read thirty-two bytes to form one Sector, and all thirty-two threads read one hundred twenty-eight bytes to form one Cache Line.\n4. Hardware stores one shared one-hundred-twenty-eight-byte address tag paired with four independent thirty-two-byte sector valid bits."
+    },
+    {
+      "idx": 18,
+      "label": "19",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [19/181 · Part I · Ch. 3: GPUsim] GPU Primer — Warp Coalescing (1/3): Aligned Contiguous Access (A[tid])\n\n1. Let us trace what happens when all thirty-two threads in a warp issue a memory load at the same instant, a hardware step called Warp Coalescing.\n2. In Case 1, when thread tid reads aligned array element A of tid, thirty-two threads times four bytes spans bytes zero through one hundred twenty-seven.\n3. That touches exactly one address tag and activates all four thirty-two-byte sectors, achieving one hundred percent useful byte transfer."
+    },
+    {
+      "idx": 19,
+      "label": "20",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [20/181 · Part I · Ch. 3: GPUsim] GPU Primer — Warp Coalescing (2/3): Shifted +32B Access (A[tid+8])\n\n1. Now watch Case 2, when the code shifts by eight floats to A of tid plus eight.\n2. Eight floats times four bytes shifts the warp forward by thirty-two bytes, spanning bytes thirty-two through one hundred fifty-nine across two neighboring address tags.\n3. Because the cache is sectored, hardware fetches only three sectors from Line 0 and one sector from Line 1, transferring zero wasted bytes."
+    },
+    {
+      "idx": 20,
+      "label": "21",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [21/181 · Part I · Ch. 3: GPUsim] GPU Primer — Warp Coalescing (3/3): Strided Gather (A[tid*32])\n\n1. Finally, look at Case 3, where threads stride by thirty-two floats so each thread lands one hundred twenty-eight bytes apart.\n2. Now the warp touches thirty-two separate one-hundred-twenty-eight-byte address tags and fetches thirty-two sectors, even though each thread uses only four bytes out of thirty-two.\n3. As we will see shortly, occupying thirty-two address tags at once rapidly evicts other lines from the cache."
+    },
+    {
+      "idx": 21,
+      "label": "22",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [22/181 · Part I · Ch. 3: GPUsim] GPU Primer — Inside One SM (1/2): Four Sub-Cores & Zero-Cycle Switching\n\n1. Next, let us look inside one GPU core, or SM, to see how instructions actually issue.\n2. Hardware partitions each SM into four symmetric in-order sub-cores called SMSPs, and keeps every active warp's registers live inside a massive on-chip register bank.\n3. Because registers never need to be saved to memory, when one warp stalls on DRAM, the sub-core switches to another ready warp in zero clock cycles."
+    },
+    {
+      "idx": 22,
+      "label": "23",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [23/181 · Part I · Ch. 3: GPUsim] GPU Primer — Inside One SM (2/2): Static Stalls & Six Scoreboards\n\n1. How does an in-order GPU sub-core know when a stalled warp is ready to resume without complex out-of-order CPU hardware?\n2. For fixed-latency math instructions, the NVIDIA compiler encodes an explicit stall-cycle count right inside each binary instruction word.\n3. For variable-latency memory loads, hardware maintains six per-warp Scoreboards, simple checklists that count how many thirty-two-byte sectors are still in flight."
+    },
+    {
+      "idx": 23,
+      "label": "24",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [24/181 · Part I · Ch. 3: GPUsim] GPU Primer — SIMT vs. Out-of-Order CPU: Why We Cannot Drop Warps\n\n1. At this point, a natural question arises.\n2. If steady loops repeat on CPUs, why cannot we simply drop repetitive warps or loop iterations on GPUs?\n3. As this comparison shows, forty-eight warps on an SM synchronize at thread-block barriers called BAR.SYNC and merge misses inside a shared L1 cache.\n4. Dropping any warp would deadlock the barrier and corrupt shared cache state, so on GPUs we must accelerate the simulation engine itself."
+    },
+    {
+      "idx": 24,
+      "label": "25",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [25/181 · Part I · Ch. 3: GPUsim] Two Hardware Insights Unlocking GPUsim\n\n1. Two physical properties of modern GPUs unlock GPUsim.\n2. First, once every resident warp on an SM is waiting on long GDDR memory loads, zero instructions can issue for hundreds of clocks, letting us jump straight to the next wakeup timestamp.\n3. Second, coupling each one-hundred-twenty-eight-byte tag with its four thirty-two-byte sectors lets us predict cache miss curves analytically in constant time."
+    },
+    {
+      "idx": 25,
+      "label": "26",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [26/181 · Part I · Ch. 3: GPUsim] Why Cycle-Driven GPU Simulators Crawl at 26–54 KIPS\n\n1. Let us quantify that first bottleneck using KIPS, which stands for thousand simulated instructions per second.\n2. State-of-the-art cycle-stepped GPU simulators like Accel-Sim and MICRO 2025 crawl at twenty-six to fifty-four KIPS.\n3. Profiling across our workloads reveals why.\n4. GPU cores sit completely stalled on memory for nearly eighty percent of all cycles, yet cycle-stepped tools still poll seventy-six queues per SM on every empty clock."
+    },
+    {
+      "idx": 26,
+      "label": "27",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [27/181 · Part I · Ch. 3: GPUsim] SM Timing Redesign (1/2): Before — Shifting 76 Queues Every Idle Clock\n\n1. Let us compare the SM timing architecture before and after our redesign.\n2. On the left, legacy cycle-driven simulators mimic physical hardware wires by shifting instruction slots and bitmask queues by one step on every single clock tick.\n3. Even when all forty-eight warps are asleep waiting four hundred cycles for DRAM, the host CPU executes thousands of empty loop iterations."
+    },
+    {
+      "idx": 27,
+      "label": "28",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [28/181 · Part I · Ch. 3: GPUsim] SM Timing Redesign (2/2): After — Six Readiness Timestamps & Sector Counts\n\n1. On the right, GPUsim replaces per-cycle queue shifting with an exact Next-Event timestamp engine.\n2. Using the compiler's static stall count and six scoreboard readiness timestamps per warp, a warp's exact wakeup time is simply the maximum timestamp across its required scoreboards.\n3. Whenever all warps on an SM are waiting on memory, GPUsim advances the SM clock in one arithmetic jump."
+    },
+    {
+      "idx": 28,
+      "label": "29",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [29/181 · Part I · Ch. 3: GPUsim] Safe Cross-SM L2 Lookahead (1/3): Shared-Cache Causality Hazard\n\n1. However, jumping clocks across eighty-four or one hundred seventy parallel SMs introduces a classic shared-cache causality hazard.\n2. Suppose SM 0 is at cycle two hundred and wants to jump straight to cycle six hundred, while SM 1 is at cycle two hundred ten.\n3. If SM 1 requests the same thirty-two-byte sector in shared L2 at cycle two hundred ten, jumping SM 0 early would miss their shared miss merge."
+    },
+    {
+      "idx": 29,
+      "label": "30",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [30/181 · Part I · Ch. 3: GPUsim] Safe Cross-SM L2 Lookahead (2/3): Minimum L2 Hit-Latency Horizon\n\n1. How do we guarantee zero causality violations across SMs?\n2. We exploit physical hardware latency.\n3. No L2 cache response can ever return to an SM faster than the minimum L2 hit latency, namely two hundred ten cycles on Ampere and one hundred sixty cycles on Blackwell.\n4. That physical floor gives every SM a mathematically safe lookahead window within which no external SM event can alter its local state."
+    },
+    {
+      "idx": 30,
+      "label": "31",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [31/181 · Part I · Ch. 3: GPUsim] Safe Cross-SM L2 Lookahead (3/3): Exact DRAM Wakeup & Store Rules\n\n1. When all SMs are stalled beyond that L2 hit horizon, a global min-heap pops in-flight DRAM sector fills in exact timestamp order and decrements each waiting warp's pending sector counter.\n2. When we validate our next-event engine against a cycle-stepped reference across identical hardware parameters, cycle drift is literally zero percent, while multi-SM synchronization adds under two percent overhead."
+    },
+    {
+      "idx": 31,
+      "label": "32",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [32/181 · Part I · Ch. 3: GPUsim] Worked GEMM Tile (1/3): Async Copy Burst & Short Barrier Jump\n\n1. Let us make this concrete by tracing one real five-hundred-fourteen-cycle Tensor Core matrix-multiply tile step by step.\n2. During cycles zero through four, four warps issue asynchronous global-to-shared memory copies to load matrix tiles from GDDR6X memory.\n3. At cycle four, all warps hit a short six-cycle pipeline wait, and GPUsim jumps straight from cycle four to cycle ten in one step."
+    },
+    {
+      "idx": 32,
+      "label": "33",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [33/181 · Part I · Ch. 3: GPUsim] Worked GEMM Tile (2/3): Crossing 457 Stalled GDDR6X Cycles in 2 Jumps\n\n1. At cycle ten, every warp hits DEPBAR, an instruction barrier that waits until pending asynchronous copy sectors finish arriving in shared memory.\n2. Cycle-stepped simulators would tick four hundred fifty-seven empty GDDR6X stall cycles one by one.\n3. Instead, GPUsim leaps cleanly to the safe L2 horizon at cycle two hundred twenty and then jumps straight to the sector fill at cycle four hundred sixty-seven."
+    },
+    {
+      "idx": 33,
+      "label": "34",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [34/181 · Part I · Ch. 3: GPUsim] Worked GEMM Tile (3/3): Tensor Math & Exact 514-Cycle Parity\n\n1. At cycle four hundred sixty-seven, the pending sector counter hits zero, waking the warps to issue Tensor Core matrix math and finish at cycle five hundred fourteen.\n2. In total, twelve active issue clocks plus eight event jumps, just twenty simulation steps, reproduce all five hundred fourteen cycle-stepped clocks with zero cycle error, eliminating nearly ninety-eight percent of queue updates."
+    },
+    {
+      "idx": 34,
+      "label": "35",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [35/181 · Part I · Ch. 3: GPUsim] L1/TEX & L2 Tag-Sector Anatomy and DEPBAR Completion FIFOs\n\n1. With core timing clear, let us examine how GPU caches actually manage tags, sectors, and asynchronous copies.\n2. As shown at the top, evicting one one-hundred-twenty-eight-byte tag invalidates up to four resident thirty-two-byte sectors together, whereas a sector miss under a resident tag refills only thirty-two bytes.\n3. Below, each warp tracks asynchronous copies in a completion-time queue so DEPBAR wakes at the exact moment the required batch finishes."
+    },
+    {
+      "idx": 35,
+      "label": "36",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [36/181 · Part I · Ch. 3: GPUsim] GPU Cache Pitfall 1 (1/2): CPU Tag-Only MSHRs Cause 44.5% L1 Error\n\n1. Why did prior GPU simulators still suffer forty to eighty percent cache miss errors even when ticking every cycle?\n2. Let us unpack seven concrete hardware mechanisms, starting on the left with Miss Status Holding Registers, or MSHRs, the checklists that merge concurrent cache misses.\n3. Tracking misses only at one-hundred-twenty-eight-byte line granularity falsely merges requests to different thirty-two-byte sectors into hits."
+    },
+    {
+      "idx": 36,
+      "label": "37",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [37/181 · Part I · Ch. 3: GPUsim] GPU Cache Pitfall 1 (2/2): 4-Bit Per-Sector MSHRs Cut Error to 1.5%\n\n1. On the right, GPUsim models four-bit sector masks inside every MSHR entry, matching real Ampere and Blackwell silicon.\n2. When Warp 0 misses on Sector 0, only bit zero is requested from L2.\n3. If Warp 1 arrives ten cycles later asking for Sector 2 of that same line, bit two is zero, so hardware issues a separate thirty-two-byte sector request while coalescing duplicate requests to Sector 0."
+    },
+    {
+      "idx": 37,
+      "label": "38",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [38/181 · Part I · Ch. 3: GPUsim] GPU Cache Pitfall 2 (1/2): Streaming Hints (LDG.EF) Protect Hot Tiles\n\n1. Second, look at how compilers mark once-only streaming loads in L1 using the dot-EF cache hint on the left.\n2. Naively bypassing L1 altogether destroys immediate intra-tile reuse across warps in the same thread block.\n3. In GPUsim, streaming loads allocate at the eviction-candidate slot so sibling warps reuse the data immediately without evicting hot inner-loop tiles."
+    },
+    {
+      "idx": 38,
+      "label": "39",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [39/181 · Part I · Ch. 3: GPUsim] GPU Cache Pitfall 2 (2/2): Same-SM Store Residency vs. Shared-L2 Sync\n\n1. Now look at the right half of Pitfall 2, covering global memory writes.\n2. When a warp issues a write-through global store STG, it updates only already-resident thirty-two-byte sectors inside its own SM's L1 cache while forwarding the write to shared L2.\n3. Modeling this exact write-no-allocate residency prevents false L1 write pollution across warps."
+    },
+    {
+      "idx": 39,
+      "label": "40",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [40/181 · Part I · Ch. 3: GPUsim] GPU Cache Pitfall 3 (1/2): Full-Sector Write-Validate vs. CPU RFO\n\n1. Third, look at what happens at the shared L2 cache on the left when a GPU kernel writes output results back to memory.\n2. A conventional CPU cache triggers a Read-For-Ownership, or RFO, wasting DRAM read bandwidth to fetch ninety-six old bytes just to overwrite one sector!\n3. Instead, NVIDIA GPUs implement L2 Write-Validate, marking any overwritten full thirty-two-byte sector valid and dirty on-chip with zero DRAM reads, while sub-sector writes still read-merge."
+    },
+    {
+      "idx": 40,
+      "label": "41",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [41/181 · Part I · Ch. 3: GPUsim] GPU Cache Pitfall 3 (2/2): 8-Cycle Store Coalescer Prevents False Self-Hits\n\n1. On the right half of Pitfall 3, before writes even reach L2 slices, hardware passes them through an eight-cycle, thirty-two-entry Store Coalescer buffer.\n2. When neighboring threads emit partial four-byte writes to the same thirty-two-byte sector across consecutive cycles, this buffer combines them into one clean sector write.\n3. Modeling that buffer prevents back-to-back warp stores from generating false self-hits or duplicate L2 sector traffic."
+    },
+    {
+      "idx": 41,
+      "label": "42",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [42/181 · Part I · Ch. 3: GPUsim] GPU Cache Pitfall 4 (1/2): Word-Interleaved Spills (Base + 128k + 4t)\n\n1. Fourth, consider register spilling on the left, when a complex kernel runs out of registers and spills variables to local memory.\n2. Instead of placing each thread's variables far apart across thirty-two cache lines, the compiler interleaves addresses as Base plus one hundred twenty-eight k plus four t.\n3. Multiplying thread ID t by four packs all thirty-two threads into thirty-two times four equals one hundred twenty-eight contiguous bytes, coalescing into one fast L1 line!"
+    },
+    {
+      "idx": 42,
+      "label": "43",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [43/181 · Part I · Ch. 3: GPUsim] GPU Cache Pitfall 4 (2/2): Blackwell Hardware TMA & mbarrier Bytes\n\n1. Rounding out Pitfall 4 on the right, NVIDIA Blackwell introduces the Tensor Memory Accelerator, or TMA.\n2. TMA is a dedicated hardware copy engine that transfers multi-kilobyte tensor tiles directly from global memory into shared memory without occupying warp registers.\n3. GPUsim models TMA's asynchronous barrier byte counters so warps wake at the exact cycle the tile transfer completes."
+    },
+    {
+      "idx": 43,
+      "label": "44",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [44/181 · Part I · Ch. 3: GPUsim] Sizing Unbuilt GPU Caches: The Speed–Accuracy Profiling Dilemma\n\n1. Now suppose an architect wants to sweep thirty candidate L1 and L2 cache sizes before choosing a chip layout.\n2. Running thirty separate cache simulations is wasteful, yet exact Mattson Reuse Distance trees update an ordered search structure on every memory access, slowing GPUsim down by more than ten times.\n3. Meanwhile, classical flat Reuse Distance mispredicts sectored GPU caches by over forty percentage points."
+    },
+    {
+      "idx": 44,
+      "label": "45",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [45/181 · Part I · Ch. 3: GPUsim] Tree-Free Locality Primer (1/2): Plain Step Gaps & Window Footprint\n\n1. How can we compute cache miss-ratio curves in constant O-of-one time per access without maintaining a search tree?\n2. We build on Higher-Order Theory of Locality, or HOTL, starting with two simple quantities on the left.\n3. Reuse Time simply subtracts the previous timestamp when we touched a block from the current clock, requiring just one hash-table lookup."
+    },
+    {
+      "idx": 45,
+      "label": "46",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [46/181 · Part I · Ch. 3: GPUsim] Tree-Free Locality Primer (2/2): Footprint Slope Gives Miss Rate (HOTL)\n\n1. From Reuse Time, we define Footprint, written as fp of w, which measures the average number of distinct cache lines touched inside any sliding time window of length w.\n2. Think of Denning and Ding's insight geometrically on the right.\n3. If a sliding window of length w touches C distinct cache lines, then a cache of capacity C just barely holds that window, so the discrete slope of Footprint yields the cache miss ratio."
+    },
+    {
+      "idx": 46,
+      "label": "47",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [47/181 · Part I · Ch. 3: GPUsim] GPU Sectored Locality (1/2): Coupled 128B Tag Survival Law\n\n1. Why does classical flat HOTL break down on an NVIDIA GPU cache?\n2. Look at the coupled hit condition on the left.\n3. A GPU sector hit requires both that the parent one-hundred-twenty-eight-byte tag survived eviction and that the specific thirty-two-byte sector was fetched.\n4. Flat line and flat sector models ignore that physical coupling completely."
+    },
+    {
+      "idx": 47,
+      "label": "48",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [48/181 · Part I · Ch. 3: GPUsim] GPU Sectored Locality (2/2): Intra-Warp Thread Order Bounded < 0.4 pp\n\n1. Second, look at intra-warp thread ordering on the right.\n2. Within a single warp instruction, thirty-two parallel threads can touch up to thirty-two distinct cache lines simultaneously.\n3. Any cache holding fewer tags than that intra-warp footprint suffers immediate self-eviction inside the very same warp instruction!"
+    },
+    {
+      "idx": 48,
+      "label": "49",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [49/181 · Part I · Ch. 3: GPUsim] Volume-Clock HOTL (1/2): Advancing Time by Coalesced 128B Lines (V_t)\n\n1. How does GPUsim capture both effects in constant O-of-one time?\n2. First, on the left, instead of ticking our locality clock once per thread or once per instruction, we advance a Coalesced Volume Clock by the exact number of unique one-hundred-twenty-eight-byte tags touched per warp bundle.\n3. Thus an aligned warp advances the clock by one tag, while a scattered warp advances it by thirty-two tags."
+    },
+    {
+      "idx": 49,
+      "label": "50",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [50/181 · Part I · Ch. 3: GPUsim] Volume-Clock HOTL (2/2): Online \\mathcal{O(1) 5-Integer State Machine\n\n1. Second, on the right, we attach a tiny five-integer software shadow record to each one-hundred-twenty-eight-byte tag in a flat hash table, storing one tag timestamp plus four sector timestamps.\n2. Taking the maximum of the tag reuse gap and the sector reuse gap feeds sixty-four logarithmic bins in O-of-one time with zero search trees!\n3. Crucially, those five integers exist purely in our software locality profiler, adding zero hardware overhead while sizing every candidate cache in one pass."
+    },
+    {
+      "idx": 50,
+      "label": "51",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [51/181 · Part I · Ch. 3: GPUsim] Worked 6-Step Sectored Trace (1/3): Cold Loads & Initial Sector Gap\n\n1. Let us verify this with a concrete six-bundle walkthrough on a tiny two-tag sectored cache holding eight thirty-two-byte sectors.\n2. In Steps W0 through W2, warps touch Sector 0 and Sector 1 of Line 0, followed by Sector 0 of Line 1.\n3. Both tags fit comfortably inside our two-tag cache, with three valid sectors populated."
+    },
+    {
+      "idx": 51,
+      "label": "52",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [52/181 · Part I · Ch. 3: GPUsim] Worked 6-Step Sectored Trace (2/3): Warm Hit & Full 128B Tag Eviction\n\n1. Watch Step W3 carefully as a warp requests Sector 0 of a third line, Line 2.\n2. Even though only three out of eight thirty-two-byte sectors were occupied, our cache holds only two address tags.\n3. Allocating Line 2 therefore evicts Line 0's tag and wipes out both Sector 0 and Sector 1 together!\n4. Consequently, when Step W4 re-requests Line 0 Sector 1, the real GPU cache suffers a coupled tag-eviction miss."
+    },
+    {
+      "idx": 52,
+      "label": "53",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [53/181 · Part I · Ch. 3: GPUsim] Worked 6-Step Sectored Trace (3/3): Broadcast Catches Post-Eviction Miss\n\n1. Now compare the three locality predictors on that exact Step W4 access on the right.\n2. Flat thirty-two-byte Reuse Distance sees only three distinct sectors touched, far below the eight-sector capacity, so it falsely predicts a cache hit!\n3. Flat one-hundred-twenty-eight-byte Reuse Distance over-counts twelve sectors, whereas GPUsim's coupled five-integer state predicts the exact miss."
+    },
+    {
+      "idx": 53,
+      "label": "54",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [54/181 · Part I · Ch. 3: GPUsim] Locating Real Ampere (32 KiB) vs. Blackwell (16 KiB) L1 Knees\n\n1. Across real Ampere RTX 3090 Ti and Blackwell RTX 5090 workloads, that coupled model matches exact sectored LRU miss-ratio curves within half a percentage point across all cache sizes from sixteen kilobytes to sixty-four megabytes.\n2. Notice the dashed orange knee on the curve.\n3. In a single simulation pass, GPUsim pinpoints the exact cache size where working-set misses flatten out."
+    },
+    {
+      "idx": 54,
+      "label": "55",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [55/181 · Part I · Ch. 3: GPUsim] Part I Evaluation (1/3): Zero-Tuning Calibration & 625-Workload Corpus\n\n1. Let us keep our Part I evaluation concise across three slides, starting with hardware setup and workloads.\n2. We calibrate latency and bandwidth parameters strictly using forty isolated microbenchmarks on a real Ampere RTX 3090 Ti and a real Blackwell RTX 5090, never tuning on test applications.\n3. We then evaluate six hundred twenty-five blind workloads spanning scientific kernels, graph analytics, CUTLASS, and FlashInfer attention."
+    },
+    {
+      "idx": 55,
+      "label": "56",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [56/181 · Part I · Ch. 3: GPUsim] Part I Evaluation (2/3): 552.6 KIPS (21.3x) via Skipped Idle Stalls\n\n1. Second, look at simulation speed on the left and why it happens on the right.\n2. GPUsim reaches five hundred fifty-three KIPS, delivering a twenty-one-point-three-times geometric-mean speedup over cycle-stepped baselines while using ten times less host memory.\n3. That speedup comes directly from deterministically jumping across roughly eighty percent stalled memory cycles, paying off on the very first run."
+    },
+    {
+      "idx": 56,
+      "label": "57",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [57/181 · Part I · Ch. 3: GPUsim] Part I Evaluation (3/3): Silicon NCU Counters & Online MRC Accuracy\n\n1. Third, does jumping empty cycles sacrifice hardware accuracy?\n2. Validating directly against silicon Nsight Compute hardware counters across all six hundred twenty-five workloads, elapsed cycle rate error stays below ten percent on both Ampere and Blackwell, cutting prior simulator error in half.\n3. Meanwhile, online sectored MRC prediction stays within zero-point-four-four percentage points of exact LRU at twenty-four-times faster profiling speed."
+    },
+    {
+      "idx": 57,
+      "label": "58",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [58/181 · Part I · Ch. 3: GPUsim] Part I Scope Boundaries & Bridge to Confidential Memory Synthesis\n\n1. Finally, let us state Part I's scope boundaries clearly and bridge to Part II.\n2. GPUsim requires executing the target binary once via NVBit to capture dynamic warp traces, and models single-GPU user kernels rather than operating-system drivers.\n3. What if an external enterprise customer cannot share their proprietary binary or raw trace at all?\n4. That question brings us directly to Part II."
+    },
+    {
+      "idx": 58,
+      "label": "59",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [59/181 · Part II · Ch. 4: Tab-RD] Memory Workload Synthesis Using Generative AI\n\n1. Welcome to Part II, Chapter 4, Tab-RD, which received the Best Paper Award at ACM MEMSYS.\n2. Here we ask how to synthesize a compact, confidentiality-preserving memory trace for cache and DRAM exploration when raw binaries cannot be shared."
+    },
+    {
+      "idx": 59,
+      "label": "60",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [60/181 · Part II · Ch. 4: Tab-RD] Motivation (1/2): Corporate IP Boundaries & Weeks-Long gem5 Sweeps\n\n1. Consider a cloud provider or enterprise customer whose proprietary database or AI service runs behind strict corporate confidentiality rules.\n2. Sharing executable binaries or raw ten-million-request Intel Pin memory traces externally is forbidden, which also blocks binary-level tools like SimPoint.\n3. Even internally, replaying ten million memory requests across a hundred cache and DRAM configurations in gem5 takes weeks."
+    },
+    {
+      "idx": 60,
+      "label": "61",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [61/181 · Part II · Ch. 4: Tab-RD] Motivation (2/2): Synthesizing a 10x Shorter Proxy for gem5\n\n1. Tab-RD resolves both barriers by training a compact generative model inside the customer boundary and exporting a ten-times-shorter, one-million-request synthetic proxy trace.\n2. Because the synthetic trace exposes zero proprietary program binaries and masks raw memory segments, architects outside can replay it directly inside unmodified gem5 to sweep caches and DRAM controllers."
+    },
+    {
+      "idx": 61,
+      "label": "62",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [62/181 · Part II · Ch. 4: Tab-RD] Why Statistical Synthesizers Fail (1/2): Five Coupled Request Fields\n\n1. To see why prior synthetic trace generators struggle, look at the five coupled fields inside every memory request row on the top.\n2. Each row records the CPU Instruction Count gap IC, whether the operation is a Read or Write, the byte Address, and the transfer Size.\n3. The fifth field is the Program Counter PC, which is simply the instruction address identifying which load or store issued the request."
+    },
+    {
+      "idx": 62,
+      "label": "63",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [63/181 · Part II · Ch. 4: Tab-RD] Why Statistical Synthesizers Fail (2/2): Histograms Split Field Coupling\n\n1. Classical statistical synthesizers like STM and HRD model those fields using separate marginal histograms and Markov chains.\n2. Splitting fields apart severs critical hardware couplings.\n3. For example, separating Reads from Writes hides shared cache-line hits when a Read immediately follows a Write to the same sixty-four-byte block, distorting downstream DRAM queue traffic."
+    },
+    {
+      "idx": 63,
+      "label": "64",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [64/181 · Part II · Ch. 4: Tab-RD] Tabular Sequence Modeling (1/2): Continuous Noise vs. Discrete Digits\n\n1. Can modern generative AI learn the joint distribution across all fields instead?\n2. Continuous GANs and VAEs inject Gaussian noise that blurs discrete byte addresses across sixty-four-byte cache-line boundaries.\n3. Instead, we build upon REaLTabFormer, which encodes each tabular row as discrete base-ten digit tokens and trains a causal GPT-2 transformer across every column jointly."
+    },
+    {
+      "idx": 64,
+      "label": "65",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [65/181 · Part II · Ch. 4: Tab-RD] Tabular Sequence Modeling (2/2): Two Requirements — Spacing & Locality\n\n1. However, an architecture-grade synthetic memory trace must satisfy two strict physical requirements simultaneously, shown at the bottom.\n2. First, it must preserve multi-size spatial and temporal cache locality across all cache capacities from bytes to megabytes.\n3. Second, it must sustain realistic request arrival rates so gem5's MSHR queues and DDR3 bank queues experience authentic contention."
+    },
+    {
+      "idx": 65,
+      "label": "66",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [66/181 · Part II · Ch. 4: Tab-RD] Ablation 1 (Tab-IC): Raw Instruction Counts Drain Memory Queues\n\n1. Let us test what happens when we apply an off-the-shelf tabular GPT-2 model naively across two baseline variants.\n2. Our first baseline, Tab-IC, keeps all five columns, encoding large Instruction Count numbers as eight decimal digit tokens out of twenty-one tokens per row.\n3. Spending nearly forty percent of sequence length on instruction gaps dilutes transformer attention and under-stresses DRAM queues by twenty-three percent."
+    },
+    {
+      "idx": 66,
+      "label": "67",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [67/181 · Part II · Ch. 4: Tab-RD] Ablation 2 (Tab-Base) (1/2): One Digit Slip Evicts Cached Block 57\n\n1. To fix queue arrival spacing, our second baseline, Tab-Base, drops the noisy IC column and assigns one uniform clock step per request row.\n2. Look at the left panel, where sequence length drops from twenty-one to thirteen tokens and cuts training time by forty percent!\n3. Yet notice how fragile raw decimal address tokens are when even a single middle digit slips during generation."
+    },
+    {
+      "idx": 67,
+      "label": "68",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [68/181 · Part II · Ch. 4: Tab-RD] Ablation 2 (Tab-Base) (2/2): Raw Address Digits Double L1 Misses\n\n1. Look at the resulting L1 miss-rate failure on the right!\n2. Across small L1 caches on SPEC CPU2017, predicting raw byte addresses in Tab-Base blows up cache miss error to nearly one hundred fifty percent, destroying spatial and temporal locality!\n3. Let us diagnose the two exact mathematical reasons behind this failure."
+    },
+    {
+      "idx": 68,
+      "label": "69",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [69/181 · Part II · Ch. 4: Tab-RD] Root Cause 1 (1/2): Binary 64-Byte Blocks vs. Base-10 Address Digits\n\n1. Root Cause 1, shown at the top, is a fundamental radix mismatch between base-ten decimal tokens and base-two binary cache hardware.\n2. Decimal place values step by ten, one hundred, and one thousand, whereas CPU cache lines step by powers of two at sixty-four, one hundred twenty-eight, and two hundred fifty-six bytes.\n3. Recall that dividing a byte address by sixty-four therefore cuts straight across decimal digits!"
+    },
+    {
+      "idx": 69,
+      "label": "70",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [70/181 · Part II · Ch. 4: Tab-RD] Root Cause 1 (2/2): Why +100B (64\\text{B+36\\text{B) Shatters Cache Lines\n\n1. Watch the explicit byte arithmetic at the bottom!\n2. Suppose the true address is three thousand six hundred seventy-two, which divides by sixty-four to land in Cache Block 57.\n3. Now suppose GPT-2 slips by one single decimal digit, adding one hundred bytes to emit three thousand seven hundred seventy-two.\n4. Because one hundred bytes equals sixty-four bytes plus thirty-six bytes, that tiny slip jumps into Block 59 and turns a hit into a false miss!"
+    },
+    {
+      "idx": 70,
+      "label": "71",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [71/181 · Part II · Ch. 4: Tab-RD] Root Cause 2 (1/2): Equal Token Penalty for Harmless & Fatal Digit Slips\n\n1. Root Cause 2, shown at the top, is Cross-Entropy Loss Mismatch and Cold-Stream Dilution.\n2. Standard token cross-entropy penalizes a harmless four-byte offset inside the exact same sixty-four-byte cache line just as heavily as a true cache-line miss.\n3. At the same time, it wastes model capacity memorizing millions of non-repeating cold streaming digits!"
+    },
+    {
+      "idx": 71,
+      "label": "72",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [72/181 · Part II · Ch. 4: Tab-RD] Root Cause 2 (2/2): Flat Digit Loss vs. Sharp 64-Byte Hardware Step\n\n1. Look at the resulting loss landscape at the bottom.\n2. Because cold streaming digits dominate the vocabulary, flat token-level cross-entropy drowns out sharp sixty-four-byte block reuses during autoregressive sampling.\n3. The takeaway is unmistakable.\n4. A generative model should never predict fragile surface address digits to represent cache locality!"
+    },
+    {
+      "idx": 72,
+      "label": "73",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [73/181 · Part II · Ch. 4: Tab-RD] Core Idea (1/2): Relocation Flips Digits Yet Preserves Block Sequence\n\n1. That brings us directly to Tab-RD's core idea on the left.\n2. Notice what happens if the operating system relocates an entire array in memory.\n3. Every single decimal address digit flips completely, yet the sequence of sixty-four-byte block reuses stays one hundred percent identical!\n4. Mapping byte address a to floor of a divided by sixty-four isolates the exact cache-block identity."
+    },
+    {
+      "idx": 73,
+      "label": "74",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [74/181 · Part II · Ch. 4: Tab-RD] Core Idea (2/2): Symbolic 64-Byte Stack Reuse Distance (\\mathrm{RD)\n\n1. Second, on the right, we maintain an LRU recency stack of sixty-four-byte blocks and record the one-based stack depth RD of each access.\n2. When Block 57 is re-referenced after two distinct blocks, Block 33 and Block 58, its symbolic stack depth is simply the single integer RD equals three.\n3. Predicting RD equals three directly tells gem5 to hit every cache holding three or more lines and miss smaller caches."
+    },
+    {
+      "idx": 74,
+      "label": "75",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [75/181 · Part II · Ch. 4: Tab-RD] Worked Stack Trace (1/3): Cold First Touches (Requests #1–#3)\n\n1. Let us trace a real nine-request segment step by step to see how Tab-RD encodes a trace row.\n2. In Requests 1 and 2 on the left, the CPU touches byte three thousand six hundred seventy-two in Block 57 and byte two thousand one hundred thirty-eight in Block 33.\n3. In Request 3, stepping forward forty bytes to three thousand seven hundred twelve crosses a sixty-four-byte boundary into Block 58, so all three record cold RD infinity."
+    },
+    {
+      "idx": 75,
+      "label": "76",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [76/181 · Part II · Ch. 4: Tab-RD] Worked Stack Trace (2/3): Stack Hit (#4, \\mathrm{RD=3) & Training Row\n\n1. Now look at Request 4 in the center!\n2. The CPU reads byte three thousand six hundred eighty, which maps back to Block 57 sitting at Slot 3 of our recency stack.\n3. We record RD equals three, promote Block 57 to Slot 1, and train GPT-2 on the compact five-column tuple of Op, Address, Size, PC, and two-digit RD."
+    },
+    {
+      "idx": 76,
+      "label": "77",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [77/181 · Part II · Ch. 4: Tab-RD] Worked Stack Trace (3/3): Continued Promotions Across Requests #5–#9\n\n1. Continuing through Requests 5 to 9 on the right, subsequent hits to Block 33, Block 58, and Block 57 cleanly emit stack depths two, four, and one.\n2. Notice how a complex sequence of four-digit byte addresses collapses into tiny two-digit integers that directly encode temporal locality across all cache sizes at once."
+    },
+    {
+      "idx": 77,
+      "label": "78",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [78/181 · Part II · Ch. 4: Tab-RD] Why Cap the Symbolic Stack at 64 Cache Blocks (64x 64\\text{B = 4 KB)?\n\n1. Why do we cap our symbolic LRU stack at exactly sixty-four cache blocks?\n2. Let us check the byte arithmetic.\n3. Sixty-four blocks times sixty-four bytes per block equals four kilobytes, matching the exact size of one operating-system memory page.\n4. Empirically across SPEC CPU2017, RD up to sixty-four captures nearly ninety-five percent of all finite cache reuses using just two decimal digit tokens per row!"
+    },
+    {
+      "idx": 78,
+      "label": "79",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [79/181 · Part II · Ch. 4: Tab-RD] Reconstructing gem5 Addresses (1/2): 2-Way Stack Selector (\\mathrm{RD\\le 64)\n\n1. Now let us answer the essential causal question, because gem5 requires a concrete byte address rather than an abstract integer like RD equals three!\n2. How does Tab-RD reconstruct valid byte addresses during generation?\n3. On Path 1, which covers ninety-five percent of reuses where predicted RD is at most sixty-four, our Two-Way Stack Selector bypasses GPT-2's noisy address completely.\n4. Instead, it reads the exact cached block sitting at Slot RD on the stack, emitting byte three thousand six hundred seventy-two!"
+    },
+    {
+      "idx": 79,
+      "label": "80",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [80/181 · Part II · Ch. 4: Tab-RD] Reconstructing gem5 Addresses (2/2): 5.3% Tail & Page-Hash Privacy\n\n1. What about the remaining five percent tail on Path 0, when GPT-2 predicts cold infinity or depth above sixty-four?\n2. There, the selector accepts GPT-2's generated byte address to introduce fresh working-set blocks into Slot 1 of the stack.\n3. Finally, applying a secret keyed permutation across four-kilobyte pages, each holding sixty-four aligned cache blocks, masks raw customer addresses while leaving every block's Reuse Distance completely unchanged!"
+    },
+    {
+      "idx": 80,
+      "label": "81",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [81/181 · Part II · Ch. 4: Tab-RD] Part II Evaluation (1/2): 12 SPEC CPU2017 Workloads & gem5 Setup\n\n1. We evaluate Part II concisely in two slides, starting with our experimental setup across twelve SPEC CPU2017 workloads.\n2. For each workload, Tab-RD compresses a ten-million-request Intel Pin trace by ten times into a one-million-request synthetic trace.\n3. We replay every baseline and synthetic trace inside unmodified gem5 across eight L1 cache sizes, a two-hundred-fifty-six-kilobyte L2 cache, and DDR3 main memory."
+    },
+    {
+      "idx": 81,
+      "label": "82",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [82/181 · Part II · Ch. 4: Tab-RD] Part II Evaluation (2/2): L1/L2 Miss-Curve & Read-Latency Accuracy\n\n1. Here are the core accuracy results across both cache miss curves and end-to-end memory latency.\n2. Across small L1 caches on the left, Tab-RD slashes miss-ratio error by over six times compared to statistical HRD and eliminates Tab-Base's radix error, winning nine out of twelve workloads.\n3. On the right, four-kilobyte L2 miss error drops below five percent and DDR3 read latency matches ground truth within one-point-four microseconds."
+    },
+    {
+      "idx": 82,
+      "label": "83",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [83/181 · Part II · Ch. 4: Tab-RD] Part II Scope Boundaries & Bridge to Out-of-Order CPUs (Part III)\n\n1. Finally, where are Tab-RD's boundaries, and how do they motivate Part III?\n2. Capping the stack at four kilobytes leaves multi-megabyte plateaus to Path 0 digits, synthetic digits break linear stride prefetchers on unseen sweeps, and uniform spacing biases compute loops.\n3. When architects do have real CPU instruction traces and must evaluate two-megabyte caches, hardware prefetchers, and out-of-order cores, we need Part III, VitaBeta!"
+    },
+    {
+      "idx": 83,
+      "label": "84",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [84/181 · Part III · Ch. 5: VitaBeta] Intra-Region CPU Trace Pruning (VitaBeta)\n\n1. Let us now turn to Part III, Chapter 5, VitaBeta, submitted to ACM TACO.\n2. Here we accelerate cycle-accurate out-of-order CPU and hardware prefetcher simulation without modifying the simulator or retraining per design."
+    },
+    {
+      "idx": 84,
+      "label": "85",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [85/181 · Part III · Ch. 5: VitaBeta] Why CPUs Can Prune Loops Unlike GPUs (1/2): No Lockstep Warp Barriers\n\n1. Before diving in, let us connect Part III directly back to Part I.\n2. In Part I, forty-eight GPU warps shared an L1 cache and synchronized at BAR.SYNC barriers, so dropping any warp would deadlock the SM.\n3. On a CPU core with private L1 and L2 caches and no lockstep warp barriers, once hardware is warm, steady loop iterations can be skipped safely!"
+    },
+    {
+      "idx": 85,
+      "label": "86",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [86/181 · Part III · Ch. 5: VitaBeta] Why Sampled CPU Slices Still Take 5 Hours (2/2): SimPoint & LoopPoint\n\n1. Why is intra-slice loop pruning still needed if architects already use SimPoint and LoopPoint?\n2. Look at the right panel, where SimPoint and LoopPoint select representative five-hundred-million-instruction slices out of hundred-billion-instruction programs.\n3. Yet simulating just one five-hundred-million-instruction slice through an out-of-order core with DDR5 memory still takes five hours, totaling over two thousand five hundred CPU-hours across a benchmark campaign!"
+    },
+    {
+      "idx": 86,
+      "label": "87",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [87/181 · Part III · Ch. 5: VitaBeta] Empirical Diagnosis (602.gcc): >80% Steady-State Loop Redundancy\n\n1. To see where those five hours go, look at a real five-hundred-million-instruction SimPoint slice of the GCC compiler, 602.gcc.\n2. Across both the data cache on the left and the instruction cache on the right, over eighty percent of dynamic instructions sit on flat, repetitive steady-state inner loops.\n3. Fewer than twenty percent of instructions span the sharp phase transitions where cache miss rates actually change."
+    },
+    {
+      "idx": 87,
+      "label": "88",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [88/181 · Part III · Ch. 5: VitaBeta] Warm Loop Physics (1/2): Steady Iterations Leave Hardware Unchanged\n\n1. Why do those eighty percent steady-state loop iterations add virtually zero new architectural information?\n2. Compare Iteration 10 and Iteration 1,000 of a warm inner loop on the left across three key hardware structures.\n3. Cache line tags stay resident, the TLB, a fast lookup cache translating virtual to physical memory page numbers, hits every time, and the Hardware Prefetcher stays locked onto repeating memory strides like plus sixty-four bytes!"
+    },
+    {
+      "idx": 88,
+      "label": "89",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [89/181 · Part III · Ch. 5: VitaBeta] Warm Loop Physics (2/2): Brief Transitions Drive All State Refills\n\n1. Now contrast that with the brief twenty percent phase transitions on the right, when execution jumps to a new data array, graph frontier, or code function.\n2. Suddenly, fresh sixty-four-byte blocks evict old cache ways, unseen four-kilobyte pages miss in the TLB and trigger eighty-cycle page-table walks, and old prefetcher strides reset and retrain.\n3. Those brief transitions govern almost all microarchitectural state refills!"
+    },
+    {
+      "idx": 89,
+      "label": "90",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [90/181 · Part III · Ch. 5: VitaBeta] Why Naive Pruning Fails (1/2): Instruction Filtering Stalls < 1.08x\n\n1. Can we prune those redundant steady loops using simple heuristics?\n2. Look at Naive Pitfall 1 on the left, dropping individual redundant load instructions.\n3. Because isolated loads make up under eight percent of instructions, over ninety-two percent of arithmetic, branch, and index instructions still clock the eight-wide CPU pipeline.\n4. That hits an Amdahl speedup ceiling below one-point-zero-eight times while breaking register dependencies."
+    },
+    {
+      "idx": 90,
+      "label": "91",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [91/181 · Part III · Ch. 5: VitaBeta] Why Naive Pruning Fails (2/2): Disconnected Cuts Wipe Warm State\n\n1. What about Naive Pitfall 2 on the right, applying Re-SimPoint to cut thirty-two disconnected one-million-instruction snippets at ten-times compression?\n2. Let us check the cache capacity math.\n3. A two-megabyte Last-Level Cache holds thirty-two thousand seven hundred sixty-eight sixty-four-byte lines, yet one million instructions touch fewer than four thousand lines!\n4. Resetting state thirty-two times leaves eighty-eight percent of the LLC cold, causing twenty-six-point-four percent IPC error."
+    },
+    {
+      "idx": 91,
+      "label": "92",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [92/181 · Part III · Ch. 5: VitaBeta] Core Insight (1/2): Skipping Steady Loops Between Ordered Windows\n\n1. VitaBeta solves both pitfalls simultaneously through one clean physical insight, shown at the top.\n2. Instead of dropping isolated instructions or cutting cold snippets, we retain contiguous phase-transition windows in exact chronological program order.\n3. Between those windows, VitaBeta skips tens of millions of steady-loop instructions in zero simulator cycles."
+    },
+    {
+      "idx": 92,
+      "label": "93",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [93/181 · Part III · Ch. 5: VitaBeta] Core Insight (2/2): Carrying Warm Cache, TLB & Prefetcher State Forward\n\n1. Watch what happens at the boundary between Window W1 and Window W2 at the bottom!\n2. Steady loop iterations 11 through 990 would have left the exact same warm working set in the two-megabyte LLC, active TLB entries, and locked prefetcher strides as the end of Window W1.\n3. Consequently, Window W1 flows directly into Window W2 with zero cold resets and zero edits to ChampSim or gem5!"
+    },
+    {
+      "idx": 93,
+      "label": "94",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [94/181 · Part III · Ch. 5: VitaBeta] Four-Stage VitaBeta Offline Trace-Pruning Architecture\n\n1. Here is VitaBeta's four-stage offline pipeline.\n2. Stage 1 runs one fast profiling pass with prefetchers turned off to extract twelve locality features and windowed retirement rates.\n3. Stage 2 separates per-instruction stalls via either a frozen neural model or a zero-GPU CPU solver.\n4. Stage 3 detects phase cliffs via trend-aware AR1-PELT, and Stage 4 bisects window widths to emit a portable pruned trace."
+    },
+    {
+      "idx": 94,
+      "label": "95",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [95/181 · Part III · Ch. 5: VitaBeta] Out-of-Order CPU Primer (1/2): Execute Out of Order, Commit In Order\n\n1. Before looking at Stage 1 and Stage 2, let us understand a crucial CPU hardware puzzle.\n2. Why cannot a profiler directly read each instruction's true stall cost?\n3. An out-of-order CPU executes ready instructions early out of order, yet for exact crash and branch recovery, every instruction must exit through a strict first-in, first-out waiting room called the Reorder Buffer, or ROB."
+    },
+    {
+      "idx": 95,
+      "label": "96",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [96/181 · Part III · Ch. 5: VitaBeta] Out-of-Order CPU Primer (2/2): Why a 200c Miss Hides Two 4c L1 Hits\n\n1. Follow the concrete three-instruction integer timeline on the right!\n2. Instruction 1 misses in off-chip DRAM and stalls at the ROB exit door for two hundred cycles.\n3. Behind it, Instruction 2 and Instruction 3 hit in L1 cache in just four cycles, yet sit trapped inside the ROB until cycle two hundred.\n4. At cycle two hundred, all three graduate together in one burst, hiding which instruction actually stalled!"
+    },
+    {
+      "idx": 96,
+      "label": "97",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [97/181 · Part III · Ch. 5: VitaBeta] Stages 1 & 2 (1/2): 64B Reuse Distance Separates Hits From Misses\n\n1. How does Stage 1 separate that shared burst back into true hits and misses?\n2. Once again, Mattson's sixty-four-byte stack Reuse Distance gives us the exact physical key!\n3. Pairing the burst rate with sixty-four-byte stack RD immediately shows that Instruction 1 has cold RD infinity, whereas Instructions 2 and 3 have tiny stack depths two and three, without hardcoding any cache-size thresholds."
+    },
+    {
+      "idx": 97,
+      "label": "98",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [98/181 · Part III · Ch. 5: VitaBeta] Stages 1 & 2 (2/2): Frozen ImputeFormer & Zero-GPU 1D-TV Modes\n\n1. In Stage 2 on the right, VitaBeta offers two interchangeable stall-recovery modes to match any user's hardware budget.\n2. Mode 2a uses a frozen pre-trained ImputeFormer transformer that requires zero target retraining and runs in half an hour on one GPU.\n3. Mode 2b uses an exact linear-time CPU One-Dimensional Total-Variation solver that needs zero GPUs and zero neural weights, achieving two-point-seven-eight percent IPC error at four-times pruning!"
+    },
+    {
+      "idx": 98,
+      "label": "99",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [99/181 · Part III · Ch. 5: VitaBeta] Stage 3 (1/2): Why Constant-Mean PELT Makes False Cuts on Warmup\n\n1. Once per-instruction stalls are recovered, Stage 3 must locate true working-set cliffs without wasting budget on gradual cache warmup.\n2. Look at the red failure on the left, where throughput rises along a smooth ramp as a two-megabyte LLC warms up.\n3. Standard constant-mean PELT fits horizontal steps, chopping that smooth warmup slope into false staircase cuts!"
+    },
+    {
+      "idx": 99,
+      "label": "100",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [100/181 · Part III · Ch. 5: VitaBeta] Stage 3 (2/2): Trend-Aware AR(1)-PELT Cuts Only at True Cliffs\n\n1. On the right, our trend-aware AR1-PELT detector fits a local linear slope plus lag-one autocorrelation on each segment using five running prefix sums in exact O-of-L linear time.\n2. The linear trend absorbs the entire smooth cache warmup ramp as one single segment with zero false cuts, firing exclusively at the true working-set cliff!"
+    },
+    {
+      "idx": 100,
+      "label": "101",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [101/181 · Part III · Ch. 5: VitaBeta] Stage 4 (1/2): Contrast-Weighted Windows & Monotone Budget Bisection\n\n1. In Stage 4 on the left, each detected cliff b receives a symmetric window whose half-width scales with its stall-jump magnitude, subject to a two-hundred-fifty-six-instruction minimum floor so pipelines warm cleanly.\n2. Because total kept trace length grows smoothly with a single scale factor lambda, binary search matches any target compression ratio within two percent in under thirty steps."
+    },
+    {
+      "idx": 101,
+      "label": "102",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [102/181 · Part III · Ch. 5: VitaBeta] Stage 4 (2/2): Worked 1M-Instruction 4x Pruning Walkthrough\n\n1. Let us check the concrete integer arithmetic on a one-million-instruction slice pruned four times to two hundred fifty thousand instructions on the right.\n2. First, a cliff near instruction twenty thousand clamps cleanly at zero to retain seventy thousand prefix instructions.\n3. Second, two nearby windows at one hundred eighty thousand and two hundred forty thousand merge without duplicate records into one hundred thirty thousand instructions.\n4. Adding fifty thousand at Cliff 4 yields an exact union of two hundred fifty thousand instructions!"
+    },
+    {
+      "idx": 102,
+      "label": "103",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [103/181 · Part III · Ch. 5: VitaBeta] Part III Evaluation (1/3a): 126-Trace ChampSim Setup & Break-Even\n\n1. We compress Part III's evaluation into three focused topics, starting on the left with our single-core setup and break-even cost.\n2. We model an eight-wide out-of-order core with a five-hundred-twelve-entry ROB, two-megabyte LLC, and cycle-accurate DDR5 Ramulator 2 across one hundred twenty-six SimPoint slices.\n3. Including one-time profiling, VitaBeta breaks even at just two hardware configurations in Neural mode, and on the very first run in CPU-Only mode!"
+    },
+    {
+      "idx": 103,
+      "label": "104",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [104/181 · Part III · Ch. 5: VitaBeta] Part III Evaluation (1/3b): 9.2x Speedup & <5.5% IPC Error (504 Runs)\n\n1. Look at single-core speed and accuracy across all five hundred four ChampSim runs on the right.\n2. VitaBeta reaches one-point-nine-five-times, three-point-nine-times, and nine-point-two-three-times wall-clock speedups at two-times, four-times, and ten-times pruning.\n3. All-config IPC error stays tightly bounded at three-point-five, four-point-three, and five-point-five percent, cutting cold Re-SimPoint's twenty-six-point-four percent error by nearly five times!"
+    },
+    {
+      "idx": 104,
+      "label": "105",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [105/181 · Part III · Ch. 5: VitaBeta] Part III Evaluation (2/3): Exact Prefetcher Ranking (tau=1.00) & Cache Reuse\n\n1. Second, does a single trace profiled with prefetchers off generalize to unseen hardware prefetchers and cache sizes without re-pruning?\n2. On the left, replaying that one pruned trace preserves the exact prefetcher speedup ranking SPP above Bingo above BERTI, with Kendall rank correlation tau equal to one-point-zero-zero and under one-point-five percent error.\n3. On the right, sweeping seven unseen L1D and L2 sizes tracks ground-truth miss curves within five percent."
+    },
+    {
+      "idx": 105,
+      "label": "106",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [106/181 · Part III · Ch. 5: VitaBeta] Multi-Core System Bridge (1/2): Why Live Binaries Cannot Concatenate Windows\n\n1. Before showing our third evaluation on multi-core Linux servers, notice an important system distinction at the top.\n2. Offline single-core ChampSim traces store pre-computed sixty-four-byte instruction records that concatenate directly.\n3. In contrast, four-core full-system gem5 executes a live compiled binary on Ubuntu Linux, where naively jumping instruction pointers over loops would corrupt live CPU registers, OS page tables, and multi-core cache state!"
+    },
+    {
+      "idx": 106,
+      "label": "107",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [107/181 · Part III · Ch. 5: VitaBeta] Multi-Core System Bridge (2/2): Per-Thread \\langle\\text{PC, \\text{Inst\\rangle Checkpoints\n\n1. How do we bridge VitaBeta cleanly into live multi-core full-system gem5?\n2. As shown in Panel c at the bottom, we convert VitaBeta's selected windows into synchronized per-thread Program Counter and instruction-count markers.\n3. gem5 fast-forwards functionally across skipped loops so registers and OS page tables stay valid, warms caches briefly, and then measures four-core Skylake timing with MESI, the multi-core cache invalidation protocol!"
+    },
+    {
+      "idx": 107,
+      "label": "108",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [108/181 · Part III · Ch. 5: VitaBeta] Part III Evaluation (3/3): 4-Core gem5 23.9x Speedup & Campaign Cost\n\n1. Here is our third evaluation, showing four-core full-system gem5 on the left and total cluster campaign cost on the right.\n2. Combining LoopPoint with four-times VitaBeta achieves up to twenty-three-point-nine-times end-to-end speedup, with an eleven-times geometric mean across NAS Parallel Benchmarks at nine-point-six percent weighted IPC error.\n3. Across a five-hundred-four-run design sweep including all setup time, cluster compute drops four-times from seventy-nine hours down to nineteen hours!"
+    },
+    {
+      "idx": 108,
+      "label": "109",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [109/181 · Part III · Ch. 5: VitaBeta] Part III Scope Boundaries & Paradigm Comparison Across Chapters\n\n1. Finally, let us state VitaBeta's scope boundaries transparently.\n2. Uniform software-tiled loops without phase cliffs fall back to a warm prefix, and changing core width or ROB size requires re-running the single profiling pass.\n3. Intensive cross-core MESI invalidations in kernels like LU also raise shared-cache variance, while Panel d reminds us why GPU warps required Part I's next-event engine."
+    },
+    {
+      "idx": 109,
+      "label": "110",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [110/181 · Trilogy Synthesis & Closing] Dissertation Synthesis (1/2): Matching Locality to Each Hardware Atom\n\n1. Let us step back and synthesize all three chapters of this dissertation.\n2. Rather than forcing one rigid heuristic onto every processor, our unifying principle adapts Mattson's locality invariant to each architecture's physical atom of data movement.\n3. Specifically, we model coupled one-hundred-twenty-eight-byte tags and four thirty-two-byte sectors on GPUs, sixty-four-byte symbolic stack depths for confidential memory traces, and Reuse-Distance stall separation for warm CPU windows."
+    },
+    {
+      "idx": 110,
+      "label": "111",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [111/181 · Trilogy Synthesis & Closing] Dissertation Synthesis (2/2): Speed & Fidelity Across 770 Workloads\n\n1. Look at the quantitative synthesis across all seven hundred seventy evaluated workloads on the right.\n2. Together, GPUsim, Tab-RD, and VitaBeta deliver twenty-one-times GPU simulation speedup, ten-times confidential memory trace compression, and nine-to-twenty-four-times out-of-order CPU speedups.\n3. All three maintain single-digit hardware error and break even within just one to two design runs."
+    },
+    {
+      "idx": 111,
+      "label": "112",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [112/181 · Trilogy Synthesis & Closing] Thank You — Questions & Discussion\n\n1. That concludes my presentation.\n2. This research produced four peer-reviewed publications, including the ACM MEMSYS Best Paper Award, plus two first-author manuscripts under review at ISCA and ACM TACO.\n3. I am deeply grateful to Professor Wei Zhang, Professor Jiang Xu, my labmates, and the committee, and I warmly welcome your questions."
+    },
+    {
+      "idx": 112,
+      "label": "113",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": false,
+      "note": "### [113/181 · Trilogy Synthesis & Closing] References — Key Dissertation Bibliography (Chapters 1–5)\n\n1. For reference during our discussion, Slide 112 lists the thirty foundational citations across locality theory, tabular synthesis, CPU sampling, and GPU simulation, followed immediately by our sixty-eight-page interactive Appendix."
+    },
+    {
+      "idx": 113,
+      "label": "114",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [114/181 · Appendix Cover · Overview] Chapter Summaries, Committee Q&A & Extended Archive\n\n**Committee Question:** Appendix Section Divider — Summaries (S-01 to S-04), Q&A Matrices (A-01 to A-28), and Extended Archive (M-01 to M-33).\n\n1. Thank you to the committee for your attention during the main presentation.\n2. Our sixty-eight backup slides begin with a two-page interactive index and four chapter summaries.\n3. Next come twenty-eight visual Q&A matrices and thirty-three conserved derivation and ablation plates.\n4. Please let me jump directly to whichever topic you would like to examine first."
+    },
+    {
+      "idx": 114,
+      "label": "115",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [115/181 · Appendix Index 1/2 · Navigation] Summaries (S-01 to S-04) & Committee Q&A (A-01 to A-28)\n\n**Committee Question:** Quick-Jump Master Index (1/2) — Chapter Summaries (S-01–S-04) and Committee Q&A (A-01–A-28).\n\n1. This first index page organizes our four chapter summaries at the top and twenty-eight visual Q&A slides below.\n2. Cross-thesis amortization and GPUsim calibration appear in the left column.\n3. Tab-RD SPEC matrices and VitaBeta multi-core evaluations appear in the right column.\n4. Clicking the top-right header pill jumps directly to Index Page 2 covering M-01 through M-33."
+    },
+    {
+      "idx": 115,
+      "label": "116",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [116/181 · Appendix Index 2/2 · Navigation] Extended Main-Deck Visual & Ablation Archive (M-01 to M-33)\n\n**Committee Question:** Quick-Jump Master Index (2/2) — Extended Main-Deck Visual & Ablation Archive (M-01–M-33).\n\n1. This second index page preserves every detailed ablation, per-suite breakdown, CDF, and full mathematical derivation condensed from the main talk.\n2. Items M-01 through M-15 cover Overview and Chapter 3 GPUsim.\n3. Items M-16 through M-33 cover Chapter 4 Tab-RD and Chapter 5 VitaBeta.\n4. Every archive slide includes a one-click return button back to its main-deck counterpart."
+    },
+    {
+      "idx": 116,
+      "label": "117",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [117/181 · Appendix S-01 · Part I: GPUsim] Part I Summary & Transition to Memory & CPU Simulation\n\n**Committee Question:** Can you summarize Chapter 3 (GPUsim) and how it transitions to Parts II and III?\n\n1. Two bottlenecks slow GPU simulation: roughly 80 percent idle SM stalls and unmodeled 4-by-32-byte sector caches.\n2. Legacy cycle-stepped queues crawl at 26 to 54 KIPS, while naive cache models err by 44 to 84 percent.\n3. GPUsim uses static compiler stalls and 160-to-210-cycle L2 lookahead to jump idle stalls deterministically.\n4. Online sectored HOTL pairs a coalesced volume clock with five shadow integers to predict MRCs analytically.\n5. Across 625 workloads on RTX 3090 Ti and RTX 5090, GPUsim reaches 552.6 KIPS, a 21.3x speedup.\n6. Elapsed IPC matches Nsight Compute within 9.2 to 9.9 percent error, and sectored HOTL matches LRU within 0.44 points."
+    },
+    {
+      "idx": 117,
+      "label": "118",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [118/181 · Appendix S-02 · Part II: Tab-RD] Tab-RD Scope Boundary, Synthesis Cost, and Motivation for Part III\n\n**Committee Question:** What are Tab-RD's scope boundaries and synthesis costs, and why does Part III move to real instruction pruning?\n\n1. Tab-RD targets confidentiality-preserving memory sweeps when primary working sets fit within 4 kilobytes.\n2. It exports synthetic 1-million-request memory traces with zero binary, branch, ROB, or coherence state.\n3. When workloads exceed 4-kilobyte tiles or use strided prefetchers and multi-core coherence, real instruction streams are needed.\n4. Fitting and generating one GPT-2 model also takes 2 hours and 44 minutes on an A100 GPU.\n5. That per-trace GPU cost makes refitting across 100 or more internal benchmark traces impractical.\n6. Therefore, Part III introduces VitaBeta to prune real 64-byte out-of-order CPU instruction traces directly.\n7. VitaBeta needs zero per-trace GPU retraining and delivers 9.23x speedup across 126 CPU traces."
+    },
+    {
+      "idx": 118,
+      "label": "119",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [119/181 · Appendix S-03 · Part II: Tab-RD] Part II Summary: Memory Workload Synthesis (Tab-RD)\n\n**Committee Question:** Can you summarize Part II (Chapter 4, Tab-RD) and its multi-level memory accuracy?\n\n1. Tab-RD replaces private 10-million-request traces with synthetic 1-million-request traces for external uncore exploration.\n2. Naive Tab-Base corrupts decimal address digits, raising L1 miss error to 149.3 percent.\n3. Naive Tab-IC adds 8 instruction-count tokens per row, diluting attention and draining queues by 22.8 percent.\n4. Tab-RD instead predicts two-digit LRU stack reuse distances up to depth 64, cutting attention pairs by 38 percent.\n5. Depth 64 captures 94.7 percent of reuses on Path 1, while Path 0 keeps cold GPT-2 seeds.\n6. Across 12 SPEC CPU2017 workloads, Tab-RD cuts small-L1 miss error to 2.0 percentage points, 6.2x below HRD.\n7. Local 4-kilobyte L2 error drops to 4.9 percent versus 96.7 percent for HRD, at 1.37 microseconds latency error."
+    },
+    {
+      "idx": 119,
+      "label": "120",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [120/181 · Appendix S-04 · Part III: VitaBeta] Part III Summary: Out-of-Order CPU Trace Pruning (VitaBeta)\n\n**Committee Question:** Can you summarize Part III (Chapter 5, VitaBeta) and its out-of-order CPU trace pruning results?\n\n1. SimPoint and LoopPoint still leave 400M to 500M instruction slices where over 80 percent repeats warm steady loops.\n2. Prior single-metric filters stall below 1.08x speedup, while 1-million-instruction cuts hit 26.4 percent cold-LLC error.\n3. VitaBeta solves this with a four-stage pipeline anchored by 512-entry ROB retirement rates.\n4. Stage 1 extracts 12-D locality features and ROB rates, and Stage 2 scores shifts via neural or CPU smoothing.\n5. Stage 3 runs linear-time AR(1)-PELT at 96.8 percent boundary fidelity, and Stage 4 selects contrast-sized warm windows.\n6. Across 504 single-core runs, VitaBeta reaches 9.23x speedup at 5.5 percent IPC error and 2.97 percent latency error.\n7. It also ranks unseen prefetchers with zero flips and achieves 23.91x speedup on 4-core full-system gem5."
+    },
+    {
+      "idx": 120,
+      "label": "121",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [121/181 · Appendix A-01 · Cross-Thesis] End-to-End Preprocessing Cost, Replay Speedup & Break-Even\n\n**Committee Question:** Once trace capture, neural or convex preprocessing, and warmup are included, when does each framework (GPUsim, Tab-RD, VitaBeta) break even across an N-configuration architectural sweep?\n\n1. Whether a fast simulator saves wall-clock time depends on how quickly replay pays back one-time preparation.\n2. On the top left, GPUsim breaks even on the very first run.\n3. Capturing NVBit traces across 23,950 launches takes 8.3 hours once, a shared cost across simulators.\n4. Twelve-worker replay finishes in 101.9 seconds, beating 17-hour Nsight Compute and 2.63-hour MICRO'25 immediately.\n5. On CPUs at the bottom left, VitaBeta-β uses zero GPU training and breaks even at 1 to 2 runs.\n6. Frozen VitaBeta-α adds one 30-minute pass and breaks even by the second run.\n7. Per-trace fine-tuning costs 36.9 GPU hours and delays break-even to 10 runs.\n8. For uncore studies, Tab-RD spends 2.73 hours on one A100 GPU.\n9. Across a privacy boundary, it unlocks simulation at run 1.\n10. Open gem5 sweeps break even around 60 to 100 runs."
+    },
+    {
+      "idx": 121,
+      "label": "122",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [122/181 · Appendix A-02 · Cross-Thesis] Engine Throughput (KIPS vs. Effective MIPS) & 770-Workload Error Audit\n\n**Committee Question:** Why does GPUsim run at 552.6 KIPS while VitaBeta reaches ~1.7 MIPS effective throughput, and where across all 770 evaluated workloads (625 GPU + 133 CPU + 12 SPEC17) does simulation error exceed 10%?\n\n1. Raw instruction rates differ across our three frameworks because one simulated step updates different amounts of state.\n2. On the top left, each GPUsim warp instruction resolves 32 lanes, four 32-byte sectors, bank conflicts, and barriers.\n3. Thus 553 KIPS of warp execution equals 17.7 million thread operations per second.\n4. VitaBeta prunes 0.18-MIPS ChampSim traces to reach 1.7 MIPS effective throughput, or 16.6 MIPS stacked with SimPoint.\n5. Tab-RD plus gem5 runs at 74K raw requests per second and hits 0.74M effective requests per second at 10x compression.\n6. Across all 770 workloads—625 GPU, 133 CPU, and 12 SPEC CPU2017—headline error stays under 10 percent.\n7. Outliers stem from unlocked boost clocks, async TMA or 96-MB L2 cliffs, Server TLBs, LU coherence, and deepsjeng."
+    },
+    {
+      "idx": 122,
+      "label": "123",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [123/181 · Appendix A-03 · Cross-Thesis] Worked Reuse Time vs. Stack Distance Walkthrough (Table 2.1) & Cross-Domain Limits\n\n**Committee Question:** How do forward reuse time and stack reuse distance differ step-by-step on the same trace, and why cannot Tab-RD, VitaBeta, and GPUsim simply swap domains?\n\n1. Forward reuse time counts raw intervening ticks with O(1) hash lookups.\n2. Stack reuse distance counts distinct intervening blocks with O(log M) tree updates.\n3. On Table 2.1, block A at steps 4 and 7 sees two distinct accesses, so both metrics equal 2.\n4. At step 8, block C waits through four accesses—A, B, D, and A.\n5. Because A repeats, its exact stack distance drops from 4 to 3.\n6. Below left, uncoupled HRD and Warp-Tick miss CPU L1 by 12.3 points and GPU sectors by 17 to 18 points.\n7. The bottom-right table shows why our three methods cannot swap domains.\n8. Tab-RD's 1,024-token window misses 32-lane warps and 250-million-instruction ROB chains.\n9. VitaBeta exposes x86 IP and breaks GPU barriers, while HOTL lacks out-of-order ROB and branch recovery."
+    },
+    {
+      "idx": 123,
+      "label": "124",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [124/181 · Appendix A-04 · Cross-Thesis] Practitioner Decision Guide (Table 6.2) & Orthogonal Composition\n\n**Committee Question:** Which framework should an architect select under concrete IP, trace-length, and hardware-sweep requirements, and how do these methods compose with orthogonal sampling tools?\n\n1. Each pillar solves a distinct bottleneck, so architects can choose directly from the five scenarios in Table 6.2.\n2. When cross-vendor privacy rules block raw binary or trace sharing, Tab-RD keeps L1 error at 0.020 MAE.\n3. When binaries stay internal, VitaBeta accelerates single-core CPU sweeps 3.9 to 9.2 times with zero retraining.\n4. GPUsim handles multi-SM GPUs at 21.3x speedup, and sectored HOTL delivers analytical sectored cache sizing across capacities within 0.44 points.\n5. As the left diagram shows, these speedups multiply with outer sampling tools rather than competing.\n6. On 4-core full-system gem5, VitaBeta inside LoopPoint multiplies LoopPoint's 4.31x reduction by 5.55x to reach 23.91x net speedup.\n7. Chapter 6 extensions compose wave pruning and GPU synthesis along these same orthogonal layers."
+    },
+    {
+      "idx": 124,
+      "label": "125",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [125/181 · Appendix A-05 · Part I: GPUsim] GPUsim Locality Baseline Fairness: Unsectored 32B/128B vs. Sectored HOTL\n\n**Committee Question:** Why not model GPU caches as unsectored 32B, 64B, or 128B LRU lines under equal-byte or equal-tag capacity normalization instead of coupled sectored HOTL?\n\n1. We audited unsectored 32-byte and 128-byte models under both equal-byte and equal-tag normalizations against an exact coupled stack tree.\n2. Physical Ampere and Blackwell L1 caches store one shared 128-byte tag coupled with four 32-byte sector valid bits.\n3. On a 256-byte cache with two lines, equal-byte 32-byte modeling grants eight tags, causing 25.0 points of error.\n4. Equal-tag 32-byte modeling keeps only two tags totaling 64 bytes, losing 75 percent of capacity and self-evicting warps.\n5. Flat 128-byte whole-line modeling ignores sector valid bits and errs by 41.7 percentage points.\n6. On pure 128-byte lines, Warp-Tick still errs by 15.65 to 19.56 points from tick collapse.\n7. Coupled sectored HOTL matches the exact Olken stack tree within 0.44 and 0.41 points at just 2 percent overhead."
+    },
+    {
+      "idx": 125,
+      "label": "126",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [126/181 · Appendix A-06 · Part I: GPUsim] Online Sectored HOTL: Finite-Trace Monotonicity & 64-Bin Exactness\n\n**Committee Question:** Why does classic finite-trace footprint differencing produce non-monotone MRCs on short GPU kernels, and how much quantization error do 64 logarithmic histogram bins introduce?\n\n1. On short GPU kernels, classic finite-trace footprint differencing divides boundary terms by trace length minus window size.\n2. As window size grows, that denominator shrinks toward zero and breaks monotonicity.\n3. On the top-left six-access trace, exact LRU stays flat at 50 percent.\n4. Yet classic differencing jumps from 10 to 100 percent.\n5. GPUsim instead inverts footprint into a monotone fill-time threshold over a fixed denominator, giving zero violations across 23,950 launches.\n6. On the right, 64 logarithmic bins use 8 sub-bins per octave and store exact counts and integer reuse-time sums.\n7. By Proposition 3, linearity in reuse time evaluates all 63 non-straddling bins with zero quantization error.\n8. Only one straddling bin interpolates, keeping drift under 0.05 percentage points inside a 2-kilobyte table."
+    },
+    {
+      "idx": 126,
+      "label": "127",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [127/181 · Appendix A-07 · Part I: GPUsim] Theorem 3.5.1 Coupled Path-Max & Theorem 3.5.2 Batch Envelope\n\n**Committee Question:** Why does HRD's independent (128B, 32B) reuse-distance pair fail on sectored GPU L1 caches, and how much stack-order ambiguity can 32-lane warp coalescing create without per-lane stacks?\n\n1. Two-dimensional HRD records only endpoint line and sector distances, hiding intermediate tag evictions.\n2. Follow the five-step capacity-2 trace at top left.\n3. Step 1 loads sector A0, and steps 2 and 3 load B0 and C0, evicting tag A.\n4. Step 4 fetches sibling A2, placing tag A back at MRU while sector 0 remains invalid.\n5. At step 5, HRD sees line distance 0 and predicts a false hit.\n6. Theorem 3.5.1 instead takes the path max and catches the miss.\n7. That coupled rule cuts global sector error from nearly 20 points down to 0.41 and 0.44 points.\n8. Below, Theorem 3.5.2 bounds intra-warp lane order permutations inside a coalesced burst.\n9. Across 23,950 launches, lane-order spread averages just 0.30 to 0.40 points, avoiding 32 times slower per-lane stacks."
+    },
+    {
+      "idx": 127,
+      "label": "128",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [128/181 · Appendix A-08 · Part I: GPUsim] Calibrated Hardware Parameters (SM86 vs. SM120) & Zero-Leakage Audit\n\n**Committee Question:** Which architectural parameters in GPUsim come from public specs versus clock64() microbenchmarks, and how do you guarantee zero test-set leakage across real workloads?\n\n1. Every parameter in our RTX 3090 Ti and RTX 5090 profiles comes from two transparent sources, never curve fitting.\n2. Public specs fix counts like 84 versus 170 SMs, 48 warps per SM, and 6 versus 96 MB L2.\n3. Undocumented latencies and cache rules come from 42 standalone scalar clock64 microbenchmarks.\n4. These include L1 hit cycles, 256 sector MSHRs, shared-bank wavefronts, and 466 versus 550 cycle DRAM floors.\n5. As the zero-leakage diagram shows, those 42 scalar probes have zero overlap with all 625 held-out corpus workloads.\n6. Once frozen into JSON, GPUsim evaluates SOL-ExecBench, FlashInfer, CUTLASS, and 154 SimBench probes with zero per-kernel knobs.\n7. On real suites, elapsed IPC error stays under 10 percent and L1 hit error stays under 6.1 percent."
+    },
+    {
+      "idx": 128,
+      "label": "129",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [129/181 · Appendix A-09 · Part I: GPUsim] Per-Benchmark Throughput (KIPS), Host RSS & 21.3x Factorization\n\n**Committee Question:** How do simulation speed (KIPS) and memory footprint (RSS) break down per kernel (GEMM, RMSNorm, SiLU) and across full corpora, and how much of the 21.3x gain is algorithmic vs. Rust?\n\n1. We isolated algorithmic speedup from language choice under 84-SM parity on BF16 GEMM, RMSNorm, and SiLU.\n2. In subplot (a), GPUsim reaches 256 to 929 KIPS per kernel and 552.6 KIPS combined, 21.3 times faster than MICRO'25.\n3. In subplot (b), forcing the exact same Rust binary to step every cycle drops throughput to 115.1 KIPS.\n4. That controlled split shows flat structs give 4.4x over C++ queues while next-event stall skipping adds an orthogonal 4.8x.\n5. Flat arenas also hold peak host memory at 59.4 megabytes, 10.8 times smaller than MICRO'25 at 641 megabytes.\n6. Across all 625 workloads, 12 batch workers finish Ampere and Blackwell corpora in 44.1 and 57.8 seconds.\n7. Multi-SM heap synchronization adds 1.37 percent overhead, and online sectored HOTL adds 1.6 to 2.1 percent."
+    },
+    {
+      "idx": 129,
+      "label": "130",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [130/181 · Appendix A-10 · Part I: GPUsim] 12-Mechanism Silicon & NVBit Reconciliation Ablation\n\n**Committee Question:** Which reverse-engineered Ampere / Blackwell hardware mechanisms and NVBit instrumentation fixes reduced naive 20%–100% modeling errors down to <10% silicon accuracy?\n\n1. Naive textbook cache models miss real silicon counters by 20 to 100 percent by ignoring hardware rules.\n2. Decoding uniform-register TMA descriptors and bypassing L1 tags cuts missing TMA sector error from 100 percent to 0.32 percent.\n3. Splitting wide shared-memory accesses into 128-byte sub-wavefronts drops Blackwell bank-conflict error from 90.35 percent to 2.18 percent.\n4. At L2, sector write-validate with zero read-for-ownership cuts write-stream probe error from 84.21 percent to zero.\n5. Modeling 32-bit word-interleaved local spills cuts Ampere local load error from 75.85 percent to 1.80 percent.\n6. Streaming eviction-first and 4-bit sector MSHRs lower Blackwell L1 hit error from 44.50 percent to 1.50 percent.\n7. Combining all twelve mechanisms with grid-wave tail timing drops Blackwell elapsed IPC error from 20.40 to 9.94 percent mean."
+    },
+    {
+      "idx": 130,
+      "label": "131",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [131/181 · Appendix A-11 · Part I: GPUsim] Full Nsight Compute Hardware Counter Validation Catalog\n\n**Committee Question:** Beyond headline IPC and L1 hit rate, how accurately does GPUsim match every hardware Nsight Compute counter across Core, L1, Shared, TMA, and L2, and why are specific cells marked NR or scoped?\n\n1. Across all twelve counter families, GPUsim stays under 10 percent scoped mean error on both GPUs.\n2. Correlations range from 0.94 to 1.00 across core, L1, shared memory, TMA, and L2 counters.\n3. Global loads, shared wavefronts, bank conflicts, TMA sectors, and L2 misses match Blackwell within 2.18 percent.\n4. Comparing scoped launch-for-launch joins against 100 percent unmasked launches confirms there is zero cherry-picking.\n5. Including every unmasked launch shifts Blackwell elapsed IPC error by only 0.70 points, to 10.64 percent.\n6. Ampere's unmasked shift reflects boost-clock drift on microsecond kernels when clocks are unlocked.\n7. Cells marked NR follow NVIDIA's PMU schema: Ampere predates TMA and raw bank counters, while Blackwell deprecates active warps."
+    },
+    {
+      "idx": 131,
+      "label": "132",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [132/181 · Appendix A-12 · Part I: GPUsim] Per-Suite Validation Across All 6 Suites (625 Workloads, 23,950 Launches)\n\n**Committee Question:** How does GPUsim's accuracy hold up suite-by-suite across all 6 real suites—SOL-ExecBench (L1, L2, Quant FP8/NVFP4), FlashInfer-Bench, CUTLASS 3.x, and held-out SimBench stress probes?\n\n1. Evaluating all 625 workloads and 23,950 launches across six suites demonstrates consistent accuracy across AI operators and stress probes.\n2. In Table 3.6, the 195 Blackwell kernels in SOL-ExecBench L1 and L2 reach 9.66 percent mean elapsed IPC error.\n3. Adapted FP8 and NVFP4 workloads in SOL-ExecBench Quant reach 8.34 percent elapsed IPC error and 0.98 percent L1 hit error.\n4. The 68 held-out SimBench stress probes achieve 9.96 percent error on Blackwell and 13.57 percent on Ampere.\n5. Only FlashInfer at 14.06 percent and CUTLASS 3.x at 16.37 percent exceed 10 percent on Blackwell.\n6. Even on CUTLASS 3.x, median active IPC error is 9.07 percent and L1 hit error is zero."
+    },
+    {
+      "idx": 132,
+      "label": "133",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [133/181 · Appendix A-13 · Part I: GPUsim] Multi-SM PDES Determinism, 12-Worker Batch & Counterfactual DSE\n\n**Committee Question:** How does GPUsim synchronize all 84–170 SMs intra-kernel over one shared min-heap Q (160–210c L2 lookahead, 0.00% drift), dispatch 23,950 launches across 12 host workers (101.9s), and stay valid on L2 / DRAM sweeps?\n\n1. GPUsim separates deterministic intra-kernel SM scheduling from parallel launch-level corpus replay.\n2. Inside each kernel, 84 to 170 SMs sync over one min-heap bounded by 160 and 210 cycle L2 floors.\n3. Thread-block barriers resolve locally inside each SM at zero heap cost.\n4. Ordering global L2 events by a five-key tuple guarantees 0.00 percent cycle drift at just 1.37 percent sync overhead.\n5. Across 23,950 launches, 12 host batch workers cut total runtime to 44.1 and 57.8 seconds, or 101.9 seconds combined.\n6. Semantic barrier and mbarrier tracking keeps counterfactual spin-loop drift under 2 percent across L2 and DRAM sweeps.\n7. Captured SASS traces only become invalid if a sweep changes warp size or the instruction set itself."
+    },
+    {
+      "idx": 133,
+      "label": "134",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [134/181 · Appendix A-14 · Part I: GPUsim] SM Active IPC Dual-Issue Bend & FlashInfer / CUTLASS Audit\n\n**Committee Question:** Why does GPUsim SM Active IPC track 1:1 below 1.0 inst/cyc/SM yet bend downward above 1.0 (~1.36 vs. ~2.16 silicon), and what causes 14.06% and 16.37% errors on FlashInfer and CUTLASS 3.x?\n\n1. Over 98.6 percent of evaluated workloads run below 1.0 SM active IPC, tracking silicon at 0.979 correlation.\n2. Above 1.0 on dense GEMMs, Ampere and Blackwell dual-issue Tensor Core instructions alongside integer address or shared-memory loads.\n3. Because exact dual-issue and reuse-cache eviction rules are undocumented, our single-issue ceiling bends toward 1.36 versus 2.16 silicon IPC.\n4. That accounts for the 6.70 to 9.36 percent active IPC residual across both architectures.\n5. The bottom-left diagram explains the 14.06 percent FlashInfer error and 16.37 percent CUTLASS 3.x error.\n6. In warp-specialized kernels, async TMA tile fills steal shared-memory bank cycles from LDSM loads and overlap drain slack.\n7. Combining dual-issue with proprietary 11-GPC L2 slice hashing explains that bounded upper tail without per-kernel tuning."
+    },
+    {
+      "idx": 134,
+      "label": "135",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [135/181 · Appendix A-15 · Part II: Tab-RD] Complete SPEC CPU2017 L1 Miss-Ratio Matrices (Tables 4.5 & 4.6)\n\n**Committee Question:** What are the exact numerical L1 miss ratios across all 8 cache sizes and all 12 SPEC CPU2017 workloads—including Tab-Base and Tab-IC omitted from the main slide charts?\n\n1. Table 4.5 on the left reports exact L1 miss ratios across all eight cache capacities for every evaluated synthesizer.\n2. Across the active 128-byte to 2-kilobyte knee, Tab-Base incurs 0.355 mean absolute error and Tab-IC incurs 0.237.\n3. Both fail because single-digit address errors continually evict warm cache lines.\n4. Adding our 64-slot reuse stack cuts active-knee error down to 0.020 MAE.\n5. That is 6.2 times lower than HRD at 0.123 and 6.8 times lower than STM at 0.136.\n6. At 4 kilobytes, Tab-RD converges cleanly to 0.000, whereas Tab-IC and HRD leak a 0.001 trickle into L2.\n7. In Table 4.6 on the right, Tab-RD beats HRD on nine of twelve SPEC CPU2017 benchmarks.\n8. Excluding deepsjeng, Tab-RD achieves the lowest eleven-workload error at 0.142 versus 0.177 for HRD and 0.194 for STM."
+    },
+    {
+      "idx": 135,
+      "label": "136",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [136/181 · Appendix A-16 · Part II: Tab-RD] DDR3 Read-Latency & 256 KB Local L2 Matrices (Tables 4.3, 4.4, 4.7, 4.8)\n\n**Committee Question:** Why does Tab-IC look close in 8-size latency geomean (12.38 vs. 11.93 μs), why does HRD get 4.2% workload latency error despite +77% L1 miss error, and what happens per benchmark?\n\n1. Figure 4.2b shows that Tab-IC's 12.38-microsecond geomean versus 11.93 microseconds is an opposite-sign cancellation artifact.\n2. Up to 2 kilobytes, stretched instruction-count gaps drain MSHR and DDR3 queues, causing a minus 23 percent latency underprediction.\n3. Above 4 kilobytes, false misses cause a plus 69 percent overprediction that cancels out in the geomean.\n4. By contrast, Tab-RD tracks active read latency within 1.37 microseconds at 1 KB and 2.72 microseconds at 2 KB.\n5. Tab-RD also holds 4-kilobyte local L2 filtering error to 4.9 percent versus 96.7 percent for HRD.\n6. Tab-Base suffers plus 20 percent 8-size latency error, while HRD drops 67 percent in local L2 misses.\n7. HRD's extra L1 misses hit in 20-cycle L2 SRAM, hiding its L1 error behind a 4.2 percent latency error.\n8. Meanwhile, Tab-RD beats STM on seven of twelve workloads and avoids STM's 7.20-microsecond collapse on deepsjeng."
+    },
+    {
+      "idx": 136,
+      "label": "137",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [137/181 · Appendix A-17 · Part II: Tab-RD] Why 631.deepsjeng_s Fails (0.879 vs. 0.063) & Scaling to 2 MB Caches\n\n**Committee Question:** Why did Tab-RD mispredict 631.deepsjeng_s where 100% of reuses occur at RD_0 = 0, and how do we scale beyond the RD <= 64 (4 KB) cap to 32 KB–2 MB multi-level caches?\n\n1. In deepsjeng, a 10-billion-instruction skip lands inside a four-byte board-initialization write sweep where 15 of 16 accesses hit.\n2. Operation, four-byte size, and PC stay fixed, while eleven sweeping decimal address digits shift out of distribution.\n3. That causal context shift after sweeping address digits corrupts reuse-distance prediction.\n4. It triggers 88 percent false Path-0 cold writes, lifting L1 miss ratio to 0.879.\n5. That dirty writeback storm causes a plus 54 percent latency jump.\n6. Reordering columns to predict reuse distance before address eliminates this exposure bias and trims Path-1 rows by 47 percent.\n7. In Table 4.9, depth 64 captures 94.7 percent of finite reuses, up from 28.9 percent at distance zero.\n8. Scaling to 2-megabyte caches pairs exact near distances 1 to 64 with 15 log-far bins and a Fenwick tree."
+    },
+    {
+      "idx": 137,
+      "label": "138",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [138/181 · Appendix A-18 · Part II: Tab-RD] Uncore Hardware Parameter Sweep Validity Matrix (Single 1M Trace)\n\n**Committee Question:** Once an external vendor receives one 1M-request Tab-RD trace across the privacy boundary, which microarchitectural knobs in gem5 can they validly sweep, which degrade, and which break?\n\n1. Once an external vendor receives one 1-million-request Tab-RD trace, gem5 sweeps divide into three clear validity tiers.\n2. In the supported tier, architects validly sweep 64-byte L1 caches up to 4 kilobytes, 2-to-8-way associativity, and DDR3 queues.\n3. Active latency error stays within 1.37 to 2.72 microseconds, and LRU, PLRU, and FIFO replay at 4.9 percent L2 error.\n4. Accuracy degrades above 4 KB with 18.1 percent L2 error, on SRRIP scans past 64 blocks, and on sparse loops.\n5. Extending the Fenwick stack horizon and adding log arrival gaps directly upgrades those three degraded cases.\n6. Sweeping 32-byte or 128-byte lines or spatial prefetchers like SPP, Bingo, and BERTI is unsupported.\n7. Those sweeps require Chapter 3 sectored locality or Chapter 5 VitaBeta traces."
+    },
+    {
+      "idx": 138,
+      "label": "139",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [139/181 · Appendix A-19 · Part II: Tab-RD] Formal Privacy Threat Model & Keyed 4 KB Page Permutation\n\n**Committee Question:** Since default GPT-2 lacks formal differential privacy and Path 0 (5.3%) emits sampled training addresses, why not just hash a raw 10M trace, and how do we guarantee zero address leakage?\n\n1. Deterministically hashing blocks in a raw 10-million-request trace fails IP review because it forms a one-to-one block graph.\n2. That leaks exact loop trip counts and phase lengths while keeping replay 10 times slower.\n3. Default Tab-RD resamples execution into a 1-million-request trace audited by a 5 percent closest-record critic.\n4. However, its 5.3 percent Path-0 tail can still emit memorized virtual page prefixes.\n5. Applying a secret keyed 4-kilobyte page permutation after stack reconstruction and stripping the PC column gives zero address leakage.\n6. Because each 4-kilobyte page holds 64 aligned 64-byte blocks, permuting pages while keeping the 12-bit offset preserves block boundaries.\n7. Every reuse distance stays mathematically identical, giving 0.000 miss-ratio distortion while erasing virtual layout.\n8. When weight-level privacy is also needed, DP-SGD clipping layers cleanly onto training."
+    },
+    {
+      "idx": 139,
+      "label": "140",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [140/181 · Appendix A-20 · Part II: Tab-RD] Synthesis Runtime (Table 4.2), Neuro-Symbolic Role & A100 Economics\n\n**Committee Question:** Why spend 2h 43m 42s on an A100 GPU when HRD takes 54.6s on CPU, and if the Mattson stack overwrites 94.7% of addresses, what is GPT-2 learning that hex/Block_ID or HRD/STM cannot?\n\n1. In Table 4.2, replacing instruction counts with two-digit reuse distances trims rows from 28 to 22 tokens.\n2. That cuts attention pairs by 38 percent and finishes synthesis in 2 hours and 44 minutes on an A100.\n3. Although the stack overwrites 94.7 percent of addresses, it only resolves block identity after GPT-2 predicts the stack depth.\n4. Our 82-million-parameter model learns joint reuse distance conditioned on operation, size, PC, and multi-row context.\n5. That lowers active L1 error 6.2 to 6.8 times below HRD and STM.\n6. Hexadecimal or block IDs still fail without a stack because one wrong digit causes a miss.\n7. Across a privacy boundary, external vendors pay zero GPU time and get 10x faster gem5 sweeps at run 1.\n8. In-house, Tab-RD breaks even at 60 to 100 runs, while VitaBeta breaks even at 2 runs."
+    },
+    {
+      "idx": 140,
+      "label": "141",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [141/181 · Appendix A-21 · Part III: VitaBeta] Three-Tier Portability Matrix & Pre-Training Source Invariance\n\n**Committee Question:** When sweeping prefetchers, caches, or ROB/issue widths, when must VitaBeta's Stage 1 profiling (3.54h) or neural weights be recomputed, and does training on bfs-10 bias non-graph workloads?\n\n1. VitaBeta organizes hardware exploration into three portability tiers, and neural weights never need per-workload retraining.\n2. In Tier 1, VitaBeta-β uses CPU-only 1D-TV smoothing at 2.78 percent 4x IPC error with zero GPU time.\n3. VitaBeta-α reuses frozen weights trained once for 30 minutes on bfs-10.\n4. Across 116 SPEC and GAP traces in Table 5.6, swapping pre-training sources yields 0.23 points max IPC spread.\n5. Z-score normalization removes scale differences across graph and non-graph regimes.\n6. In Tier 2, unseen prefetchers and 16-KB to 2-MB caches reuse the keep-list at zero cost.\n7. Tier 3 core width, ROB size, or branch changes need one Stage 1 pass, breaking even at 2 runs."
+    },
+    {
+      "idx": 141,
+      "label": "142",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [142/181 · Appendix A-22 · Part III: VitaBeta] 8-Backbone & CPD Ablation: Neural vs. Convex Stall Recovery\n\n**Committee Question:** Why use a Transformer at all—does VitaBeta work without Transformers or LLMs via CPU-only 1D-TV (VitaBeta-β, 2.78% IPC error), and what does frozen ImputeFormer (VitaBeta-α) add across all 8 backbones?\n\n1. VitaBeta-β directly answers whether a Transformer or LLM is required: with zero neural weights and zero GPUs, our trace-pruning framework achieves 2.78 percent IPC error and 1.38 percent miss error.\n2. That proves ordered transition-window pruning alone suffices for fast and accurate simulation.\n3. However, piecewise-constant 1D-TV creates small staircases on gradual warmup ramps and oscillatory workloads.\n4. On those traces, frozen VitaBeta-α cuts cache-latency error by 16 percent, from 1.92 down to 1.61 percent.\n5. It also tightens cross-trace IPC standard deviation by 18 percent, from 2.20 down to 1.80 percent.\n6. Across all eight backbones in Figure 5.10, attention beats basis-expansion TEFN and CNN ModernTCN, which smooth out sparse DRAM spikes.\n7. In Table 5.7, AR-CPD pairs with TimeMixer at 2.18 percent IPC error, while L2-CPD pairs with TimesNet at 3.03 percent."
+    },
+    {
+      "idx": 142,
+      "label": "143",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [143/181 · Appendix A-23 · Part III: VitaBeta] Baseline Fairness: Re-SimPoint, SMARTS & ML Surrogates\n\n**Committee Question:** How does VitaBeta compare against intra-region Re-SimPoint (5.6/11.9/26.4% IPC error on 500M GAP traces) with or without warmup, and against SMARTS, Constable, and ML cycle surrogates?\n\n1. Inside a 500-million-instruction SimPoint trace, Re-SimPoint hits a warmup trap whether warmup stays short or is lengthened.\n2. With 50,000-instruction warmup across 20 GAP traces, cold LLC state drives Re-SimPoint error from 5.6 to 26.4 percent at 10x.\n3. Adding 30 million warmup instructions across 32 sub-slices exceeds 960 million instructions—larger than the trace itself—collapsing speedup below 1.5x.\n4. VitaBeta avoids this trap by concatenating ordered windows into one stream with live warmup.\n5. That reaches 4.2 to 9.6 percent GAP error at up to 9.87x intra-region speedup.\n6. Meanwhile, SimPoint and LoopPoint select outer regions and stack multiplicatively with VitaBeta.\n7. SMARTS requires live checkpoints unavailable in fixed traces, Constable stalls below 1.08x, and SimNet needs 30-plus GPU hours per core."
+    },
+    {
+      "idx": 143,
+      "label": "144",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [144/181 · Appendix A-24 · Part III: VitaBeta] Single-Core 126-Trace Accuracy Matrix (504 Runs Across 4 Configs)\n\n**Committee Question:** How do VitaBeta's errors distribute across quartiles (Q1 / Median / Q3), all 4 prefetcher configurations (504 runs/budget), and all 4 benchmark suites including branch and TLB metrics?\n\n1. Across all 126 BERTI traces in subplot (a), per-trace IPC error stays tightly bounded without hiding outliers behind a mean.\n2. Median IPC error stays at 1.30, 2.14, and 2.51 percent across 2x, 4x, and 10x pruning.\n3. Third quartiles stay at 2.75, 4.27, and 5.13 percent.\n4. Across all 504 runs per budget in Table 5.5, replay speedup scales smoothly to 1.95x, 3.90x, and 9.23x.\n5. Consolidated 504-run mean IPC error stays at 3.46, 4.32, and 5.47 percent, with cache-miss error under 4.1 percent.\n6. Because kept windows stay contiguous, branch error stays between 0.12 and 0.49 percent.\n7. SPEC and GAP DTLB error stays within 3.7 percent, while sparse Server TLB studies cap pruning at 4x."
+    },
+    {
+      "idx": 144,
+      "label": "145",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [145/181 · Appendix A-25 · Part III: VitaBeta] Unseen Hardware Prefetcher DSE (SPP, Bingo, BERTI) & Boundary Behavior\n\n**Committee Question:** Can one no-prefetch keep-list accurately rank unseen prefetchers (SPP, Bingo, BERTI) up to 10x pruning without re-profiling, and why does coverage error stay <=0.66% mean while accuracy drifts 5.80% at 10x?\n\n1. Yes, one no-prefetch keep-list ranks all three unseen prefetchers with exact 1.00 rank correlation up to 10x with zero re-profiling.\n2. Ground-truth speedups rank SPP at 34.5 percent ahead of Bingo at 27.8 percent and BERTI at 20.3 percent.\n3. At 10x pruning, VitaBeta predicts 34.8, 28.2, and 20.5 percent, holding mean IPC-gain error to 1.06 percent.\n4. Table 5.4 boundary behavior shows coverage error stays within 0.66 percent while accuracy error reaches 5.80 percent at 10x.\n5. Kept transition windows preserve miss-heavy working-set shifts, protecting useful prefetch coverage across budgets.\n6. Late-window prefetches issued right before a boundary cut lose their skipped demand load across the boundary.\n7. That orphan prefetch shifts the issued-accuracy ratio without disturbing IPC ranking."
+    },
+    {
+      "idx": 145,
+      "label": "146",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [146/181 · Appendix A-26 · Part III: VitaBeta] Why Stage 1 Needs OoO ROB Anchors & 64B Window Concatenation\n\n**Committee Question:** Since Stage 1 already computes 64B stack reuse distance (RD), why spend 3.54h on an out-of-order ROB pass instead of segmenting functional RD directly—and why doesn't concatenating 64B windows corrupt x86 decode, branches, or LLC state?\n\n1. Pure functional reuse distance tracks single-level LRU recency, missing four out-of-order effects in the top-left table.\n2. It treats 16 parallel misses the same as 16 serial pointer-chasing stalls in mcf or bfs.\n3. On 602.gcc, L1D miss swings up to 8.5 percent hit L2 and hide inside the ROB, causing zero false cuts.\n4. Functional RD is also blind to branch squashes, L1I misses, and DDR5 bank stalls.\n5. Stage 1 ROB anchors hold median boundary accuracy at 96.8 percent at 2x and 95.4 percent at 4x.\n6. Even at 10x pruning, the fifth percentile stays at 85.2 percent.\n7. For concatenation at top right, ChampSim uses pre-decoded 64-byte records, giving zero decode crashes and under 0.5 percent branch error.\n8. Only cyclic arrays larger than the 2-megabyte LLC rotate tags across skipped loops, keeping worst-case tail error below 17.5 percent."
+    },
+    {
+      "idx": 146,
+      "label": "147",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [147/181 · Appendix A-27 · Part III: VitaBeta] 4-Core Full-System gem5 (SkyLakeCPU + Ruby MESI) on NPB-A\n\n**Committee Question:** How does VitaBeta reach 23.91x speedup (5.55x over LoopPoint) in 4-core full-system gem5 without breaking OS threads or Ruby MESI coherence, and why is LU miss error 37.5% while IPC error is 9.0%?\n\n1. In 4-core full-system gem5 booting Linux via KVM, VitaBeta never deletes instructions from live OS threads.\n2. Synchronized PcCountTracker checkpoints switch all four cores into SkyLakeCPU timing with shared 2-megabyte Ruby MESI warmup.\n3. Stacking intra-region pruning onto LoopPoint's 4.31x region selection reaches 23.91x whole-program geomean speedup.\n4. That is 5.55x faster than LoopPoint alone, and 11.0x excluding compute-bound EP and FT.\n5. Across all seven NPB-A benchmarks, geomean IPC error is 9.93 percent, or 9.57 percent instruction-weighted, with 8.96 percent miss error.\n6. LU reaches 37.5 percent miss error because per-thread IPC anchors miss cross-core wavefront invalidations.\n7. Even on LU, the out-of-order ROB overlaps L2 coherence latency with independent work, holding IPC error to 9.0 percent."
+    },
+    {
+      "idx": 147,
+      "label": "148",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [148/181 · Appendix A-28 · Part III: VitaBeta] Cluster Wall-Clock Amortization (Eq. 5.10) & Operational Boundaries\n\n**Committee Question:** Counting cluster preparation (~10.75h) and per-trace Stage 1–PELT cost (4.42h), how much wall-clock time does VitaBeta 10x save on a 64-worker 504-run campaign, and what are its scope boundaries?\n\n1. Across 504 ChampSim runs on a 64-worker cluster, unpruned 1x simulation takes 78.69 wall-clock hours, or 3.3 days.\n2. Under VitaBeta 10x, 10.75 hours of cluster preparation plus 8.53 hours of 504-run replay finishes in 19.28 hours.\n3. That delivers 4.08x net speedup and saves 59.4 cluster hours.\n4. Per trace, CPU-only VitaBeta-β breaks even at 1 to 2 configurations and reaches 6.56x net speedup by 20 runs.\n5. Four operational scope rules guide deployment in the bottom-right table.\n6. First, cap sparse Server TLB studies below 0.05 MPKI at 4x pruning.\n7. Second, for sub-tile L1D regimes where a 16-kilobyte cache is smaller than a 48-kilobyte tile, re-profile Stage 1.\n8. Third, add Ruby invalidation anchors for tight LU coherence, and fourth, pair CPI with MPKI for multi-resource stalls."
+    },
+    {
+      "idx": 148,
+      "label": "149",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [149/181 · Appendix M-01 · Archive] Extended Formula & Locality Trilogy Architecture Map\n\n**Committee Question:** Extended Archive M-01 (Linked from Slide 11) — Extended Formula & Locality Trilogy Architecture Map.\n\n1. This archival diagram shows the complete mathematical mapping across all three chapters.\n2. GPUsim uses coupled 128-byte tags and 32-byte sectors in O(1) time.\n3. Tab-RD encodes 64-slot 64-byte stack depths, and VitaBeta recovers per-instruction stalls across ROB windows."
+    },
+    {
+      "idx": 149,
+      "label": "150",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [150/181 · Appendix M-02 · Archive] Full SIMT GPU vs. Out-of-Order CPU Pipeline Comparison\n\n**Committee Question:** Extended Archive M-02 (Linked from Slide 23) — Full SIMT GPU vs. Out-of-Order CPU Pipeline Comparison.\n\n1. This four-panel comparison contrasts an in-order SIMT GPU sub-core against a speculative out-of-order CPU core.\n2. GPU sub-cores omit branch speculation, register renaming, and ROBs, relying on six scoreboards.\n3. Dropping coupled warps deadlocks BAR.SYNC barriers and corrupts shared L1 state."
+    },
+    {
+      "idx": 150,
+      "label": "151",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [151/181 · Appendix M-03 · Archive] Pre-Volta Lockstep Masking vs. Post-Volta Per-Thread Register File\n\n**Committee Question:** Extended Archive M-03 (Linked from Slide 21) — Pre-Volta Lockstep Masking vs. Post-Volta Per-Thread Register File.\n\n1. Pre-Volta GPUs shared one program counter per warp and used operand-collector queues.\n2. Post-Volta Ampere and Blackwell SMs give each thread an independent PC and compiler control bits.\n3. A two-bank register file plus register file cache feeds operands deterministically."
+    },
+    {
+      "idx": 151,
+      "label": "152",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [152/181 · Appendix M-04 · Archive] Theoretical Origins: Chandy-Misra PDES & Mattson/HOTL Locality\n\n**Committee Question:** Extended Archive M-04 (Linked from Slide 24) — Theoretical Origins: Chandy-Misra PDES & Mattson/HOTL Locality.\n\n1. GPUsim combines conservative Chandy-Misra parallel discrete-event simulation with Higher-Order Theory of Locality.\n2. Minimum L2 hit latency provides a physical lookahead floor across parallel SMs.\n3. Simultaneously, five shadow timestamps extend Denning-Ding footprint math to sectored GPU caches."
+    },
+    {
+      "idx": 152,
+      "label": "153",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [153/181 · Appendix M-05 · Archive] State-of-the-Art GPU Simulator Taxonomy & Feature Matrix\n\n**Committee Question:** Extended Archive M-05 (Linked from Slide 25) — State-of-the-Art GPU Simulator Taxonomy & Feature Matrix.\n\n1. This taxonomy compares GPUsim against GPGPU-Sim, Accel-Sim, MGPUSim, Photon, NVArchSim, and MICRO 2025.\n2. Cycle-stepped tools run at 26 to 54 KIPS and lack online sectored MRC prediction.\n3. GPUsim delivers 552.6 KIPS with online sectored MRCs across Ampere and Blackwell."
+    },
+    {
+      "idx": 153,
+      "label": "154",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [154/181 · Appendix M-06 · Archive] Three-Panel Cycle-Stepped vs. Next-Event SM Simulator Loops\n\n**Committee Question:** Extended Archive M-06 (Linked from Slide 26) — Three-Panel Cycle-Stepped vs. Next-Event SM Simulator Loops.\n\n1. These three pseudocode loops contrast legacy cycle ticking against GPUsim's next-event loop.\n2. Cycle-driven engines iterate over every clock, every SM, every sub-core, and every warp queue.\n3. GPUsim advances directly to the minimum warp readiness or DRAM fill timestamp."
+    },
+    {
+      "idx": 154,
+      "label": "155",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [155/181 · Appendix M-07 · Archive] Complete Five-Class Shared-L2 Latency & Lookahead Table\n\n**Committee Question:** Extended Archive M-07 (Linked from Slide 30) — Complete Five-Class Shared-L2 Latency & Lookahead Table.\n\n1. This reference table lists all five shared-L2 transaction classes and their causal lookahead bounds.\n2. Clean hits, write-validate hits, sector misses, atomic operations, and evictions all respect the physical L2 hit floor.\n3. Multi-SM min-heap synchronization adds only 1.4 percent runtime overhead."
+    },
+    {
+      "idx": 155,
+      "label": "156",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [156/181 · Appendix M-08 · Archive] Shared-Memory Bank Conflict Geometry & CuTe Tensor Layouts\n\n**Committee Question:** Extended Archive M-08 (Linked from Slide 42) — Shared-Memory Bank Conflict Geometry & CuTe Tensor Layouts.\n\n1. Shared memory splits into 32 four-byte banks accessed in parallel by a warp.\n2. Column-major tensor accesses map multiple threads onto the same bank, serializing throughput.\n3. CuTe layout algebra models stride-to-bank mappings explicitly before RTL design."
+    },
+    {
+      "idx": 156,
+      "label": "157",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [157/181 · Appendix M-09 · Archive] Algebraic F₂ XOR Shared-Memory Bank Swizzling\n\n**Committee Question:** Extended Archive M-09 (Linked from Slide 42) — Algebraic F₂ XOR Shared-Memory Bank Swizzling.\n\n1. NVIDIA CUTLASS eliminates shared-memory bank conflicts using bitwise XOR address swizzling over F2.\n2. XORing row bits into column bank indices makes every row and column permutation bijective.\n3. GPUsim models exact XOR swizzled bank conflicts in a single bit-matrix step."
+    },
+    {
+      "idx": 157,
+      "label": "158",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [158/181 · Appendix M-10 · Archive] Consolidated Four-Panel Sectored L1/L2 & Async TMA Reference\n\n**Committee Question:** Extended Archive M-10 (Linked from Slide 42) — Consolidated Four-Panel Sectored L1/L2 & Async TMA Reference.\n\n1. This consolidated four-panel plate groups four sectored cache and async copy mechanisms on one page.\n2. In the main deck, we unpacked these mechanisms across Slides 35 through 42 for clarity.\n3. All underlying hardware rules and latencies remain identical."
+    },
+    {
+      "idx": 158,
+      "label": "159",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [159/181 · Appendix M-11 · Archive] Worked Six-Bundle Sectored HOTL Histogram Closure Audit\n\n**Committee Question:** Extended Archive M-11 (Linked from Slide 52) — Worked Six-Bundle Sectored HOTL Histogram Closure Audit.\n\n1. This closure audit traces the exact 64-bin logarithmic reuse-time histogram updates across our six-bundle GPU trace.\n2. Coupled tag-and-sector max gaps assign Line 0 Sector 1 to its exact eviction bin.\n3. All 63 non-straddling bins evaluate analytically with zero quantization drift."
+    },
+    {
+      "idx": 159,
+      "label": "160",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [160/181 · Appendix M-12 · Archive] Sectored Cache Locality Ablation Study (SM86 & SM120)\n\n**Committee Question:** Extended Archive M-12 (Linked from Slide 56) — Sectored Cache Locality Ablation Study (SM86 & SM120).\n\n1. This ablation isolates each component of GPUsim's sectored locality model on SM86 and SM120.\n2. Removing tag-sector coupling or the coalesced volume clock raises MRC error above 15 percentage points.\n3. Combining all components brings mean absolute error down to 0.44 and 0.41 points."
+    },
+    {
+      "idx": 160,
+      "label": "161",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [161/181 · Appendix M-13 · Archive] Hardware Calibration & NVBit Reconciliation Ablation\n\n**Committee Question:** Extended Archive M-13 (Linked from Slide 56) — Hardware Calibration & NVBit Reconciliation Ablation.\n\n1. This hardware ablation removes microarchitectural fidelity features one by one across 625 workloads.\n2. Disabling L2 Write-Validate, 4-bit sector MSHRs, or local spill interleaving doubles cache and IPC error.\n3. Full calibration keeps elapsed IPC error at 9.9 percent on Ampere and 9.2 percent on Blackwell."
+    },
+    {
+      "idx": 161,
+      "label": "162",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [162/181 · Appendix M-14 · Archive] Full 625-Workload Scatter Parity & Error CDF Distributions\n\n**Committee Question:** Extended Archive M-14 (Linked from Slide 56) — Full 625-Workload Scatter Parity & Error CDF Distributions.\n\n1. These scatter plots and cumulative distribution curves cover all 625 workloads across RTX 3090 Ti and RTX 5090.\n2. Over 85 percent of kernels fall within 15 percent of silicon Nsight Compute elapsed cycles.\n3. Remaining outliers come from dynamic boost-clock drift on ultra-short micro-kernels."
+    },
+    {
+      "idx": 162,
+      "label": "163",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [163/181 · Appendix M-15 · Archive] Per-Suite Accuracy Breakdown Across All Six GPU Benchmark Suites\n\n**Committee Question:** Extended Archive M-15 (Linked from Slide 56) — Per-Suite Accuracy Breakdown Across All Six GPU Benchmark Suites.\n\n1. This per-suite breakdown reports speed and accuracy across all six benchmark suites totaling 625 workloads.\n2. Dense CUTLASS, FlashInfer attention, LonestarGPU graph, and scientific suites all stay within single-digit mean IPC error.\n3. Throughput exceeds 500 KIPS consistently across compute-bound and memory-bound suites."
+    },
+    {
+      "idx": 163,
+      "label": "164",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [164/181 · Appendix M-16 · Archive] Autoregressive Token-Count & Training Overhead of Tab-Base\n\n**Committee Question:** Extended Archive M-16 (Linked from Slide 65) — Autoregressive Token-Count & Training Overhead of Tab-Base.\n\n1. This plate quantifies why keeping the Instruction Count column hurts tabular GPT-2 training.\n2. Encoding multi-digit IC gaps consumes 8 of 21 tokens per row, increasing attention cost by 2.6x.\n3. Dropping IC in Tab-RD cuts token count and keeps memory queues realistically utilized."
+    },
+    {
+      "idx": 164,
+      "label": "165",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [165/181 · Appendix M-17 · Archive] End-to-End Tab-RD Synthesis, 2-Way Selector & Page Hashing\n\n**Committee Question:** Extended Archive M-17 (Linked from Slide 79) — End-to-End Tab-RD Synthesis, 2-Way Selector & Page Hashing.\n\n1. This unified workflow plate shows Tab-RD's complete training, two-way address selector, and keyed 4-kilobyte page permutation.\n2. In the main deck, we unpacked Path 1, Path 0, and privacy hashing onto Slides 78 and 79.\n3. Every architectural step and 94.7 percent coverage number is preserved."
+    },
+    {
+      "idx": 165,
+      "label": "166",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [166/181 · Appendix M-18 · Archive] Three-Generation CPU Sampling: SimPoint, LoopPoint & VitaBeta\n\n**Committee Question:** Extended Archive M-18 (Linked from Slide 85) — Three-Generation CPU Sampling: SimPoint, LoopPoint & VitaBeta.\n\n1. This three-row comparison traces CPU sampling from 100M SimPoint regions to multi-threaded LoopPoint and intra-region VitaBeta.\n2. SimPoint and LoopPoint choose which 500M slices to run across a program.\n3. VitaBeta operates orthogonally inside each slice to prune steady-state loops."
+    },
+    {
+      "idx": 166,
+      "label": "167",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [167/181 · Appendix M-19 · Archive] Preliminary Study 1: Why Instruction Filtering Stalls Below 1.08x\n\n**Committee Question:** Extended Archive M-19 (Linked from Slide 89) — Preliminary Study 1: Why Instruction Filtering Stalls Below 1.08x.\n\n1. This preliminary study tests dropping individual redundant memory instructions inside ChampSim.\n2. Because isolated redundant loads represent under 8 percent of dynamic instructions, over 92 percent of instructions remain.\n3. Amdahl's law caps speedup below 1.08x while breaking register chains."
+    },
+    {
+      "idx": 167,
+      "label": "168",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [168/181 · Appendix M-20 · Archive] Preliminary Study 2: Why 1M Snippets Suffer 26.4% Cold LLC Error\n\n**Committee Question:** Extended Archive M-20 (Linked from Slide 90) — Preliminary Study 2: Why 1M Snippets Suffer 26.4% Cold LLC Error.\n\n1. This preliminary study tests cutting 32 disconnected 1-million-instruction snippets via Re-SimPoint at 10x compression.\n2. A 2-megabyte LLC holds 32,768 lines, whereas 1 million instructions touch under 4,000 lines.\n3. Cold cache resets across 32 snippets push IPC error to 26.4 percent."
+    },
+    {
+      "idx": 168,
+      "label": "169",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [169/181 · Appendix M-21 · Archive] Methodological Origins: Masked Sequence Imputation & Trend Cuts\n\n**Committee Question:** Extended Archive M-21 (Linked from Slide 92) — Methodological Origins: Masked Sequence Imputation & Trend Cuts.\n\n1. This conceptual diagram links VitaBeta's two core algorithms to time-series imputation and trend changepoint detection.\n2. Self-supervised masked attention separates ROB retirement bursts using 64-byte reuse distances.\n3. Five-prefix-sum AR(1)-PELT isolates true working-set shifts without false warmup cuts."
+    },
+    {
+      "idx": 169,
+      "label": "170",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [170/181 · Appendix M-22 · Archive] Complete 12-D Stage-1 Locality Feature Schema & Z-Score Alignment\n\n**Committee Question:** Extended Archive M-22 (Linked from Slide 96) — Complete 12-D Stage-1 Locality Feature Schema & Z-Score Alignment.\n\n1. This table lists all 12 architecture-agnostic Stage-1 features extracted during our single profiling pass.\n2. Features cover instruction mix, branch behavior, address strides, and 64-byte data and instruction stack reuse distances.\n3. Per-slice Z-score normalization aligns diverse workloads onto zero mean and unit variance."
+    },
+    {
+      "idx": 170,
+      "label": "171",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [171/181 · Appendix M-23 · Archive] Cross-Window Reuse Consistency & Linear-Time Stall Recovery\n\n**Committee Question:** Extended Archive M-23 (Linked from Slide 96) — Cross-Window Reuse Consistency & Linear-Time Stall Recovery.\n\n1. This derivation shows how window-average consistency constrains per-instruction stall recovery across 64-instruction ROB windows.\n2. Pairing observed window retirement rates with 15 percent feature masking makes per-instruction stalls identifiable.\n3. Low-rank router attention keeps complexity linear in window length."
+    },
+    {
+      "idx": 171,
+      "label": "172",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [172/181 · Appendix M-24 · Archive] Stage 2a Architecture: Self-Supervised Pre-Trained ImputeFormer\n\n**Committee Question:** Extended Archive M-24 (Linked from Slide 97) — Stage 2a Architecture: Self-Supervised Pre-Trained ImputeFormer.\n\n1. Stage 2a runs a frozen pre-trained ImputeFormer model with zero target-program retraining.\n2. One 30-minute GPU inference pass recovers per-instruction stalls across a 500M-instruction slice.\n3. Four-times pruned IPC error stays at 3.70 percent without prefetchers and 4.32 percent across all prefetcher modes."
+    },
+    {
+      "idx": 172,
+      "label": "173",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [173/181 · Appendix M-25 · Archive] Stage 2b Architecture: Exact O(L) 1D Total-Variation Solver\n\n**Committee Question:** Extended Archive M-25 (Linked from Slide 97) — Stage 2b Architecture: Exact O(L) 1D Total-Variation Solver.\n\n1. Stage 2b replaces neural inference with Condat's exact O(L) one-dimensional total-variation solver on CPU.\n2. Total variation flattens high-frequency ROB commit jitter while preserving sharp step jumps at phase boundaries.\n3. It requires zero GPUs and achieves 2.78 percent IPC error at 4x pruning."
+    },
+    {
+      "idx": 173,
+      "label": "174",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [174/181 · Appendix M-26 · Archive] Stage 3 Five-Tuple Prefix-Sum & AR(1)-PELT Dynamic Programming\n\n**Committee Question:** Extended Archive M-26 (Linked from Slide 99) — Stage 3 Five-Tuple Prefix-Sum & AR(1)-PELT Dynamic Programming.\n\n1. This plate gives the complete five-tuple prefix-sum algebra and dynamic programming recursion for AR(1)-PELT.\n2. Maintaining running sums of t, y, t-squared, t-times-y, and lagged products evaluates any segment fit in O(1) time.\n3. PELT pruning reduces total segmentation time across 500M instructions to O(L)."
+    },
+    {
+      "idx": 174,
+      "label": "175",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [175/181 · Appendix M-27 · Archive] Cross-Suite Zero-Retraining Transferability & Break-Even Curve\n\n**Committee Question:** Extended Archive M-27 (Linked from Slide 102) — Cross-Suite Zero-Retraining Transferability & Break-Even Curve.\n\n1. Cross-suite transfer experiments train ImputeFormer on disjoint benchmark families and test on unseen suites.\n2. Leaving out SPEC, GAP graph, or server suites shifts IPC error by less than 0.25 percentage points.\n3. One-time profiling breaks even by the second hardware configuration."
+    },
+    {
+      "idx": 175,
+      "label": "176",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [176/181 · Appendix M-28 · Archive] Eight-Model Sequence Backbone & Changepoint Detector Matrix\n\n**Committee Question:** Extended Archive M-28 (Linked from Slide 102) — Eight-Model Sequence Backbone & Changepoint Detector Matrix.\n\n1. This eight-backbone and changepoint ablation compares ImputeFormer and 1D-TV against 1D-CNN, BiLSTM, SAITS, TimesNet, and TimeMixer.\n2. Attention backbones and CPU 1D-TV cut cache miss error 3x compared to local convolutions.\n3. Boundary-weighted accuracy reaches 96.8 percent at 2x and 95.4 percent at 4x."
+    },
+    {
+      "idx": 176,
+      "label": "177",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [177/181 · Appendix M-29 · Archive] Single-Core Error Quartile Boxplots Across 126 Traces (2x–10x)\n\n**Committee Question:** Extended Archive M-29 (Linked from Slide 103) — Single-Core Error Quartile Boxplots Across 126 Traces (2x–10x).\n\n1. These boxplots show per-trace error quartiles across all 126 single-core traces at 2x, 4x, and 10x pruning.\n2. Interquartile spreads remain tightly concentrated below 6 percent across all three compression ratios.\n3. Wall-clock replay speedup reaches 9.23x at 10x pruning."
+    },
+    {
+      "idx": 177,
+      "label": "178",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [178/181 · Appendix M-30 · Archive] Per-Suite Single-Core IPC & Miss-Rate Breakdown Across Four Suites\n\n**Committee Question:** Extended Archive M-30 (Linked from Slide 103) — Per-Suite Single-Core IPC & Miss-Rate Breakdown Across Four Suites.\n\n1. This consolidated table reports IPC, L1D miss, L2 miss, and DDR5 latency error across SPEC17, GAP, PARSEC, and Server suites.\n2. All-configuration IPC error averages 3.46, 4.32, and 5.47 percent at 2x, 4x, and 10x pruning.\n3. Memory latency error stays below 3 percent across all suites."
+    },
+    {
+      "idx": 178,
+      "label": "179",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [179/181 · Appendix M-31 · Archive] Hardware Prefetcher Mechanisms (BERTI, Bingo, SPP) & Profiling\n\n**Committee Question:** Extended Archive M-31 (Linked from Slide 104) — Hardware Prefetcher Mechanisms (BERTI, Bingo, SPP) & Profiling.\n\n1. This prefetcher primer explains spatial Bingo, local-delta BERTI, and path-confidence SPP alongside unbiased profiling.\n2. Profiling with prefetchers turned off avoids biasing retained windows toward any single predictor's hits.\n3. Ten-times pruning drift stays 10x smaller than true inter-prefetcher performance gaps."
+    },
+    {
+      "idx": 179,
+      "label": "180",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [180/181 · Appendix M-32 · Archive] Multi-Level L1D & L2 Cache Capacity Sensitivity Curves\n\n**Committee Question:** Extended Archive M-32 (Linked from Slide 104) — Multi-Level L1D & L2 Cache Capacity Sensitivity Curves.\n\n1. These sensitivity curves replay the exact same 4x pruned trace across unseen L1D sizes from 16 to 128 kilobytes and L2 sizes up to 2 megabytes.\n2. Because Stage 1 avoids hardcoded cache-size tags, miss-per-kilo-instruction curves track full traces within 2.4 to 4.8 percent."
+    },
+    {
+      "idx": 180,
+      "label": "181",
+      "overlay": 0,
+      "forcedOverlay": false,
+      "hidden": true,
+      "note": "### [181/181 · Appendix M-33 · Archive] Cloud Server Workloads (Nginx, Redis, RocksDB) & Savings\n\n**Committee Question:** Extended Archive M-33 (Linked from Slide 107) — Cloud Server Workloads (Nginx, Redis, RocksDB) & Savings.\n\n1. Evaluating cloud server traces including Nginx, Redis, and RocksDB keeps IPC error at or below 4.0 percent.\n2. Including all one-time profiling overhead, a 504-run architecture campaign drops from 78.7 cluster hours down to 19.3 hours."
+    }
+  ]
+}

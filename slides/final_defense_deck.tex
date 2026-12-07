@@ -1,0 +1,327 @@
+\documentclass[aspectratio=169,11pt,professionalfonts]{beamer}
+
+\usepackage{hkustgz-mics}
+\renewcommand{\sfdefault}{qhv}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=micsink,bg=white}
+
+% Safe cross-chapter TikZ palette aliases for unified compilation
+\colorlet{micssoftblue}{hkustsoftblue}
+\colorlet{micssoftteal}{hkustsoftteal}
+\colorlet{micssoftred}{hkustsoftred}
+\definecolor{micsamber}{HTML}{FEF3C7}
+
+\def\FinalDefenseUnifiedChrome{1}
+
+\graphicspath{%
+  {/home/jakeshea/5090_branch_1016/presentation/final_defense/}%
+  {/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/}%
+  {/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/}%
+  {/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/}%
+  {/home/jakeshea/5090_branch_1016/presentation/}%
+}
+
+\newcommand{\ThreeLogoStrip}{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/assets/hkust_hkustgz_mics_strip.png}
+\def\VBOpenThreeLogoStrip{\ThreeLogoStrip}
+\newcommand{\TabRDOpenFigDir}{/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/figures}
+\newcommand{\VBOpenFigDir}{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures}
+
+\newif\ifappendixqaframe
+\appendixqaframefalse
+
+\makeatletter
+\setbeamertemplate{footline}{%
+  \ifappendixqaframe%
+  \else%
+    \ifnum\c@framenumber=0\relax%
+    \else%
+      \begin{beamercolorbox}[wd=\paperwidth,ht=2.8mm,dp=0mm]{footline}%
+        \begin{tikzpicture}[remember picture,overlay]
+          \node[
+            anchor=east,
+            rounded corners=1.1pt,
+            fill=hkustnavy,
+            text=white,
+            inner xsep=3.0pt,
+            inner ysep=0.65pt,
+            font=\sffamily\bfseries\fontsize{5.1pt}{5.7pt}\selectfont
+          ] at ([xshift=-1.8mm,yshift=1.6mm]current page.south east) {\insertframenumber\ / \inserttotalframenumber};
+        \end{tikzpicture}%
+      \end{beamercolorbox}%
+    \fi%
+  \fi%
+}
+
+\renewcommand{\TitleCoverSlide}[4]{%
+  \begin{frame}[plain,noframenumbering]
+    \hypertarget{main:p1}{}
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[white] (current page.south west) rectangle (current page.north east);
+      \fill[hkustnavy] (current page.south west) rectangle ([xshift=3.2mm]current page.north west);
+      \fill[micsorange] ([xshift=3.2mm]current page.south west) rectangle ([xshift=4.4mm]current page.north west);
+
+      \node[anchor=west, inner sep=0pt] at ([xshift=11.6mm,yshift=-11.0mm]current page.north west) {%
+        \includegraphics[height=6.5mm]{\ThreeLogoStrip}%
+      };
+      \node[
+        anchor=east,
+        rounded corners=2.0pt,
+        fill=micsslatesoft,
+        draw=micsborder,
+        line width=0.45pt,
+        inner xsep=4.8pt,
+        inner ysep=2.2pt,
+        font=\sffamily\bfseries\fontsize{6.1pt}{7.3pt}\selectfont,
+        text=hkustnavy
+      ] at ([xshift=-8.2mm,yshift=-11.0mm]current page.north east) {%
+        \textcolor{micsorange}{$\bullet$}\hspace{2.4pt}#4%
+      };
+
+      \draw[micsborder, line width=0.5pt]
+        ([xshift=11.6mm,yshift=-18.4mm]current page.north west) -- ([xshift=-8.2mm,yshift=-18.4mm]current page.north east);
+
+      \node[
+        anchor=west,
+        inner sep=0pt,
+        text=hkustnavy,
+        font=\sffamily\bfseries\fontsize{17.4pt}{22.2pt}\selectfont,
+        text width=140.2mm,
+        align=left,
+        execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}
+      ] at ([xshift=11.6mm,yshift=11.2mm]current page.west) {#1};
+
+      \fill[micsorange, rounded corners=0.8pt]
+        ([xshift=11.6mm,yshift=-8.8mm]current page.west) rectangle ([xshift=41.6mm,yshift=-7.3mm]current page.west);
+
+      \node[
+        anchor=north west,
+        inner sep=0pt,
+        text=micsink,
+        font=\sffamily\fontsize{9.0pt}{13.8pt}\selectfont,
+        text width=140.2mm,
+        align=left
+      ] at ([xshift=11.6mm,yshift=-12.6mm]current page.west) {%
+        \textbf{\color{hkustnavy}Candidate:}\quad \textbf{\fontsize{10.8pt}{13.8pt}\selectfont Chengao SHI}\\[3.4pt]
+        \textbf{\color{hkustnavy}Supervisors:}\quad \textbf{Prof.\ Wei ZHANG} {\fontsize{8.5pt}{13.8pt}\selectfont\color{micsgray}(ECE, HKUST)}\enspace$\cdot$\enspace \textbf{Prof.\ Jiang XU} {\fontsize{8.5pt}{13.8pt}\selectfont\color{micsgray}(MICS, HKUST(GZ))}\\[3.6pt]
+        {\fontsize{8.1pt}{11.2pt}\selectfont\color{micsgray}Department of Electronic and Computer Engineering, HKUST\enspace$\cdot$\enspace Microelectronics Thrust, HKUST(GZ)}\\[3.8pt]
+        {\fontsize{7.8pt}{10.8pt}\selectfont\color{micsmuted}October 2026}%
+      };
+
+      \fill[hkustnavy] ([yshift=0mm]current page.south west) rectangle ([xshift=0.65\paperwidth,yshift=1.2mm]current page.south west);
+      \fill[micsorange] ([xshift=0.65\paperwidth,yshift=0mm]current page.south west) rectangle ([yshift=1.2mm]current page.south east);
+    \end{tikzpicture}
+  \end{frame}%
+}
+
+\renewcommand{\SectionCoverSlide}[4]{%
+  \SetSectionTag{#1}%
+  \begin{frame}[plain]
+    \hypertarget{#4}{}
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[white] (current page.south west) rectangle (current page.north east);
+      \fill[hkustnavy] (current page.south west) rectangle ([xshift=54.0mm]current page.north west);
+      \fill[micsorange] ([xshift=53.0mm]current page.south west) rectangle ([xshift=54.2mm]current page.north west);
+
+      \node[
+        anchor=north west,
+        rounded corners=2.0pt,
+        fill=hkustdeep,
+        draw=micsorange!65,
+        line width=0.45pt,
+        inner xsep=5.2pt,
+        inner ysep=2.6pt,
+        font=\sffamily\bfseries\fontsize{6.2pt}{7.6pt}\selectfont,
+        text=white
+      ] at ([xshift=6.5mm,yshift=-7.5mm]current page.north west) {%
+        \textcolor{micsorange}{$\blacksquare$}\hspace{3.2pt}HKUST\enspace$\cdot$\enspace HKUST(GZ)\enspace$\cdot$\enspace MICS%
+      };
+
+      \node[
+        anchor=west,
+        rounded corners=2.0pt,
+        fill=micsorange,
+        draw=none,
+        text=white,
+        inner xsep=4.4pt,
+        inner ysep=2.4pt,
+        font=\sffamily\bfseries\fontsize{5.95pt}{7.2pt}\selectfont
+      ] at ([xshift=6.5mm,yshift=7.0mm]current page.west) {#1};
+
+      \node[
+        anchor=south west,
+        inner sep=0pt,
+        text=white!75,
+        font=\sffamily\fontsize{6.8pt}{9.6pt}\selectfont,
+        text width=43.0mm,
+        align=left
+      ] at ([xshift=6.5mm,yshift=7.5mm]current page.south west) {%
+        {\bfseries\color{micsorange}OUTLINE}\\[2.6pt]
+        \ifnum\pdfstrcmp{\detokenize{#1}}{\detokenize{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}}=0
+          \textcolor{micsorange}{$\blacktriangleright$}\enspace\textbf{\color{white}Part I: \texttt{GPUsim} (Ch.\ 5)}\\
+        \else
+          $\triangleright$\enspace Part I: \texttt{GPUsim} (Ch.\ 5)\\
+        \fi
+        \ifnum\pdfstrcmp{\detokenize{#1}}{\detokenize{PART II $\cdot$ TAB-RD (THESIS CH.\ 3)}}=0
+          \textcolor{micsorange}{$\blacktriangleright$}\enspace\textbf{\color{white}Part II: \texttt{Tab-RD} (Ch.\ 3)}\\
+        \else
+          $\triangleright$\enspace Part II: \texttt{Tab-RD} (Ch.\ 3)\\
+        \fi
+        \ifnum\pdfstrcmp{\detokenize{#1}}{\detokenize{PART III $\cdot$ VITABETA (THESIS CH.\ 4)}}=0
+          \textcolor{micsorange}{$\blacktriangleright$}\enspace\textbf{\color{white}Part III: \texttt{VitaBeta} (Ch.\ 4)}%
+        \else
+          $\triangleright$\enspace Part III: \texttt{VitaBeta} (Ch.\ 4)%
+        \fi
+      };
+
+      \node[anchor=north west, inner sep=0pt] at ([xshift=61.0mm,yshift=-6.8mm]current page.north west) {%
+        \includegraphics[width=92.5mm]{\ThreeLogoStrip}%
+      };
+
+      \node[
+        anchor=north west,
+        inner sep=0pt,
+        text=hkustnavy,
+        font=\sffamily\bfseries\fontsize{16.4pt}{20.2pt}\selectfont,
+        text width=92.5mm,
+        align=left,
+        execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}
+      ] (sec_title) at ([xshift=61.0mm,yshift=-26.5mm]current page.north west) {#2};
+
+      \fill[micsorange, rounded corners=0.8pt]
+        ([yshift=-4.8mm]sec_title.south west) rectangle ([xshift=28.0mm,yshift=-3.3mm]sec_title.south west);
+
+      \node[
+        anchor=north west,
+        inner sep=0pt,
+        text width=92.5mm,
+        font=\sffamily\fontsize{9.6pt}{13.6pt}\selectfont,
+        text=micsgray,
+        align=left,
+        execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}
+      ] at ([yshift=-8.2mm]sec_title.south west) {#3};
+
+      \node[
+        anchor=south east,
+        rounded corners=1.4pt,
+        fill=hkustnavy,
+        draw=none,
+        text=white,
+        inner xsep=4.5pt,
+        inner ysep=1.4pt,
+        font=\sffamily\bfseries\fontsize{5.8pt}{6.8pt}\selectfont
+      ] at ([xshift=-6.5mm,yshift=5.5mm]current page.south east) {\insertframenumber\ / \inserttotalframenumber};
+    \end{tikzpicture}
+  \end{frame}%
+}
+\makeatother
+
+% V2 Formal-Slide Figure Macro: title bar + ONE full-height figure, nothing below it.
+% The figure box (158.4mm x 78.4mm) is anchored 0.5mm under the 7.2mm header rule,
+% so its bottom edge sits 3.9mm above the page edge, clear of the corner X / Y pill.
+\newsavebox{\FigPageBox}
+\newcommand{\FigPagePlace}[1]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[inner sep=0pt,anchor=north] at ([yshift=-7.7mm]current page.north) {#1};
+  \end{tikzpicture}%
+}
+\newcommand{\FigPage}[1]{%
+  \FigPagePlace{\includegraphics[width=158.4mm,height=78.4mm,keepaspectratio]{#1}}%
+}
+\newcommand{\FigPageBoxPlace}{%
+  \FigPagePlace{\usebox{\FigPageBox}}%
+}
+
+% Header-only appendix jump pill (lives inside the top-right section tag; never at the bottom)
+\newcommand{\AppJumpBtn}[2]{%
+  \hyperlink{#1}{%
+    \tikz[baseline=(j.base)]\node[
+      rounded corners=1.1pt,
+      fill=hkustsoftblue,
+      draw=hkustnavy!45,
+      line width=0.30pt,
+      text=hkustnavy,
+      inner xsep=\ifisinbackup 1.45pt\else 1.65pt\fi,
+      inner ysep=0.42pt,
+      font=\sffamily\bfseries\ifisinbackup\fontsize{4.50pt}{5.1pt}\else\fontsize{4.70pt}{5.3pt}\fi\selectfont
+    ] (j) {#2 $\hookrightarrow$};%
+  }%
+}
+
+% Legacy helper retained for Appendix S-02
+\providecommand{\TabRDOpenFullFig}[1]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[inner sep=0pt,anchor=center] at ([yshift=42.80mm]current page.south) {%
+      \includegraphics[width=158.8mm,height=75.2mm,keepaspectratio]{#1}%
+    };
+  \end{tikzpicture}%
+}
+
+\newcommand{\PubStatusBadge}[2][hkustnavy]{%
+  \tikz[baseline=(b.base)] \node[
+    rounded corners=1.2pt,
+    fill=#1!12,
+    draw=#1!65,
+    line width=0.35pt,
+    text=#1!95!black,
+    inner xsep=1.9pt,
+    inner ysep=0.60pt,
+    font=\sffamily\bfseries\fontsize{5.20pt}{6.0pt}\selectfont
+  ] (b) {#2};%
+}
+\newcommand{\PubItem}[3][hkustnavy]{%
+  \par\hangindent=4.0mm\hangafter=1\noindent%
+  \makebox[4.0mm][l]{\textbf{\color{#1}#2.}}#3\par%
+}
+\newcommand{\RefSubGroup}[2][hkustnavy]{%
+  \par\noindent%
+  \tikz[baseline=(g.base)] \node[
+    anchor=west,
+    rounded corners=1.0pt,
+    fill=#1!8,
+    draw=#1!35,
+    line width=0.32pt,
+    inner xsep=3.2pt,
+    inner ysep=1.15pt,
+    text width=72.4mm,
+    font=\sffamily\bfseries\fontsize{5.35pt}{6.1pt}\selectfont,
+    text=#1!95!black
+  ] (g) {#2};\par\vspace{1.2pt}%
+}
+\newcommand{\RefItemL}[2]{%
+  \par\hangindent=4.4mm\hangafter=1\noindent%
+  \makebox[4.4mm][l]{\textbf{\color{hkustnavy}[#1]}}#2\par\vspace{1.1pt}%
+}
+\newcommand{\RefItemR}[2]{%
+  \par\hangindent=4.8mm\hangafter=1\noindent%
+  \makebox[4.8mm][l]{\textbf{\color{micsteal!90!black}[#1]}}#2\par\vspace{1.1pt}%
+}
+
+\title[Locality-Driven Architectural Simulation]{Locality-Driven Workload Synthesis and Trace Acceleration for Accurate and Fast Architectural Simulation}
+\author[Chengao SHI]{Chengao SHI}
+\institute[HKUST \& HKUST(GZ)]{Department of Electronic and Computer Engineering, HKUST\quad$\cdot$\quad Microelectronics Thrust, HKUST(GZ)}
+\date[October 2026]{October 2026}
+
+\begin{document}
+
+% Section 1: Opening & Unified Locality Primer (Pages 1..6, Slides 0..5)
+\input{00_opening}
+
+% Section 2: Part I · Chapter 5 — GPUsim (Pages 7..54, Slides 6..53)
+\input{01_gpusim}
+
+% Section 3: Part II · Chapter 3 — Tab-RD (Pages 55..85, Slides 54..84)
+\input{02_tabrd}
+
+% Section 4: Part III · Chapter 4 — VitaBeta (Pages 86..117, Slides 85..116)
+\input{03_vitabeta}
+
+\ifdefined\StageOneOnly\else
+  % Section 5: Synthesis, Publications & References (Pages 118..120, Slides 117..119)
+  \input{04_synthesis_closing}
+
+  % Structured Appendix: Appendix 0 + Cover + 5-Page Master Index + S-01..S-04 + A-01..A-49 + M-01..M-100 (Pages 101..262)
+  % Uses \appendix so formal pages 1..100 keep denominator 99 intact.
+  \input{appendix_qa_slides}
+\fi
+
+\end{document}

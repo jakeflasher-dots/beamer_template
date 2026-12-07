@@ -1,0 +1,270 @@
+% V6.7 streamlined formal deck: 01_gpusim.tex (PDF Pages 7..45)
+
+% PDF Page 7 (Slide 6 / 99): section cover
+\SectionCoverSlide{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}{Next-Event GPU Simulation \& Sectored Cache Locality}{{\bfseries\color{hkustnavy}\texttt{GPUsim}\enspace$\cdot$\enspace Fast Pre-RTL GPU \& Cache Simulation}\\[3.2pt]{\fontsize{8.3pt}{11.5pt}\selectfont\color{micsmuted}Thesis Chapter 5\enspace$\cdot$\enspace Submitted to ACM/IEEE ISCA}}{main:p7}
+
+% PDF Page 8 (Slide 7 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:M34}{M-34}}
+\begin{frame}{GPU Primer (1/3): Threads, Warps \& SMs}
+  \hypertarget{main:p8}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_gpu_arch_step1.pdf}
+\end{frame}
+
+% PDF Page 9 (Slide 8 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:M03}{M-03}\hspace{0.6pt}\AppJumpBtn{app:M35}{M-35}}
+\begin{frame}{GPU Primer (2/3): Inside One SM}
+  \hypertarget{main:p9}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_gpu_arch_step2.pdf}
+\end{frame}
+
+% PDF Page 10 (Slide 9 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{GPU Primer (3/3): Sectored L1, L2 \& DRAM}
+  \hypertarget{main:p10}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_gpu_arch_step3.pdf}
+\end{frame}
+
+% PDF Page 11 (Slide 10 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{GPU vs.\ CPU Core (1/2): In-Order vs.\ Out-of-Order}
+  \hypertarget{main:p11}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_gpu_vs_cpu_step1.pdf}
+\end{frame}
+
+% PDF Page 12 (Slide 11 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:M02}{M-02}\hspace{0.6pt}\AppJumpBtn{app:M72}{M-72}}
+\begin{frame}{GPU vs.\ CPU Core (2/2): Why GPU Warps Cannot Be Skipped}
+  \hypertarget{main:p12}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_gpu_vs_cpu_step2.pdf}
+\end{frame}
+
+% PDF Page 13 (Slide 12 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{Two Hardware Insights (1/2): Warps Stall Together}
+  \hypertarget{main:p13}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_insights_step1.pdf}
+\end{frame}
+
+% PDF Page 14 (Slide 13 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:M04}{M-04}\hspace{0.6pt}\AppJumpBtn{app:M74}{M-74}}
+\begin{frame}{Two Hardware Insights (2/2): Sectored Cache Lines}
+  \hypertarget{main:p14}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_insights_step2.pdf}
+\end{frame}
+
+% PDF Page 15 (Slide 14 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{Warp Coalescing (1/3): A[tid]}
+  \hypertarget{main:p15}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_gpu_coalescing_step1.pdf}
+\end{frame}
+
+% PDF Page 16 (Slide 15 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{Warp Coalescing (2/3): A[tid+8]}
+  \hypertarget{main:p16}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_gpu_coalescing_step2.pdf}
+\end{frame}
+
+% PDF Page 17 (Slide 16 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:M38}{M-38}\hspace{0.6pt}\AppJumpBtn{app:M39}{M-39}\hspace{0.6pt}\AppJumpBtn{app:M58}{M-58}\hspace{0.6pt}\AppJumpBtn{app:M97}{M-97}}
+\begin{frame}{Warp Coalescing (3/3): A[tid*32]}
+  \hypertarget{main:p17}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_gpu_coalescing_step3.pdf}
+\end{frame}
+
+% PDF Page 18 (Slide 17 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:M41}{M-41}}
+\begin{frame}{Locality Primer: Why Exact Search Trees Are Slow}
+  \hypertarget{main:p18}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_hotl_mattson_full.pdf}
+\end{frame}
+
+% PDF Page 19 (Slide 18 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{HOTL (1/2): $\mathcal{O}(1)$ Stopwatch Time to Window Footprint}
+  \hypertarget{main:p19}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_hotl_convertible_step1.pdf}
+\end{frame}
+
+% PDF Page 20 (Slide 19 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:M42}{M-42}}
+\begin{frame}{HOTL (2/2): Convertible Triangle \& Footprint Slope = Miss Ratio}
+  \hypertarget{main:p20}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_hotl_convertible_step2.pdf}
+\end{frame}
+
+% PDF Page 21 (Slide 20 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:A23}{A-23}\hspace{0.6pt}\AppJumpBtn{app:M05}{M-05}\hspace{0.6pt}\AppJumpBtn{app:M36}{M-36}\hspace{0.6pt}\AppJumpBtn{app:M75}{M-75}}
+\begin{frame}{Speed vs.\ Error of Existing GPU Simulators}
+  \hypertarget{main:p21}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v5_gpu_pareto_standalone.pdf}
+\end{frame}
+
+% PDF Page 22 (Slide 21 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{Per-Stage Latch Arrays vs.\ Next-Event Timestamps (1/3)}
+  \hypertarget{main:p22}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_ch5_07_step1.pdf}
+\end{frame}
+
+% PDF Page 23 (Slide 22 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{Per-Stage Latch Arrays vs.\ Next-Event Timestamps (2/3)}
+  \hypertarget{main:p23}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_ch5_07_step2.pdf}
+\end{frame}
+
+% PDF Page 24 (Slide 23 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:M06}{M-06}\hspace{0.6pt}\AppJumpBtn{app:M55}{M-55}}
+\begin{frame}{Per-Stage Latch Arrays vs.\ Next-Event Timestamps (3/3)}
+  \hypertarget{main:p24}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_ch5_07_step3.pdf}
+\end{frame}
+
+% PDF Page 25 (Slide 24 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{Next-Event Engine (1/2): Control Bits \& Readiness}
+  \hypertarget{main:p25}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_ne_step1.pdf}
+\end{frame}
+
+% PDF Page 26 (Slide 25 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:A18}{A-18}\hspace{0.6pt}\AppJumpBtn{app:M37}{M-37}\hspace{0.6pt}\AppJumpBtn{app:M79}{M-79}}
+\begin{frame}{Next-Event Engine (2/2): Six Readiness Scopes}
+  \hypertarget{main:p26}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_ne_step2.pdf}
+\end{frame}
+
+% PDF Page 27 (Slide 26 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{Cross-SM L2 Lookahead (1/3)}
+  \hypertarget{main:p27}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_lookahead_step1.pdf}
+\end{frame}
+
+% PDF Page 28 (Slide 27 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:A48}{A-48}}
+\begin{frame}{Cross-SM L2 Lookahead (2/3)}
+  \hypertarget{main:p28}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_lookahead_step2.pdf}
+\end{frame}
+
+% PDF Page 29 (Slide 28 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:A20}{A-20}\hspace{0.6pt}\AppJumpBtn{app:M07}{M-07}\hspace{0.6pt}\AppJumpBtn{app:M56}{M-56}\hspace{0.6pt}\AppJumpBtn{app:M80}{M-80}}
+\begin{frame}{Cross-SM L2 Lookahead (3/3)}
+  \hypertarget{main:p29}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_lookahead_step3.pdf}
+\end{frame}
+
+% PDF Page 30 (Slide 29 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:M57}{M-57}}
+\begin{frame}{Worked Example: 514-Cycle Tensor Core Tile}
+  \hypertarget{main:p30}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_tile514_full.pdf}
+\end{frame}
+
+% PDF Page 31 (Slide 30 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:A49}{A-49}\hspace{0.6pt}\AppJumpBtn{app:M10}{M-10}}
+\begin{frame}{L1 Modeling (1/2): Per-Sector Miss Tracking}
+  \hypertarget{main:p31}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_gpu_l1_mshr_step1.pdf}
+\end{frame}
+
+% PDF Page 32 (Slide 31 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:M10}{M-10}}
+\begin{frame}{L1 Modeling (2/2): Streaming Loads \& Store Residency}
+  \hypertarget{main:p32}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_gpu_l1_mshr_step2.pdf}
+\end{frame}
+
+% PDF Page 33 (Slide 32 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{L2 Modeling (1/2): Write-Validate vs.\ Read-for-Ownership}
+  \hypertarget{main:p33}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_gpu_l2_async_step1.pdf}
+\end{frame}
+
+% PDF Page 34 (Slide 33 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:A19}{A-19}\hspace{0.6pt}\AppJumpBtn{app:M08}{M-08}\hspace{0.6pt}\AppJumpBtn{app:M09}{M-09}}
+\begin{frame}{L2 Modeling (2/2): Register Spills \& TMA Copies}
+  \hypertarget{main:p34}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_gpu_l2_async_step2.pdf}
+\end{frame}
+
+% PDF Page 35 (Slide 34 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:M40}{M-40}}
+\begin{frame}{Sizing GPU Caches: The Speed--Accuracy Dilemma}
+  \hypertarget{main:p35}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_hotl_bridge.pdf}
+\end{frame}
+
+% PDF Page 36 (Slide 35 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{Sectored HRD (1/3): GPU Line as Two-Level HRD}
+  \hypertarget{main:p36}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_hotl_sectored_step1.pdf}
+\end{frame}
+
+% PDF Page 37 (Slide 36 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{Sectored HRD (2/3): Coupled Sibling Refresh \& Max-Gap Law}
+  \hypertarget{main:p37}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_hotl_sectored_step2.pdf}
+\end{frame}
+
+% PDF Page 38 (Slide 37 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:M43}{M-43}}
+\begin{frame}{Sectored HRD (3/3): Intra-Warp Lane Order Bound}
+  \hypertarget{main:p38}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_hotl_sectored_step3.pdf}
+\end{frame}
+
+% PDF Page 39 (Slide 38 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{Coupled HRD--HOTL (1/3): Line-Volume Clock}
+  \hypertarget{main:p39}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_hotl_volclock_step1.pdf}
+\end{frame}
+
+% PDF Page 40 (Slide 39 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)}
+\begin{frame}{Coupled HRD--HOTL (2/3): Five Integers Per Line}
+  \hypertarget{main:p40}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_hotl_volclock_step2.pdf}
+\end{frame}
+
+% PDF Page 41 (Slide 40 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:M44}{M-44}\hspace{0.6pt}\AppJumpBtn{app:M11}{M-11}\hspace{0.6pt}\AppJumpBtn{app:M45}{M-45}\hspace{0.6pt}\AppJumpBtn{app:M100}{M-100}}
+\begin{frame}{Coupled HRD--HOTL (3/3): From State to Miss-Ratio Curve}
+  \hypertarget{main:p41}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_hotl_volclock_step3.pdf}
+\end{frame}
+
+% PDF Page 42 (Slide 41 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:A21}{A-21}\hspace{0.6pt}\AppJumpBtn{app:M77}{M-77}}
+\begin{frame}{Finding the L1 Knee on Ampere \& Blackwell}
+  \hypertarget{main:p42}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_mrc_knee.pdf}
+\end{frame}
+
+% PDF Page 43 (Slide 42 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:A11}{A-11}\hspace{0.6pt}\AppJumpBtn{app:A15}{A-15}}
+\begin{frame}{Evaluation (1/3): Calibration \& 625 Workloads}
+  \hypertarget{main:p43}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_eval1_setup.pdf}
+\end{frame}
+
+% PDF Page 44 (Slide 43 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:A12}{A-12}\hspace{0.6pt}\AppJumpBtn{app:A16}{A-16}}
+\begin{frame}{Evaluation (2/3): 21.3$\times$ Speedup by Skipping Stalls}
+  \hypertarget{main:p44}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_eval2_speedup.pdf}
+\end{frame}
+
+% PDF Page 45 (Slide 44 / 99)
+\SetSectionTag{PART I $\cdot$ GPUSIM (THESIS CH.\ 5)\enspace\AppJumpBtn{app:A08}{A-08}\hspace{0.6pt}\AppJumpBtn{app:A13}{A-13}\hspace{0.6pt}\AppJumpBtn{app:A14}{A-14}\hspace{0.6pt}\AppJumpBtn{app:A22}{A-22}\hspace{0.6pt}\AppJumpBtn{app:M12}{M-12--15}\hspace{0.6pt}\AppJumpBtn{app:M78}{M-78}}
+\begin{frame}{Evaluation (3/3): Hardware Counters \& MRC Accuracy}
+  \hypertarget{main:p45}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_gpu_eval3_counters.pdf}
+\end{frame}

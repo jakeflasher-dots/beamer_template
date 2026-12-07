@@ -1,0 +1,1205 @@
+[
+  {
+    "pdf_page": 1,
+    "frame_number": 0,
+    "section": "Opening",
+    "title": "Locality-Driven Workload Synthesis and Trace Acceleration for Accurate and Fast Architectural Simulation",
+    "figure_stem": "title_cover",
+    "figure_path": null,
+    "appendix_jumps": [],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 2,
+    "frame_number": 1,
+    "section": "Opening",
+    "title": "Why Are Architecture Simulators So Slow?",
+    "figure_stem": "v2_ov_speed_wall_full",
+    "figure_path": "figures/v2_pdf/v2_ov_speed_wall_full.pdf",
+    "appendix_jumps": [
+      "app:M64",
+      "app:M65"
+    ],
+    "words_target": 65
+  },
+  {
+    "pdf_page": 3,
+    "frame_number": 2,
+    "section": "Opening",
+    "title": "Three Simulation Bottlenecks Across GPUs, Memory & CPUs",
+    "figure_stem": "v2_ov_bottlenecks_full",
+    "figure_path": "figures/v2_pdf/v2_ov_bottlenecks_full.pdf",
+    "appendix_jumps": [
+      "app:A03",
+      "app:M01",
+      "app:M67",
+      "app:M68",
+      "app:M69",
+      "app:M70"
+    ],
+    "words_target": 40
+  },
+  {
+    "pdf_page": 4,
+    "frame_number": 3,
+    "section": "Opening",
+    "title": "Chip Design Pipeline: Pre-RTL Exploration Before Writing Circuit Verilog",
+    "figure_stem": "v5_ov_pre_rtl_scope",
+    "figure_path": "figures/v2_pdf/v5_ov_pre_rtl_scope.pdf",
+    "appendix_jumps": [
+      "app:M73"
+    ],
+    "words_target": 55
+  },
+  {
+    "pdf_page": 5,
+    "frame_number": 4,
+    "section": "Opening",
+    "title": "Primer (1/2): Memory Hierarchy & Cache Lines",
+    "figure_stem": "v2_ov_cache_line_step1",
+    "figure_path": "figures/v2_pdf/v2_ov_cache_line_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 150
+  },
+  {
+    "pdf_page": 6,
+    "frame_number": 5,
+    "section": "Opening",
+    "title": "Primer (2/2): Reuse Distance & Miss-Ratio Curves",
+    "figure_stem": "v2_ov_cache_line_step2",
+    "figure_path": "figures/v2_pdf/v2_ov_cache_line_step2.pdf",
+    "appendix_jumps": [
+      "app:M66"
+    ],
+    "words_target": 150
+  },
+  {
+    "pdf_page": 7,
+    "frame_number": 6,
+    "section": "Part I",
+    "title": "Part I · GPUsim (Thesis Ch. 5)",
+    "figure_stem": "section_cover",
+    "figure_path": null,
+    "appendix_jumps": [],
+    "words_target": 30
+  },
+  {
+    "pdf_page": 8,
+    "frame_number": 7,
+    "section": "Part I",
+    "title": "GPU Primer (1/3): Threads, Warps & SMs",
+    "figure_stem": "v2_gpu_arch_step1",
+    "figure_path": "figures/v2_pdf/v2_gpu_arch_step1.pdf",
+    "appendix_jumps": [
+      "app:M34"
+    ],
+    "words_target": 90
+  },
+  {
+    "pdf_page": 9,
+    "frame_number": 8,
+    "section": "Part I",
+    "title": "GPU Primer (2/3): Inside One SM",
+    "figure_stem": "v2_gpu_arch_step2",
+    "figure_path": "figures/v2_pdf/v2_gpu_arch_step2.pdf",
+    "appendix_jumps": [
+      "app:M03",
+      "app:M35"
+    ],
+    "words_target": 90
+  },
+  {
+    "pdf_page": 10,
+    "frame_number": 9,
+    "section": "Part I",
+    "title": "GPU Primer (3/3): Sectored L1, L2 & DRAM",
+    "figure_stem": "v2_gpu_arch_step3",
+    "figure_path": "figures/v2_pdf/v2_gpu_arch_step3.pdf",
+    "appendix_jumps": [],
+    "words_target": 90
+  },
+  {
+    "pdf_page": 11,
+    "frame_number": 10,
+    "section": "Part I",
+    "title": "GPU vs. CPU Core (1/2): In-Order vs. Out-of-Order",
+    "figure_stem": "v2_gpu_vs_cpu_step1",
+    "figure_path": "figures/v2_pdf/v2_gpu_vs_cpu_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 70
+  },
+  {
+    "pdf_page": 12,
+    "frame_number": 11,
+    "section": "Part I",
+    "title": "GPU vs. CPU Core (2/2): Why GPU Warps Cannot Be Skipped",
+    "figure_stem": "v2_gpu_vs_cpu_step2",
+    "figure_path": "figures/v2_pdf/v2_gpu_vs_cpu_step2.pdf",
+    "appendix_jumps": [
+      "app:M02",
+      "app:M72"
+    ],
+    "words_target": 70
+  },
+  {
+    "pdf_page": 13,
+    "frame_number": 12,
+    "section": "Part I",
+    "title": "Two Hardware Insights (1/2): Warps Stall Together",
+    "figure_stem": "v4_gpu_insights_step1",
+    "figure_path": "figures/v2_pdf/v4_gpu_insights_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 14,
+    "frame_number": 13,
+    "section": "Part I",
+    "title": "Two Hardware Insights (2/2): Sectored Cache Lines",
+    "figure_stem": "v4_gpu_insights_step2",
+    "figure_path": "figures/v2_pdf/v4_gpu_insights_step2.pdf",
+    "appendix_jumps": [
+      "app:M04",
+      "app:M74"
+    ],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 15,
+    "frame_number": 14,
+    "section": "Part I",
+    "title": "Warp Coalescing (1/3): A[tid]",
+    "figure_stem": "v2_gpu_coalescing_step1",
+    "figure_path": "figures/v2_pdf/v2_gpu_coalescing_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 70
+  },
+  {
+    "pdf_page": 16,
+    "frame_number": 15,
+    "section": "Part I",
+    "title": "Warp Coalescing (2/3): A[tid+8]",
+    "figure_stem": "v2_gpu_coalescing_step2",
+    "figure_path": "figures/v2_pdf/v2_gpu_coalescing_step2.pdf",
+    "appendix_jumps": [],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 17,
+    "frame_number": 16,
+    "section": "Part I",
+    "title": "Warp Coalescing (3/3): A[tid*32]",
+    "figure_stem": "v2_gpu_coalescing_step3",
+    "figure_path": "figures/v2_pdf/v2_gpu_coalescing_step3.pdf",
+    "appendix_jumps": [
+      "app:M38",
+      "app:M39",
+      "app:M58",
+      "app:M97"
+    ],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 18,
+    "frame_number": 17,
+    "section": "Part I",
+    "title": "Locality Primer: Why Exact Search Trees Are Slow",
+    "figure_stem": "v2_hotl_mattson_step3",
+    "figure_path": "figures/v2_pdf/v2_hotl_mattson_step3.pdf",
+    "appendix_jumps": [
+      "app:M41"
+    ],
+    "words_target": 50,
+    "figure": "figures/v2_pdf/v2_hotl_mattson_full.pdf"
+  },
+  {
+    "pdf_page": 19,
+    "frame_number": 18,
+    "section": "Part I",
+    "title": "HOTL (1/2): O(1) Stopwatch Time to Window Footprint",
+    "figure_stem": "v2_hotl_convertible_step1",
+    "figure_path": "figures/v2_pdf/v2_hotl_convertible_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 20,
+    "frame_number": 19,
+    "section": "Part I",
+    "title": "HOTL (2/2): Convertible Triangle & Footprint Slope = Miss Ratio",
+    "figure_stem": "v2_hotl_convertible_step2",
+    "figure_path": "figures/v2_pdf/v2_hotl_convertible_step2.pdf",
+    "appendix_jumps": [
+      "app:M42"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 21,
+    "frame_number": 20,
+    "section": "Part I",
+    "title": "Speed vs. Error of Existing GPU Simulators",
+    "figure_stem": "v5_gpu_pareto_standalone",
+    "figure_path": "figures/v2_pdf/v5_gpu_pareto_standalone.pdf",
+    "appendix_jumps": [
+      "app:A23",
+      "app:M05",
+      "app:M36",
+      "app:M75"
+    ],
+    "words_target": 65
+  },
+  {
+    "pdf_page": 22,
+    "frame_number": 21,
+    "section": "Part I",
+    "title": "Per-Stage Latch Arrays vs. Next-Event Timestamps (1/3)",
+    "figure_stem": "v4_gpu_ch5_07_step1",
+    "figure_path": "figures/v2_pdf/v4_gpu_ch5_07_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 70
+  },
+  {
+    "pdf_page": 23,
+    "frame_number": 22,
+    "section": "Part I",
+    "title": "Per-Stage Latch Arrays vs. Next-Event Timestamps (2/3)",
+    "figure_stem": "v4_gpu_ch5_07_step2",
+    "figure_path": "figures/v2_pdf/v4_gpu_ch5_07_step2.pdf",
+    "appendix_jumps": [],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 24,
+    "frame_number": 23,
+    "section": "Part I",
+    "title": "Per-Stage Latch Arrays vs. Next-Event Timestamps (3/3)",
+    "figure_stem": "v4_gpu_ch5_07_step3",
+    "figure_path": "figures/v2_pdf/v4_gpu_ch5_07_step3.pdf",
+    "appendix_jumps": [
+      "app:M06",
+      "app:M55"
+    ],
+    "words_target": 70
+  },
+  {
+    "pdf_page": 25,
+    "frame_number": 24,
+    "section": "Part I",
+    "title": "Next-Event Engine (1/2): Control Bits & Readiness",
+    "figure_stem": "v4_gpu_ne_step1",
+    "figure_path": "figures/v2_pdf/v4_gpu_ne_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 70
+  },
+  {
+    "pdf_page": 26,
+    "frame_number": 25,
+    "section": "Part I",
+    "title": "Next-Event Engine (2/2): Six Readiness Scopes",
+    "figure_stem": "v4_gpu_ne_step2",
+    "figure_path": "figures/v2_pdf/v4_gpu_ne_step2.pdf",
+    "appendix_jumps": [
+      "app:A18",
+      "app:M37",
+      "app:M79"
+    ],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 27,
+    "frame_number": 26,
+    "section": "Part I",
+    "title": "Cross-SM L2 Lookahead (1/3)",
+    "figure_stem": "v4_gpu_lookahead_step1",
+    "figure_path": "figures/v2_pdf/v4_gpu_lookahead_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 28,
+    "frame_number": 27,
+    "section": "Part I",
+    "title": "Cross-SM L2 Lookahead (2/3)",
+    "figure_stem": "v4_gpu_lookahead_step2",
+    "figure_path": "figures/v2_pdf/v4_gpu_lookahead_step2.pdf",
+    "appendix_jumps": [
+      "app:A48"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 29,
+    "frame_number": 28,
+    "section": "Part I",
+    "title": "Cross-SM L2 Lookahead (3/3)",
+    "figure_stem": "v4_gpu_lookahead_step3",
+    "figure_path": "figures/v2_pdf/v4_gpu_lookahead_step3.pdf",
+    "appendix_jumps": [
+      "app:A20",
+      "app:M07",
+      "app:M56",
+      "app:M80"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 30,
+    "frame_number": 29,
+    "section": "Part I",
+    "title": "Worked Example: 514-Cycle Tensor Core Tile",
+    "figure_stem": "v4_gpu_tile514_full",
+    "figure_path": "figures/v2_pdf/v4_gpu_tile514_full.pdf",
+    "appendix_jumps": [
+      "app:M57"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 31,
+    "frame_number": 30,
+    "section": "Part I",
+    "title": "L1 Modeling (1/2): Per-Sector Miss Tracking",
+    "figure_stem": "v2_gpu_l1_mshr_step1",
+    "figure_path": "figures/v2_pdf/v2_gpu_l1_mshr_step1.pdf",
+    "appendix_jumps": [
+      "app:A49",
+      "app:M10"
+    ],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 32,
+    "frame_number": 31,
+    "section": "Part I",
+    "title": "L1 Modeling (2/2): Streaming Loads & Store Residency",
+    "figure_stem": "v2_gpu_l1_mshr_step2",
+    "figure_path": "figures/v2_pdf/v2_gpu_l1_mshr_step2.pdf",
+    "appendix_jumps": [
+      "app:M10"
+    ],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 33,
+    "frame_number": 32,
+    "section": "Part I",
+    "title": "L2 Modeling (1/2): Write-Validate vs. Read-for-Ownership",
+    "figure_stem": "v2_gpu_l2_async_step1",
+    "figure_path": "figures/v2_pdf/v2_gpu_l2_async_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 34,
+    "frame_number": 33,
+    "section": "Part I",
+    "title": "L2 Modeling (2/2): Register Spills & TMA Copies",
+    "figure_stem": "v2_gpu_l2_async_step2",
+    "figure_path": "figures/v2_pdf/v2_gpu_l2_async_step2.pdf",
+    "appendix_jumps": [
+      "app:A19",
+      "app:M08",
+      "app:M09"
+    ],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 35,
+    "frame_number": 34,
+    "section": "Part I",
+    "title": "Sizing GPU Caches: The Speed–Accuracy Dilemma",
+    "figure_stem": "v2_hotl_bridge",
+    "figure_path": "figures/v2_pdf/v2_hotl_bridge.pdf",
+    "appendix_jumps": [
+      "app:M40"
+    ],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 36,
+    "frame_number": 35,
+    "section": "Part I",
+    "title": "Sectored HRD (1/3): GPU Line as Two-Level HRD",
+    "figure_stem": "v2_hotl_sectored_step1",
+    "figure_path": "figures/v2_pdf/v2_hotl_sectored_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 37,
+    "frame_number": 36,
+    "section": "Part I",
+    "title": "Sectored HRD (2/3): Coupled Sibling Refresh & Max-Gap Law",
+    "figure_stem": "v2_hotl_sectored_step2",
+    "figure_path": "figures/v2_pdf/v2_hotl_sectored_step2.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 38,
+    "frame_number": 37,
+    "section": "Part I",
+    "title": "Sectored HRD (3/3): Intra-Warp Lane Order Bound",
+    "figure_stem": "v2_hotl_sectored_step3",
+    "figure_path": "figures/v2_pdf/v2_hotl_sectored_step3.pdf",
+    "appendix_jumps": [
+      "app:M43"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 39,
+    "frame_number": 38,
+    "section": "Part I",
+    "title": "Coupled HRD–HOTL (1/3): Line-Volume Clock",
+    "figure_stem": "v2_hotl_volclock_step1",
+    "figure_path": "figures/v2_pdf/v2_hotl_volclock_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 40,
+    "frame_number": 39,
+    "section": "Part I",
+    "title": "Coupled HRD–HOTL (2/3): Five Integers Per Line",
+    "figure_stem": "v2_hotl_volclock_step2",
+    "figure_path": "figures/v2_pdf/v2_hotl_volclock_step2.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 41,
+    "frame_number": 40,
+    "section": "Part I",
+    "title": "Coupled HRD–HOTL (3/3): From State to Miss-Ratio Curve",
+    "figure_stem": "v2_hotl_volclock_step3",
+    "figure_path": "figures/v2_pdf/v2_hotl_volclock_step3.pdf",
+    "appendix_jumps": [
+      "app:M44",
+      "app:M11",
+      "app:M45",
+      "app:M100"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 42,
+    "frame_number": 41,
+    "section": "Part I",
+    "title": "Finding the L1 Knee on Ampere & Blackwell",
+    "figure_stem": "v4_gpu_mrc_knee",
+    "figure_path": "figures/v2_pdf/v4_gpu_mrc_knee.pdf",
+    "appendix_jumps": [
+      "app:A21",
+      "app:M77"
+    ],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 43,
+    "frame_number": 42,
+    "section": "Part I eval",
+    "title": "Evaluation (1/3): Calibration & 625 Workloads",
+    "figure_stem": "v4_gpu_eval1_setup",
+    "figure_path": "figures/v2_pdf/v4_gpu_eval1_setup.pdf",
+    "appendix_jumps": [
+      "app:A11",
+      "app:A15"
+    ],
+    "words_target": 70
+  },
+  {
+    "pdf_page": 44,
+    "frame_number": 43,
+    "section": "Part I eval",
+    "title": "Evaluation (2/3): 21.3× Speedup by Skipping Stalls",
+    "figure_stem": "v4_gpu_eval2_speedup",
+    "figure_path": "figures/v2_pdf/v4_gpu_eval2_speedup.pdf",
+    "appendix_jumps": [
+      "app:A12",
+      "app:A16"
+    ],
+    "words_target": 80
+  },
+  {
+    "pdf_page": 45,
+    "frame_number": 44,
+    "section": "Part I eval",
+    "title": "Evaluation (3/3): Hardware Counters & MRC Accuracy",
+    "figure_stem": "v4_gpu_eval3_counters",
+    "figure_path": "figures/v2_pdf/v4_gpu_eval3_counters.pdf",
+    "appendix_jumps": [
+      "app:A08",
+      "app:A13",
+      "app:A14",
+      "app:A22",
+      "app:M12",
+      "app:M78"
+    ],
+    "words_target": 80
+  },
+  {
+    "pdf_page": 46,
+    "frame_number": 45,
+    "section": "Part II",
+    "title": "Part II · Tab-RD (Thesis Ch. 3)",
+    "figure_stem": "section_cover",
+    "figure_path": null,
+    "appendix_jumps": [],
+    "words_target": 30
+  },
+  {
+    "pdf_page": 47,
+    "frame_number": 46,
+    "section": "Part II",
+    "title": "The Simulated Memory System (1/2): Compact 10× Trace Synthesis",
+    "figure_stem": "v5_tabrd_mem_system_step1",
+    "figure_path": "figures/v2_pdf/v5_tabrd_mem_system_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 55
+  },
+  {
+    "pdf_page": 48,
+    "frame_number": 47,
+    "section": "Part II",
+    "title": "The Simulated Memory System (2/2): Unmodified gem5 Hierarchy",
+    "figure_stem": "v5_tabrd_mem_system_step2",
+    "figure_path": "figures/v2_pdf/v5_tabrd_mem_system_step2.pdf",
+    "appendix_jumps": [
+      "app:M81",
+      "app:M86"
+    ],
+    "words_target": 55
+  },
+  {
+    "pdf_page": 49,
+    "frame_number": 48,
+    "section": "Part II",
+    "title": "Five Coupled Trace Fields (1/2)",
+    "figure_stem": "v4_tabrd_stat_step1",
+    "figure_path": "figures/v2_pdf/v4_tabrd_stat_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 50,
+    "frame_number": 49,
+    "section": "Part II",
+    "title": "Prior Statistical Synthesis Breaks the Coupling (2/2)",
+    "figure_stem": "v4_tabrd_stat_step2",
+    "figure_path": "figures/v2_pdf/v4_tabrd_stat_step2.pdf",
+    "appendix_jumps": [
+      "app:M87"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 51,
+    "frame_number": 50,
+    "section": "Part II",
+    "title": "A Trace as a Table (1/2)",
+    "figure_stem": "v4_tabrd_table_step1",
+    "figure_path": "figures/v2_pdf/v4_tabrd_table_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 52,
+    "frame_number": 51,
+    "section": "Part II",
+    "title": "GPT-2 Writes Rows Digit by Digit (2/2)",
+    "figure_stem": "v4_tabrd_table_step2",
+    "figure_path": "figures/v2_pdf/v4_tabrd_table_step2.pdf",
+    "appendix_jumps": [
+      "app:A32",
+      "app:M88"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 53,
+    "frame_number": 52,
+    "section": "Part II",
+    "title": "Timing Needs Request Spacing (1/2)",
+    "figure_stem": "v4_tabrd_timing_step1",
+    "figure_path": "figures/v2_pdf/v4_tabrd_timing_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 54,
+    "frame_number": 53,
+    "section": "Part II",
+    "title": "Hits Need 64B Block Reuse (2/2)",
+    "figure_stem": "v4_tabrd_timing_step2",
+    "figure_path": "figures/v2_pdf/v4_tabrd_timing_step2.pdf",
+    "appendix_jumps": [
+      "app:M89"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 55,
+    "frame_number": 54,
+    "section": "Part II",
+    "title": "Predicting Raw Instruction Counts (1/2)",
+    "figure_stem": "v4_tabrd_rawic_step1",
+    "figure_path": "figures/v2_pdf/v4_tabrd_rawic_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 56,
+    "frame_number": 55,
+    "section": "Part II",
+    "title": "Why That Drains the Queues (2/2)",
+    "figure_stem": "v4_tabrd_rawic_step2",
+    "figure_path": "figures/v2_pdf/v4_tabrd_rawic_step2.pdf",
+    "appendix_jumps": [
+      "app:M90"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 57,
+    "frame_number": 56,
+    "section": "Part II",
+    "title": "Predicting Raw Addresses (1/2): A False Miss",
+    "figure_stem": "v4_tabrd_rawaddr_step1",
+    "figure_path": "figures/v2_pdf/v4_tabrd_rawaddr_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 58,
+    "frame_number": 57,
+    "section": "Part II",
+    "title": "Predicting Raw Addresses (2/2): +149% L1 Error",
+    "figure_stem": "v4_tabrd_rawaddr_step2",
+    "figure_path": "figures/v2_pdf/v4_tabrd_rawaddr_step2.pdf",
+    "appendix_jumps": [
+      "app:M82"
+    ],
+    "words_target": 40
+  },
+  {
+    "pdf_page": 59,
+    "frame_number": 58,
+    "section": "Part II",
+    "title": "Root Cause 1 (1/2): Binary Blocks vs. Decimal Digits",
+    "figure_stem": "v4_tabrd_rc1_step1",
+    "figure_path": "figures/v2_pdf/v4_tabrd_rc1_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 60,
+    "frame_number": 59,
+    "section": "Part II",
+    "title": "Root Cause 1 (2/2): +100B = 64B + 36B",
+    "figure_stem": "v4_tabrd_rc1_step2",
+    "figure_path": "figures/v2_pdf/v4_tabrd_rc1_step2.pdf",
+    "appendix_jumps": [
+      "app:M83"
+    ],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 61,
+    "frame_number": 60,
+    "section": "Part II",
+    "title": "Root Cause 2 (1/2): Every Digit Costs the Same",
+    "figure_stem": "v4_tabrd_rc2_step1",
+    "figure_path": "figures/v2_pdf/v4_tabrd_rc2_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 62,
+    "frame_number": 61,
+    "section": "Part II",
+    "title": "Root Cause 2 (2/2): Hardware Misses Are a Step",
+    "figure_stem": "v4_tabrd_rc2_step2",
+    "figure_path": "figures/v2_pdf/v4_tabrd_rc2_step2.pdf",
+    "appendix_jumps": [
+      "app:M16"
+    ],
+    "words_target": 40
+  },
+  {
+    "pdf_page": 63,
+    "frame_number": 62,
+    "section": "Part II",
+    "title": "Reuse Distance Survives Relocation (1/2)",
+    "figure_stem": "v4_tabrd_reloc_step1",
+    "figure_path": "figures/v2_pdf/v4_tabrd_reloc_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 64,
+    "frame_number": 63,
+    "section": "Part II",
+    "title": "One Stack Answers Every Cache Size (2/2)",
+    "figure_stem": "v4_tabrd_reloc_step2",
+    "figure_path": "figures/v2_pdf/v4_tabrd_reloc_step2.pdf",
+    "appendix_jumps": [
+      "app:M91"
+    ],
+    "words_target": 40
+  },
+  {
+    "pdf_page": 65,
+    "frame_number": 64,
+    "section": "Part II",
+    "title": "Worked Stack (1/2): Warm Locality & MRU Promotion",
+    "figure_stem": "v4_tabrd_wstack_step2",
+    "figure_path": "figures/v2_pdf/v4_tabrd_wstack_step2.pdf",
+    "appendix_jumps": [],
+    "words_target": 40,
+    "figure": "figures/v2_pdf/v4_tabrd_wstack_2step1.pdf"
+  },
+  {
+    "pdf_page": 66,
+    "frame_number": 65,
+    "section": "Part II",
+    "title": "Worked Stack (2/2): Five-Column Tab-RD Row",
+    "figure_stem": "v4_tabrd_wstack_step3",
+    "figure_path": "figures/v2_pdf/v4_tabrd_wstack_step3.pdf",
+    "appendix_jumps": [
+      "app:M92"
+    ],
+    "words_target": 40
+  },
+  {
+    "pdf_page": 67,
+    "frame_number": 66,
+    "section": "Part II",
+    "title": "Why 64 Slots (1/2): 94.7% Coverage",
+    "figure_stem": "v4_tabrd_64slots_step1",
+    "figure_path": "figures/v2_pdf/v4_tabrd_64slots_step1.pdf",
+    "appendix_jumps": [
+      "app:A26",
+      "app:M59"
+    ],
+    "words_target": 40
+  },
+  {
+    "pdf_page": 68,
+    "frame_number": 67,
+    "section": "Part II",
+    "title": "Why 64 Slots (2/2): Preserves Block Hits Across L1 Sizes",
+    "figure_stem": "v4_tabrd_64slots_step2",
+    "figure_path": "figures/v2_pdf/v4_tabrd_64slots_step2.pdf",
+    "appendix_jumps": [
+      "app:M46",
+      "app:M47"
+    ],
+    "words_target": 40
+  },
+  {
+    "pdf_page": 69,
+    "frame_number": 68,
+    "section": "Part II",
+    "title": "Rebuilding Addresses (1/2): Stack & Two-Way Mux",
+    "figure_stem": "v4_tabrd_rebuild_step2",
+    "figure_path": "figures/v2_pdf/v4_tabrd_rebuild_step2.pdf",
+    "appendix_jumps": [],
+    "words_target": 50,
+    "figure": "figures/v2_pdf/v4_tabrd_rebuild_2step1.pdf"
+  },
+  {
+    "pdf_page": 70,
+    "frame_number": 69,
+    "section": "Part II",
+    "title": "Rebuilding Addresses (2/2): Exact Block Restored",
+    "figure_stem": "v4_tabrd_rebuild_step3",
+    "figure_path": "figures/v2_pdf/v4_tabrd_rebuild_step3.pdf",
+    "appendix_jumps": [
+      "app:A28",
+      "app:A31",
+      "app:M17"
+    ],
+    "words_target": 40
+  },
+  {
+    "pdf_page": 71,
+    "frame_number": 70,
+    "section": "Part II eval",
+    "title": "Evaluation (1/2): L1 Miss Ratio",
+    "figure_stem": "v4_tabrd_eval2_step1",
+    "figure_path": "figures/v2_pdf/v4_tabrd_eval2_step1.pdf",
+    "appendix_jumps": [
+      "app:A24",
+      "app:A34",
+      "app:A29",
+      "app:A30",
+      "app:M60",
+      "app:M98"
+    ],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 72,
+    "frame_number": 71,
+    "section": "Part II eval",
+    "title": "Evaluation (2/2): L2 & Read Latency",
+    "figure_stem": "v4_tabrd_eval2_step2",
+    "figure_path": "figures/v2_pdf/v4_tabrd_eval2_step2.pdf",
+    "appendix_jumps": [
+      "app:A25",
+      "app:A27",
+      "app:A33",
+      "app:M48",
+      "app:M85",
+      "app:M52"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 73,
+    "frame_number": 72,
+    "section": "Part III",
+    "title": "Part III · VitaBeta (Thesis Ch. 4)",
+    "figure_stem": "section_cover",
+    "figure_path": null,
+    "appendix_jumps": [],
+    "words_target": 30
+  },
+  {
+    "pdf_page": 74,
+    "frame_number": 73,
+    "section": "Part III",
+    "title": "Sampling Background (1/3): SimPoint",
+    "figure_stem": "v4_vb_sampling_step1",
+    "figure_path": "figures/v2_pdf/v4_vb_sampling_step1.pdf",
+    "appendix_jumps": [
+      "app:M53"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 75,
+    "frame_number": 74,
+    "section": "Part III",
+    "title": "Sampling Background (2/3): BarrierPoint",
+    "figure_stem": "v4_vb_sampling_step2",
+    "figure_path": "figures/v2_pdf/v4_vb_sampling_step2.pdf",
+    "appendix_jumps": [],
+    "words_target": 40
+  },
+  {
+    "pdf_page": 76,
+    "frame_number": 75,
+    "section": "Part III",
+    "title": "Sampling Background (3/3): LoopPoint, Still 5 Hours",
+    "figure_stem": "v4_vb_sampling_step3",
+    "figure_path": "figures/v2_pdf/v4_vb_sampling_step3.pdf",
+    "appendix_jumps": [
+      "app:A35",
+      "app:M18"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 77,
+    "frame_number": 76,
+    "section": "Part III",
+    "title": ">80% of a Slice Repeats Warm Loops (602.gcc)",
+    "figure_stem": "fig_vb_ch4_06",
+    "figure_path": "../vitabeta_opening/figures/fig_vb_ch4_06.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 78,
+    "frame_number": 77,
+    "section": "Part III",
+    "title": "Warm Loops Leave Hardware Unchanged (1/2)",
+    "figure_stem": "v4_vb_warmloop_step1",
+    "figure_path": "figures/v2_pdf/v4_vb_warmloop_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 79,
+    "frame_number": 78,
+    "section": "Part III",
+    "title": "Phase Shifts Change Hardware State (2/2)",
+    "figure_stem": "v4_vb_warmloop_step2",
+    "figure_path": "figures/v2_pdf/v4_vb_warmloop_step2.pdf",
+    "appendix_jumps": [
+      "app:A06",
+      "app:M93"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 80,
+    "frame_number": 79,
+    "section": "Part III",
+    "title": "Dropping Single Instructions Gives <1.08×",
+    "figure_stem": "fig_vb_ch4_08",
+    "figure_path": "../vitabeta_opening/figures/fig_vb_ch4_08.pdf",
+    "appendix_jumps": [
+      "app:M19"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 81,
+    "frame_number": 80,
+    "section": "Part III",
+    "title": "Disconnected 1M Cuts Leave Caches Cold",
+    "figure_stem": "fig_vb_ch4_09",
+    "figure_path": "../vitabeta_opening/figures/fig_vb_ch4_09.pdf",
+    "appendix_jumps": [
+      "app:A37",
+      "app:M19"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 82,
+    "frame_number": 81,
+    "section": "Part III",
+    "title": "Transition Windows Keep Caches Warm",
+    "figure_stem": "fig_vb_ch4_10",
+    "figure_path": "../vitabeta_opening/figures/fig_vb_ch4_10.pdf",
+    "appendix_jumps": [
+      "app:M21",
+      "app:M61"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 83,
+    "frame_number": 82,
+    "section": "Part III",
+    "title": "Why the ROB Hides Individual Stalls (1/3)",
+    "figure_stem": "v4_vb_rob_step1",
+    "figure_path": "figures/v2_pdf/v4_vb_rob_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 84,
+    "frame_number": 83,
+    "section": "Part III",
+    "title": "Why the ROB Hides Individual Stalls (2/3)",
+    "figure_stem": "v4_vb_rob_step2",
+    "figure_path": "figures/v2_pdf/v4_vb_rob_step2.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 85,
+    "frame_number": 84,
+    "section": "Part III",
+    "title": "Why the ROB Hides Individual Stalls (3/3)",
+    "figure_stem": "v4_vb_rob_step3",
+    "figure_path": "figures/v2_pdf/v4_vb_rob_step3.pdf",
+    "appendix_jumps": [
+      "app:M22",
+      "app:M23",
+      "app:M94"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 86,
+    "frame_number": 85,
+    "section": "Part III",
+    "title": "The Four-Stage VitaBeta Pipeline",
+    "figure_stem": "v4_vb_pipeline",
+    "figure_path": "figures/v2_pdf/v4_vb_pipeline.pdf",
+    "appendix_jumps": [
+      "app:M62"
+    ],
+    "words_target": 48
+  },
+  {
+    "pdf_page": 87,
+    "frame_number": 86,
+    "section": "Part III",
+    "title": "Stage 2 (Neural): Masked Stall Recovery (1/2)",
+    "figure_stem": "v2_upg_vb_neural_step1",
+    "figure_path": "figures/v2_pdf/v2_upg_vb_neural_step1.pdf",
+    "appendix_jumps": [
+      "app:A36"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 88,
+    "frame_number": 87,
+    "section": "Part III",
+    "title": "Stage 2 (Neural): Recovered Throughput (2/2)",
+    "figure_stem": "v2_upg_vb_neural_step2",
+    "figure_path": "figures/v2_pdf/v2_upg_vb_neural_step2.pdf",
+    "appendix_jumps": [
+      "app:M24"
+    ],
+    "words_target": 40
+  },
+  {
+    "pdf_page": 89,
+    "frame_number": 88,
+    "section": "Part III",
+    "title": "Stage 2 (CPU-Only): Step-Preserving Smoothing",
+    "figure_stem": "v2_upg_vb_tautstring",
+    "figure_path": "figures/v2_pdf/v2_upg_vb_tautstring.pdf",
+    "appendix_jumps": [
+      "app:A44",
+      "app:M25"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 90,
+    "frame_number": 89,
+    "section": "Part III",
+    "title": "Stage 3 (1/2): Expected O(L) Trend Segmentation",
+    "figure_stem": "v2_upg_vb_stage3_step1",
+    "figure_path": "figures/v2_pdf/v2_upg_vb_stage3_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 91,
+    "frame_number": 90,
+    "section": "Part III",
+    "title": "Stage 3 (2/2): No False Cuts in Warmup",
+    "figure_stem": "v2_upg_vb_stage3_step2",
+    "figure_path": "figures/v2_pdf/v2_upg_vb_stage3_step2.pdf",
+    "appendix_jumps": [
+      "app:A38",
+      "app:M20",
+      "app:M26"
+    ],
+    "words_target": 40
+  },
+  {
+    "pdf_page": 92,
+    "frame_number": 91,
+    "section": "Part III",
+    "title": "Stage 4: Cliff-Scaled Window Merge & Budget Search",
+    "figure_stem": "v2_upg_vb_stage4_full",
+    "figure_path": "figures/v2_pdf/v2_upg_vb_stage4_full.pdf",
+    "appendix_jumps": [
+      "app:A43",
+      "app:M54",
+      "app:M95",
+      "app:M96"
+    ],
+    "words_target": 40
+  },
+  {
+    "pdf_page": 93,
+    "frame_number": 92,
+    "section": "Part III eval",
+    "title": "Evaluation (1/3): 9.23× Speedup, Low IPC Error",
+    "figure_stem": "fig_vb_ch4_22b",
+    "figure_path": "../vitabeta_opening/figures/fig_vb_ch4_22b.pdf",
+    "appendix_jumps": [
+      "app:A39",
+      "app:A47",
+      "app:M27",
+      "app:M28",
+      "app:M29",
+      "app:M30",
+      "app:M99"
+    ],
+    "words_target": 70
+  },
+  {
+    "pdf_page": 94,
+    "frame_number": 93,
+    "section": "Part III eval",
+    "title": "Evaluation (2/3): Prefetcher Ranking Preserved",
+    "figure_stem": "fig_vb_ch4_24",
+    "figure_path": "../vitabeta_opening/figures/fig_vb_ch4_24.pdf",
+    "appendix_jumps": [
+      "app:M31",
+      "app:M32"
+    ],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 95,
+    "frame_number": 94,
+    "section": "Part III",
+    "title": "Multi-Core gem5 (1/2): Offline vs. Live Execution",
+    "figure_stem": "v4_vb_multicore_step1",
+    "figure_path": "figures/v2_pdf/v4_vb_multicore_step1.pdf",
+    "appendix_jumps": [],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 96,
+    "frame_number": 95,
+    "section": "Part III",
+    "title": "Multi-Core gem5 (2/2): Synchronized 4-Core Timeline",
+    "figure_stem": "v4_vb_multicore_step2",
+    "figure_path": "figures/v2_pdf/v4_vb_multicore_step2.pdf",
+    "appendix_jumps": [
+      "app:A40",
+      "app:A42",
+      "app:A45",
+      "app:M63"
+    ],
+    "words_target": 50
+  },
+  {
+    "pdf_page": 97,
+    "frame_number": 96,
+    "section": "Part III eval",
+    "title": "Evaluation (3/3): 23.9× on 4-Core gem5",
+    "figure_stem": "fig_vb_ch4_28",
+    "figure_path": "../vitabeta_opening/figures/fig_vb_ch4_28.pdf",
+    "appendix_jumps": [
+      "app:A41",
+      "app:A46",
+      "app:M33"
+    ],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 98,
+    "frame_number": 97,
+    "section": "Synthesis",
+    "title": "Dissertation Synthesis",
+    "figure_stem": "fig_dissertation_synthesis",
+    "figure_path": "figures/fig_dissertation_synthesis.pdf",
+    "appendix_jumps": [
+      "app:A01",
+      "app:A02",
+      "app:A04",
+      "app:A05",
+      "app:A07",
+      "app:M71"
+    ],
+    "words_target": 95
+  },
+  {
+    "pdf_page": 99,
+    "frame_number": 98,
+    "section": "Closing",
+    "title": "Thank You: Questions & Discussion",
+    "figure_stem": "thank_you_publications",
+    "figure_path": null,
+    "appendix_jumps": [],
+    "words_target": 60
+  },
+  {
+    "pdf_page": 100,
+    "frame_number": 99,
+    "section": "Closing",
+    "title": "References: Key Dissertation Bibliography (Chapters 1–5)",
+    "figure_stem": "key_references",
+    "figure_path": null,
+    "appendix_jumps": [],
+    "words_target": 20
+  }
+]

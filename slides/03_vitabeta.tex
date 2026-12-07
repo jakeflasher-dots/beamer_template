@@ -1,0 +1,172 @@
+% V6.7 streamlined formal deck: 03_vitabeta.tex (PDF Pages 73..97)
+
+% PDF Page 73 (Slide 72 / 99): section cover
+\SectionCoverSlide{PART III $\cdot$ VITABETA (THESIS CH.\ 4)}{Intra-Region CPU Trace Pruning (\texttt{VitaBeta})}{{\bfseries\color{hkustnavy}Out-of-Order CPU \& Prefetcher Trace Acceleration}\\[2.8pt]{\fontsize{8.6pt}{12.0pt}\selectfont\color{micsink}Pruning 400M--500M Sampled CPU Slices for Unmodified Cycle Replay Without Per-Design Retraining}\\[3.0pt]{\fontsize{8.1pt}{11.2pt}\selectfont\color{micsmuted}Thesis Chapter 4\enspace$\cdot$\enspace Submitted to ACM TACO}}{main:p73}
+
+% PDF Page 74 (Slide 73 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:M53}{M-53}}
+\begin{frame}{Sampling Background (1/3): SimPoint}
+  \hypertarget{main:p74}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_vb_sampling_step1.pdf}
+\end{frame}
+
+% PDF Page 75 (Slide 74 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)}
+\begin{frame}{Sampling Background (2/3): BarrierPoint}
+  \hypertarget{main:p75}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_vb_sampling_step2.pdf}
+\end{frame}
+
+% PDF Page 76 (Slide 75 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:A35}{A-35}\hspace{0.6pt}\AppJumpBtn{app:M18}{M-18}}
+\begin{frame}{Sampling Background (3/3): LoopPoint, Still 5 Hours}
+  \hypertarget{main:p76}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_vb_sampling_step3.pdf}
+\end{frame}
+
+% PDF Page 77 (Slide 76 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)}
+\begin{frame}{$>$80\% of a Slice Repeats Warm Loops (602.gcc)}
+  \hypertarget{main:p77}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_06.pdf}
+\end{frame}
+
+% PDF Page 78 (Slide 77 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)}
+\begin{frame}{Warm Loops Leave Hardware Unchanged (1/2)}
+  \hypertarget{main:p78}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_vb_warmloop_step1.pdf}
+\end{frame}
+
+% PDF Page 79 (Slide 78 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:A06}{A-06}\hspace{0.6pt}\AppJumpBtn{app:M93}{M-93}}
+\begin{frame}{Phase Shifts Change Hardware State (2/2)}
+  \hypertarget{main:p79}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_vb_warmloop_step2.pdf}
+\end{frame}
+
+% PDF Page 80 (Slide 79 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:M19}{M-19}}
+\begin{frame}{Dropping Single Instructions Gives $<$1.08$\times$}
+  \hypertarget{main:p80}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_08.pdf}
+\end{frame}
+
+% PDF Page 81 (Slide 80 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:A37}{A-37}\hspace{0.6pt}\AppJumpBtn{app:M19}{M-19}}
+\begin{frame}{Disconnected 1M Cuts Leave Caches Cold}
+  \hypertarget{main:p81}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_09.pdf}
+\end{frame}
+
+% PDF Page 82 (Slide 81 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:M21}{M-21}\hspace{0.6pt}\AppJumpBtn{app:M61}{M-61}}
+\begin{frame}{Transition Windows Keep Caches Warm}
+  \hypertarget{main:p82}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_10.pdf}
+\end{frame}
+
+% PDF Page 83 (Slide 82 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)}
+\begin{frame}{Why the ROB Hides Individual Stalls (1/3)}
+  \hypertarget{main:p83}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_vb_rob_step1.pdf}
+\end{frame}
+
+% PDF Page 84 (Slide 83 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)}
+\begin{frame}{Why the ROB Hides Individual Stalls (2/3)}
+  \hypertarget{main:p84}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_vb_rob_step2.pdf}
+\end{frame}
+
+% PDF Page 85 (Slide 84 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:M22}{M-22}\hspace{0.6pt}\AppJumpBtn{app:M23}{M-23}\hspace{0.6pt}\AppJumpBtn{app:M94}{M-94}}
+\begin{frame}{Why the ROB Hides Individual Stalls (3/3)}
+  \hypertarget{main:p85}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_vb_rob_step3.pdf}
+\end{frame}
+
+% PDF Page 86 (Slide 85 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:M62}{M-62}}
+\begin{frame}{The Four-Stage VitaBeta Pipeline}
+  \hypertarget{main:p86}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_vb_pipeline.pdf}
+\end{frame}
+
+% PDF Page 87 (Slide 86 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:A36}{A-36}}
+\begin{frame}{Stage 2 (Neural): Masked Stall Recovery (1/2)}
+  \hypertarget{main:p87}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_upg_vb_neural_step1.pdf}
+\end{frame}
+
+% PDF Page 88 (Slide 87 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:M24}{M-24}}
+\begin{frame}{Stage 2 (Neural): Recovered Throughput (2/2)}
+  \hypertarget{main:p88}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_upg_vb_neural_step2.pdf}
+\end{frame}
+
+% PDF Page 89 (Slide 88 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:A44}{A-44}\hspace{0.6pt}\AppJumpBtn{app:M25}{M-25}}
+\begin{frame}{Stage 2 (CPU-Only): Step-Preserving Smoothing}
+  \hypertarget{main:p89}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_upg_vb_tautstring.pdf}
+\end{frame}
+
+% PDF Page 90 (Slide 89 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)}
+\begin{frame}{Stage 3 (1/2): Expected $\mathcal{O}(L)$ Trend Segmentation}
+  \hypertarget{main:p90}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_upg_vb_stage3_step1.pdf}
+\end{frame}
+
+% PDF Page 91 (Slide 90 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:A38}{A-38}\hspace{0.6pt}\AppJumpBtn{app:M20}{M-20}\hspace{0.6pt}\AppJumpBtn{app:M26}{M-26}}
+\begin{frame}{Stage 3 (2/2): No False Cuts in Warmup}
+  \hypertarget{main:p91}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_upg_vb_stage3_step2.pdf}
+\end{frame}
+
+% PDF Page 92 (Slide 91 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:A43}{A-43}\hspace{0.6pt}\AppJumpBtn{app:M54}{M-54}\hspace{0.6pt}\AppJumpBtn{app:M95}{M-95}\hspace{0.6pt}\AppJumpBtn{app:M96}{M-96}}
+\begin{frame}{Stage 4: Cliff-Scaled Window Merge \& Budget Search}
+  \hypertarget{main:p92}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v2_upg_vb_stage4_full.pdf}
+\end{frame}
+
+% PDF Page 93 (Slide 92 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:A39}{A-39}\hspace{0.6pt}\AppJumpBtn{app:A47}{A-47}\hspace{0.6pt}\AppJumpBtn{app:M27}{M-27}\hspace{0.6pt}\AppJumpBtn{app:M28}{M-28}\hspace{0.6pt}\AppJumpBtn{app:M29}{M-29}\hspace{0.6pt}\AppJumpBtn{app:M30}{M-30}\hspace{0.6pt}\AppJumpBtn{app:M99}{M-99}}
+\begin{frame}{Evaluation (1/3): 9.23$\times$ Speedup, Low IPC Error}
+  \hypertarget{main:p93}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_22b.pdf}
+\end{frame}
+
+% PDF Page 94 (Slide 93 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:M31}{M-31}\hspace{0.6pt}\AppJumpBtn{app:M32}{M-32}}
+\begin{frame}{Evaluation (2/3): Prefetcher Ranking Preserved}
+  \hypertarget{main:p94}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_24.pdf}
+\end{frame}
+
+% PDF Page 95 (Slide 94 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)}
+\begin{frame}{Multi-Core gem5 (1/2): Offline vs.\ Live Execution}
+  \hypertarget{main:p95}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_vb_multicore_step1.pdf}
+\end{frame}
+
+% PDF Page 96 (Slide 95 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:A40}{A-40}\hspace{0.6pt}\AppJumpBtn{app:A42}{A-42}\hspace{0.6pt}\AppJumpBtn{app:A45}{A-45}\hspace{0.6pt}\AppJumpBtn{app:M63}{M-63}}
+\begin{frame}{Multi-Core gem5 (2/2): Synchronized 4-Core Timeline}
+  \hypertarget{main:p96}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/final_defense/figures/v2_pdf/v4_vb_multicore_step2.pdf}
+\end{frame}
+
+% PDF Page 97 (Slide 96 / 99)
+\SetSectionTag{PART III $\cdot$ VITABETA (THESIS CH.\ 4)\enspace\AppJumpBtn{app:A41}{A-41}\hspace{0.6pt}\AppJumpBtn{app:A46}{A-46}\hspace{0.6pt}\AppJumpBtn{app:M33}{M-33}}
+\begin{frame}{Evaluation (3/3): 23.9$\times$ on 4-Core gem5}
+  \hypertarget{main:p97}{}
+  \FigPage{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/figures/fig_vb_ch4_28.pdf}
+\end{frame}

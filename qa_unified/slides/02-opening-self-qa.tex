@@ -1,0 +1,222 @@
+\SectionCoverSlide
+  {SELF-REVIEWED Q\&A\quad$\cdot$\quad OPENING \& SYNTHESIS}
+  {Opening \& Dissertation Synthesis Q\&A}
+  {{\bfseries\color{hkustnavy}Cross-Dissertation Scope, Amortization \& Unifying Locality Law}\\[3.2pt]{\fontsize{8.3pt}{11.5pt}\selectfont\color{micsmuted}Pages 1--5 \& 100--102\enspace$\cdot$\enspace Self-Explanatory Audit Tables + 60--120s Verbal Answers}}
+\SetSectionTag{SELF-REVIEWED Q\&A\quad$\cdot$\quad OPENING \& SYNTHESIS}
+
+\QAEntry
+  {OQ-1 (Pages 1 \& 3): Unified Thesis Scope \& End-to-End Amortization}
+  {Your dissertation spans deterministic Rust GPU simulation (\code{GPUsim}), \code{GPT-2} memory synthesis (\code{Tab-RD}), and \code{ImputeFormer}/\code{1D-TV} + \code{AR(1)-PELT} CPU pruning (\code{VitaBeta}). Are these one scientific thesis or three separate tools, and do your speedups hold end-to-end including preprocessing?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}P{27mm} Z Z P{27mm} Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Pillar \& Regime} &
+      \QAThdr{Hardware Atom \& Naive Failure} &
+      \QAThdr{Granularity-Matched Intervention} &
+      \QAThdr{One-Time Setup Cost} &
+      \QAThdr{Replay Speedup \& Break-Even $n_{\mathrm{break}}$} \\
+      \midrule
+      \textbf{Part~I: \code{GPUsim}} (Ch.~5, $625$ GPU wkls) &
+      Shared \code{128B}-line tag + $4\times\code{32B}$ sec., $1..32$-line bursts; CPU \code{HOTL}/\code{HRD} errs $15.65$--$19.56\text{ pp}$ &
+      Coupled path-max $rd_{\mathrm{sec}}$ (Thm.~5.5.1) + volume $V_t=\sum b_r$ \code{HOTL} + $\mathcal{O}(1)$ stall jump &
+      One-time \code{NVBit} capture ($9.9\times$ compressed; shared with \code{Accel-Sim} / \code{MICRO'25}) &
+      \textbf{$21.3\times$ engine ($552.6\text{ KIPS}$)}, $+1.6$--$2.1\%$ \code{HOTL}; \textbf{$n_{\mathrm{break}}=1$} post-capture \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Part~II: \code{Tab-RD}} (Ch.~3, $12$ \code{SPEC17}) &
+      \code{64B} blocks; decimal \code{GPT-2} digit error breaks block hits ($0.566$ vs.\ $0.227$ MR) &
+      Causal \code{GPT-2} (\code{REaLTabFormer}) anchored to live $64$-slot (\code{4 KB}) Mattson \code{LRU} stack &
+      $2\text{h }43\text{m }42\text{s}$ on $1\times\code{A100}$ per $10\text{M}$ trace (paid once by IP owner) &
+      \textbf{$10\times$ shorter \code{gem5} replay} ($10\text{M}\to 1\text{M}$); \textbf{$n_{\mathrm{break}}\approx 60$--$100$} vendor sweeps \\
+      \textbf{Part~III: \code{VitaBeta} (Neural)} (Ch.~4, $133$ wkls) &
+      $6$-wide \code{ROB} retirement windows; naive slicing resets \code{2 MB} LLC ($26.4\%$ error) &
+      Frozen \code{bfs-10} \code{ImputeFormer} ($z$-score + $\mathcal{L}_{\mathrm{AC}}$) + $\mathcal{O}(L)$ \code{AR(1)-PELT} + \code{ScaleAndMerge} &
+      $3.54\text{ h}$ Stage~1 + $0.50\text{ h}$ GPU + $0.88\text{ h}$ \code{PELT} $= \mathbf{4.92\text{ h}}$ (vs.\ $5.00\text{ h}$ base) &
+      \textbf{$9.23\times$ 1-core / $23.9\times$ 4-core \code{gem5}}; \textbf{$n_{\mathrm{break}}=2$} ($4.08\times$ net at $N=4$) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Part~III: \code{VitaBeta} (CPU-Only)} &
+      Same $6$-wide \code{ROB} aggregation without GPU hardware or pretrained weights &
+      Exact Condat \code{1D-TV} taut-string convex solver + \code{AR(1)-PELT} + \code{ScaleAndMerge} &
+      $3.54\text{ h}$ Stage~1 + \textbf{$0\text{ h}$ GPU} + $0.88\text{ h}$ \code{PELT} $= \mathbf{4.42\text{ h}}$ ($4.96\text{ h}$ at $N=1$) &
+      \textbf{$3.90\times$ ($4\times$) / $9.23\times$ ($10\times$)}; \textbf{$n_{\mathrm{break}}=1$--$2$} ($2.78\%$ $4\times$ IPC error) \\
+      \rowcolor{micssoftteal!75}
+      \textbf{\color{micsteal!90!black}Unifying Thesis Law} ($770$ total wkls) &
+      Scalar locality fails when mismatched to hardware execution \& cache atoms &
+      Align locality state to coupled sectors, \code{64B} stack slots, or \code{ROB} retirement windows &
+      Paid \textbf{once per workload} and amortized over multi-point DSE sweeps &
+      \textbf{\color{micsteal!90!black}$9.2\times$--$23.9\times$ speedup} across GPU, Memory, and OoO CPU hierarchies \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {All three chapters resolve hardware-granularity mismatch in Mattson locality, breaking even at \hl{$n_{\mathrm{break}}=1$} (\code{GPUsim}), \hl{$n_{\mathrm{break}}=2$} (\code{VitaBeta}), and \hl{$60$--$100$} vendor sweeps (\code{Tab-RD}).}
+  {All three chapters test a single scientific thesis across increasing hardware speculation and IP constraints: generic sequence reduction and textbook scalar locality models fail whenever they mismatch the native execution and cache granularity of the target machine. On non-speculative SIMT GPUs in Chapter~5, flat CPU reuse models break on coupled 128-byte-line tags, $4\times 32$-byte sectors, and $1\text{--}32$-line warp bursts ($15.65\text{--}19.56\text{ pp}$ error), which we resolve algebraically via coupled path-maximum reuse distance and coalesced volume \code{HOTL} alongside deterministic stall-cycle jumping. Across IP-firewalled memory boundaries in Chapter~3, decimal Transformer tokenization corrupts 64-byte block identity ($0.566$ vs.\ $0.227$ L1 miss ratio) until anchored to a live 64-slot Mattson stack. On speculative 512-entry \code{ROB} CPUs in Chapter~4, naive sub-slicing resets warm 2-megabyte LLC and prefetcher state ($26.4\%$ error), so we pair 64-byte reuse distance with \code{ROB} retirement-window throughput conservation and \code{AR(1)-PELT} boundary splicing.\par\vspace{1.4mm}%
+  On end-to-end runtime, every chapter targets multi-point design-space exploration rather than a single one-off run, and we report full setup costs explicitly. In \code{GPUsim}, one-time \code{NVBit} trace capture is shared with \code{Accel-Sim} and \code{MICRO\,'25}, so the simulator engine wins from the very first run at $21.3\times$ ($n_{\mathrm{break}}=1$). In \code{Tab-RD}, the trace owner pays 2 hours 44 minutes on an \code{A100} once to export a $10\times$ shorter proxy that amortizes across 60 to 100 external \code{gem5} sweeps. In \code{VitaBeta}, the $4.92$-hour Stage~1--4 setup ($4.42$ hours in CPU-only mode) breaks even strictly at $n_{\mathrm{break}}=2$ designs and delivers a measured $4.08\times$ net wall-clock speedup at $N=4$ across 504 cluster runs.}
+
+\QAEntry
+  {OQ-2 (Page 2): Engine \code{KIPS} vs.\ Effective \code{MIPS} \& \code{<10\%} Error Scope}
+  {On Slide~1, Panel~(a) plots raw single-thread GPU simulator speed ($552.6$ warp \code{KIPS}) while Panel~(b) stacks trace-reduction multipliers onto \code{ChampSim} ($\sim 16\text{ MIPS}$ effective). Is that apples-to-apples, and does your \code{<10\%} error headline hold across every metric including \code{Tab-RD}?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}P{31mm} P{25mm} P{20mm} P{24mm} Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Evaluation Pipeline} &
+      \QAThdr{Raw Engine Speed} &
+      \QAThdr{Trace Factor} &
+      \QAThdr{Effective Speed} &
+      \QAThdr{Validated $<10\%$ Scope} &
+      \QAThdr{Candid $>10\%$ Regimes in Deck} \\
+      \midrule
+      \rowcolor{micssoftteal!75}
+      \textbf{\code{GPUsim} (Panel~a)} vs.\ \code{MICRO'25} ($25.9\text{K}$) &
+      \textbf{$552.6$ warp \code{KIPS}} ($\sim 17.7\text{M}$ thread IPS) &
+      \textbf{$1.0\times$} ($100\%$ insts executed) &
+      $552.6$ warp \code{KIPS} ($38\text{ d}\to 3.9\text{ h}$) &
+      \textbf{$9.20\%$ (\code{SM86}) / $9.94\%$ (\code{SM120})} IPC APE; \textbf{$0.34$--$0.84\text{ pp}$} MRC; $0.00\%$ 1-SM drift &
+      Unlocked \code{SM86} DVFS ($16.5\%$); async \code{FlashInfer}/\code{CUTLASS} ($14.1$--$16.4\%$); \code{SM120} L2 WMAPE ($17.0\%$) \\
+      \textbf{\code{Tab-RD} + \code{gem5}} (Part~II, Panel~b) &
+      Unmodified \code{gem5} ($\sim 30$--$430\text{ KIPS}$) &
+      \textbf{$10.0\times$} ($10\text{M}\to 1\text{M}$ reqs) &
+      $\sim 4.3\text{M}$ native reqs/s &
+      \textbf{$2.0\text{ pp}$ ($0.020$)} small-L1 MAE (\code{128B--2KB}, $6.2\times$ vs.\ \code{HRD}); \textbf{$4.9\%$} \code{4 KB} filter &
+      All-8-size L1 rel.\ error ($15.0\%$), \code{DDR3} read latency ($+12.0\%$), local L2 ($18.1\%$), \code{deepsjeng} ($0.879$) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{\code{VitaBeta} + \code{ChampSim}} (Part~III, 1-Core) &
+      Unmodified \code{ChampSim} ($\sim 180\text{ KIPS}$) &
+      \textbf{$9.23\times$} $\times$ \code{SimPoint} ($\sim 10\times$) &
+      \textbf{$\sim 16.6\text{ MIPS}$} native inst/s &
+      \textbf{$3.46\%$ / $4.32\%$ / $5.47\%$} IPC error ($2\times$/$4\times$/$10\times$); \textbf{$1.06\%$} prefetcher $\Delta\mathrm{IPC}$ ($\tau=1.00$) &
+      $10\times$ \code{Server} sparse \code{TLB} walks ($30.5$--$40.1\%$; mitigated to $4.70\%$ miss error at $\rho\le 4\times$) \\
+      \textbf{\code{LoopPoint + VitaBeta}} (Part~III, 4-Core \code{gem5}) &
+      Unmodified 4-core \code{gem5} ($\sim 30\text{ KIPS}$) &
+      $4.31\times \times 5.55\times = \mathbf{23.9\times}$ &
+      \textbf{$\sim 717\text{ KIPS}$} ($11.0\times$ on 5 apps) &
+      \textbf{$9.57\%$ weighted / $9.93\%$ unweighted} 4-core IPC error across \code{NPB-A} &
+      Coherence-miss error ($16.3\%$ weighted; $37.5\%$ on tight-barrier \code{LU} invalidations) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Panel~(a) measures strictly like-for-like 1-thread engine speed (\hl{$552.6$ warp \code{KIPS}}), while Panel~(b) measures orthogonal trace reduction atop unmodified \code{gem5}/\code{ChampSim}.}
+  {That distinction is why Slide~1 separates GPUs in Panel~(a) from Memory and CPUs in Panel~(b) with explicit axis definitions. Panel~(a) is a strictly apples-to-apples single-thread simulator engine comparison executing $100\%$ of dynamic warp instructions with zero sampling: \code{GPUsim} sustains $552.6$ warp \code{KIPS}---equivalent to $17.7\text{ million}$ scalar thread instructions per second---versus $25.9$ warp \code{KIPS} in \code{MICRO\,'25} and $54.3$ in \code{Accel-Sim}. Panel~(b) plots effective native workload throughput when orthogonal trace reduction runs on unmodified \code{gem5} or \code{ChampSim}: \code{Tab-RD} compresses uncore memory replay tenfold ($10\text{M}$ to $1\text{M}$), while \code{VitaBeta} compounds $9.23\times$ intra-slice pruning atop \code{ChampSim} and \code{SimPoint} ($\sim 16\text{ MIPS}$ effective) or $23.9\times$ with \code{LoopPoint} on 4-core \code{gem5} ($\sim 717\text{ KIPS}$ effective).\par\vspace{1.4mm}%
+  Similarly, the under-$10\%$ IPC error and $0.41\text{ pp}$ MRC headline applies to the two timing-pipeline chapters---\code{GPUsim} ($9.20\%$ clock-locked \code{SM86} and $9.94\%$ \code{SM120} Elapsed IPC Mean APE; $0.41\text{ pp}$ \code{SM120} L1 sector MRC MAE) and \code{VitaBeta} ($3.46\%\text{--}5.47\%$ 1-core \code{ChampSim} IPC error, $9.57\%$ weighted 4-core \code{gem5} IPC error, and $1.06\%$ prefetcher gain error). \code{Tab-RD} evaluates an uncore memory hierarchy without a CPU core or IPC metric: it achieves $2.0$ percentage-point MAE on active small-L1 knees (\code{128B--2KB}) and $4.9\%$ \code{4 KB} L1-to-L2 filtering error, while its relative errors across all 8 L1 sizes ($15.0\%$), \code{DDR3} read latency ($12.0\%$), and the \code{deepsjeng} cold-sweep trace ($0.879$) exceed $10\%$ and are audited explicitly in Part~II.}
+
+\QAEntry
+  {OQ-3 (Pages 3 \& 4): Hardware Physics \& Why \code{HRD} Fails Twice}
+  {Why couldn't one method solve all three bottlenecks---such as applying \code{VitaBeta} loop pruning to GPUs or \code{GPUsim} event jumping to out-of-order CPUs---and why does Maeda et al.'s \code{HRD} fail in both Part~I and Part~II, while \code{HOTL} is used only in Part~I?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}P{33mm} Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Cross-Domain Question} &
+      \QAThdr{Physical / Mathematical Constraint} &
+      \QAThdr{Failure Mode if Misapplied} &
+      \QAThdr{Granularity-Matched Design in Thesis} \\
+      \midrule
+      \textbf{Apply \code{VitaBeta} interior pruning to GPUs?} &
+      $48$ warps/SM sync at \code{BAR.SYNC} / \code{mbarrier} \& merge in $4$-bit sector \code{MSHR}s; \code{FlashInfer} runs $1$--$4$ tiles/CTA &
+      Deleting interior warp instructions \textbf{deadlocks barriers} and corrupts cross-warp sector coalescing &
+      Keep $100\%$ of warp instructions; jump \textbf{$78.5$--$80.7\%$ all-SM idle clocks} ($0.00\%$ 1-SM drift, $21.3\times$) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Apply \code{GPUsim} idle jumping to OoO CPUs?} &
+      $512$-entry \code{ROB}, \code{TAGE} wrong-path speculation, \code{CAM} LSQ, and \code{SPP}/\code{Bingo}/\code{BERTI} tick every cycle &
+      Almost \textbf{zero pure all-core idle gaps} exist, yet $>80\%$ of $500\text{M}$ insts repeat steady loops &
+      Prune stationary loop plateaus via \textbf{\code{ImputeFormer}/\code{1D-TV} + \code{AR(1)-PELT}} ($9.23\times$ 1-core, $23.9\times$ 4-core) \\
+      \textbf{Use Maeda et al.'s \code{HRD} on sectored GPUs?} &
+      \code{HRD} runs independent \code{32B}, \code{64B}, \code{128B} stacks; NVIDIA couples $4\times\code{32B}$ valid bits under \textbf{one shared \code{128B}-line tag} &
+      On $\langle A_0,B_0,C_0,A_2,A_0\rangle$ ($c=2$), marginal $\mathrm{RD}=(3,3,0)$ all say HIT while hardware \textbf{MISSES} &
+      \textbf{Theorem~5.5.1} path-max $rd_{\mathrm{sec}}=\max_k rd_{\mathrm{line}}$ + coalesced volume $V_t$ ($0.34$--$0.44\text{ pp}$ MAE) \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Use \code{HRD} on uncore L1 synthesis?} (Part~II) &
+      \code{HRD} samples top-down from \code{4 KB} page histograms \& splits Read/Write streams independently &
+      Loses joint \code{(Op, Size, PC)} context and shared R/W eviction $\to$ \textbf{$0.123$ small-L1 MAE} &
+      Causal \code{GPT-2} joint conditioning + unified R/W $64$-slot \code{LRU} stack $\to$ \textbf{$0.020$ MAE ($6.2\times$ lower)} \\
+      \rowcolor{micssoftteal!75}
+      \textbf{Why $\mathcal{O}(1)$ \code{HOTL} only in Part~I vs.\ Stack \code{RD}?} &
+      \code{HOTL} inverts an \textbf{end-of-kernel reuse-time histogram} $P(rt=k)$ without per-step slot identities &
+      Cannot identify \textbf{which \code{64B} block} sits at slot $k$ (\code{Tab-RD}) or \textbf{localized $t$-step spikes} (\code{VitaBeta}) &
+      Part~II scans bounded $64$-slot stack ($\mathcal{O}(1)$); Part~III tracks per-inst $\mathrm{RD}_t$ for \code{PELT} boundaries \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Synchronization vs.\ speculation dictates engine jumping vs.\ trace pruning, and coupled GPU tags + per-step block identity explain why both \code{HRD} and standalone \code{HOTL} break outside their regimes.}
+  {Hardware physics dictates why engine-level event jumping and trace-level loop pruning cannot swap places. On a GPU, up to 48 warps per SM synchronize at hardware \code{BAR.SYNC} and \code{mbarrier} barriers while merging requests into shared 4-bit sector \code{MSHR}s, and modern \code{FlashInfer} or \code{CUTLASS} kernels execute only 1 to 4 outer tiles per thread block---so deleting interior warp instructions deadlocks barriers, whereas $78.5\%$ to $80.7\%$ of active SM clocks issue zero instructions and can be jumped algebraically with $0.00\%$ local drift. Conversely, a speculative 512-entry \code{ROB} CPU updates \code{TAGE} predictors, \code{CAM} load/store queues, and hardware prefetchers on almost every cycle, leaving few idle clock gaps, yet single- and few-core regions spend over $80\%$ of $500\text{M}$ instructions in warm steady-state loops that \code{VitaBeta} prunes cleanly at the trace level.\par\vspace{1.4mm}%
+  The same structural mismatch explains why Maeda et al.'s \code{HRD} fails in both Part~I and Part~II. On GPUs, \code{HRD} runs uncoupled 32-byte and 128-byte stacks, missing the non-Markovian parent-tag eviction captured by Theorem~5.5.1's coupled path-maximum. On memory synthesis, \code{HRD} samples top-down from decoupled 4-kilobyte page histograms and separates Read and Write streams, inflating small-L1 MAE by $6.2\times$ ($0.123$ vs.\ $0.020$). Finally, \code{HOTL} is ideal in Part~I because inverting an end-of-kernel reuse histogram yields 21-size MRCs in $\mathcal{O}(1)$ time, whereas Part~II needs exact per-step block identity $\mathcal{S}_{t-1}[\widehat{\mathrm{RD}}_t]$ ($\mathcal{O}(1)$ over 64 slots) and Part~III needs localized per-instruction $\mathrm{RD}_t$ trajectories to locate phase boundaries.}
+
+\QAEntry
+  {OQ-4 (Pages 3 \& 5): \code{128B--16KB} Cache Scale, Privacy \& Trace Schemas}
+  {Why does Part~II (\code{Tab-RD}) evaluate sub-kilobyte \code{128B--16KB} L1 caches while Parts~I and III evaluate up to \code{96 MiB} L2 and \code{2 MB} LLC, what formal privacy guarantee does \code{Tab-RD} provide, and can a \code{Tab-RD} trace feed \code{VitaBeta} or \code{GPUsim}?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}P{33mm} Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Cross-Pillar Audit Item} &
+      \QAThdr{Empirical / Architectural Fact} &
+      \QAThdr{Candid Scope Boundary / Risk} &
+      \QAThdr{Verified Mitigation \& System Role} \\
+      \midrule
+      \textbf{Why \code{128B--16KB} L1 in \code{Tab-RD} vs.\ \code{96 MiB} / \code{2 MB}?} &
+      In Ch.~3's $10\text{M}$-request \code{SPEC17} windows, \textbf{$94.7\%$ of finite \code{64B} reuses occur at $\mathrm{RD}_0 \le 64$ (\code{4 KB})} &
+      Even the \textbf{ground-truth $10\text{M}$ trace} drops to \textbf{$0.000$ L1 miss ratio} at \code{4 KB}, \code{8 KB}, and \code{16 KB} (Table~3.5) &
+      \code{128B--2KB} tests the active MRC knee ($2.0\text{ pp}$ MAE) \& \code{4 KB} tests L1-to-L2 filtering ($4.9\%$ err); \code{32--64 KB} cliffs need deeper log-buckets \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{Privacy threat model across IP firewall} &
+      Exports $1\text{M}$ synthetic \code{(Op, Size, PC, Addr)} tuples; \textbf{zero binaries, opcodes, or reg values} cross firewall &
+      Standard cross-entropy \code{GPT-2} gives \textbf{generative obfuscation}, \textit{not} cryptographic or $(\varepsilon,\delta)$-DP (\code{Path 0} memorization) &
+      Combine \code{GPT-2} with \textbf{\code{DP-SGD}} + \textbf{keyed \code{4 KB} page/\code{PC} hashing}---Mattson stack is $100\%$ bijection-invariant! \\
+      \textbf{Can \code{Tab-RD} traces drive \code{ChampSim} or \code{GPUsim}?} &
+      \code{Tab-RD} emits \textbf{uncore memory-only tuples} \code{(Op, Size, PC, Addr)} with uniform $\Delta\mathrm{IC}=1$ &
+      Lacks \code{ALU}/branch opcodes \& \code{ROB} reg dependencies (\code{ChampSim}) and $32$-lane \code{SASS} masks (\code{GPUsim}) &
+      \textbf{Disjoint regimes}: \code{Tab-RD} drives external uncore/DRAM \code{gem5} DSE; \code{VitaBeta} \& \code{GPUsim} accelerate in-house timing pipelines \\
+      \rowcolor{micssoftteal!75}
+      \textbf{Can \code{VitaBeta} and \code{GPUsim} compose?} &
+      Interior warp pruning breaks \code{BAR.SYNC}, \textbf{but} outer grids dispatch hundreds of homogeneous \textbf{\code{CTA} waves} &
+      Skipping interior \code{CTA} waves naively leaves shared \code{96 MiB} \code{L2} under-warmed at phase shifts &
+      \textbf{Wave-level composition} (Ch.~6 \S 6.4.3): \code{AR(1)-PELT} prunes stationary \code{CTA} waves + \code{HOTL} $vt(C_{\mathrm{L2}})$ warms \code{L2} + \code{GPUsim} ($21.3\times$) \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {\code{94.7\%} of $10\text{M}$ \code{SPEC17} reuses fall within \hl{\code{RD <= 64} (\code{4 KB})}, keyed page hashing preserves Mattson stacks exactly, and \code{PELT} composes orthogonally with \code{GPUsim} across \code{CTA} waves.}
+  {The cache capacity range in Chapter~3 comes directly from the working-set distribution of the $10\text{M}$-request \code{SPEC2017} evaluation traces, matching the \code{STM} and \code{HRD} benchmark protocol. Across those 12 traces, $94.7\%$ of all finite 64-byte reuses occur within stack depth 64---which equals 4 kilobytes---so even the ground-truth $10\text{M}$ trace drops to $0.000$ L1 miss ratio at 4, 8, and 16 kilobytes. Sweeping 128 bytes to 16 kilobytes therefore tests the active MRC knee over \code{128B--2KB} ($2.0$ percentage-point MAE) plus 4-kilobyte L1-to-L2 miss filtering ($4.9\%$ error), whereas evaluating 32-to-64-kilobyte L1 capacity cliffs requires longer multi-phase windows and logarithmic stack buckets beyond depth 64.\par\vspace{1.4mm}%
+  On privacy, we state candidly that default \code{Tab-RD} provides non-executable generative trace obfuscation---preventing raw binaries, ISA opcodes, register values, and verbatim $10\text{M}$ logs from crossing a corporate firewall---not formal $(\varepsilon, \delta)$-differential privacy, since unconstrained \code{GPT-2} could memorize cold \code{Path 0} addresses. When formal resistance against membership inference is required, \code{Tab-RD} composes directly with \code{DP-SGD} and keyed 4-kilobyte page and \code{PC} hashing, because Mattson stack distance is strictly invariant under any bijective block permutation. Finally, \code{Tab-RD} emits memory-only tuples for uncore cache/DRAM \code{gem5} sweeps and cannot drive \code{ChampSim} or \code{GPUsim}, whereas \code{VitaBeta}'s \code{AR(1)-PELT} can compose orthogonally with \code{GPUsim} at the whole-\code{CTA} grid-wave level.}
+
+\QAEntry
+  {OQ-5 (Pages 100--102): Accelerator Law, Unbuilt \code{SM130} \& Shared Blind Spot}
+  {Across your $770$-workload Synthesis (Page~100), what general law tells an architect which paradigm to apply to an unbuilt accelerator (\code{SM130}, TPU, or NPU), how do \code{GPUsim} and \code{Photon}/\code{PELT} stack, and what single vulnerability cuts across all three chapters?}
+  {%
+    \begin{tabularx}{\linewidth}{@{}P{31mm} P{23mm} Z Z Z@{}}
+      \toprule
+      \rowcolor{hkustnavy}
+      \QAThdr{Observability \& Speculation} &
+      \QAThdr{Target Hardware} &
+      \QAThdr{Prescribed Paradigm} &
+      \QAThdr{Day-1 Pre-RTL \& Gain} &
+      \QAThdr{Shared Unobserved-State Boundary} \\
+      \midrule
+      \textbf{Observable + Non-Speculative + Coupled} (Part~I) &
+      \code{SIMT} GPUs (\code{SM86}, \code{SM120}, unbuilt \code{SM130}), TPUs, NPUs &
+      \textbf{Next-Event Jump + Conservative \code{PDES}} + burst-volume \code{HOTL} ($V_t=\sum b_r$) &
+      RTL spec latencies/sizes work \textbf{Day~1 with zero \code{NCU}} (\code{clock64} only for closed cards); \textbf{$21.3\times$, $0.00\%$ 1-SM drift} &
+      Intra-\code{SMSP} dual-issue ($>1.0$ IPC bend), async \code{TMA}/\code{SMEM} overlap ($14.1$--$16.4\%$), uncompiled new ISA opcodes \\
+      \rowcolor{micsslatesoft!55}
+      \textbf{IP-Censored Uncore Boundary} (Part~II) &
+      External memory / DRAM vendor DSE across firewall &
+      \textbf{Causal \code{GPT-2} + Bounded Mattson \code{LRU} Stack} ($\mathcal{S}[\mathrm{RD}], \mathrm{RD}\le 64$) &
+      Exports $10\times$ shorter ($1\text{M}$) proxy; \textbf{$6.2\times$ lower small-L1 MAE} than \code{HRD} ($0.020$ vs.\ $0.123$) &
+      Uniform spacing $\Delta\mathrm{IC}=1$ ($+12.0\%$ DDR3 latency), $>\code{4 KB}$ stack cutoff, \code{Addr}$\to$\code{RD} exposure (\code{deepsjeng} $0.879$) \\
+      \textbf{Observable + Speculative + Steady Loops} (Part~III) &
+      OoO \code{x86}/\code{ARM} CPUs ($512$-\code{ROB}, \code{TAGE}, \code{SPP}/\code{Bingo}/\code{BERTI}) &
+      \textbf{Inverse \code{ROB} Stall Recovery (\code{ImputeFormer}/\code{1D-TV}) + \code{AR(1)-PELT}} &
+      Unmodified \code{ChampSim}/\code{gem5}; \textbf{$9.23\times$ 1-core ($5.47\%$, $\tau=1.00$)} \& \textbf{$23.9\times$ 4-core \code{gem5}} &
+      Sparse $10\times$ \code{Server} \code{TLB} walks ($30.5$--$40.1\%$, keep $\rho\le 4\times$) \& tight-barrier 4-core \code{MESI} ($16.3\%$) \\
+      \rowcolor{micssoftteal!75}
+      \textbf{Multi-Wave AI Kernels (Stacked)} (Ch.~6 \S 6.4.3) &
+      Long LLM prefill / GEMM ($100+$ \code{CTA} waves; vs.\ \code{Photon} [26]) &
+      \textbf{\code{AR(1)-PELT} \code{CTA}-Wave Pruning + \code{HOTL} $vt(C_{\mathrm{L2}})$ Warmup + \code{GPUsim}} &
+      \code{Photon} samples atop slow $26$--$54\text{ KIPS}$ \code{Accel-Sim}; wave pruning atop \textbf{$552.6\text{ KIPS}$ \code{GPUsim}} targets \textbf{$100\times+$} &
+      Requires inter-wave stationarity; data-dependent work-stealing still needs full-grid or execution-driven replay \\
+      \bottomrule
+    \end{tabularx}%
+  }
+  {Observability $\times$ speculation maps any accelerator to its exact paradigm, \code{PELT}/\code{Photon} stacks multiplicatively atop \code{GPUsim}, and unobserved sub-cycle/system overlap defines the shared frontier.}
+  {Every accelerator sits on two physical axes: trace observability and execution speculation versus synchronization coupling. When traces are observable in-house and execution is non-speculative---as in SIMT GPUs, systolic TPUs, or NPUs---local readiness timestamps are exact algebraic functions of issue times, so next-event jumping plus conservative \code{PDES} lookahead yields $10\times$ to $21\times$ engine speedups with $0.00\%$ intra-core drift, while online \code{HOTL} advances by coalesced burst volume $V_t$. For an unbuilt \code{SM130} chip, pipeline latencies, queue depths, and cache geometries come directly from the RTL specification---our 42 \code{clock64()} probes were only needed to measure undocumented commercial NVIDIA cards---so Day-1 cache and bandwidth sizing works with zero silicon, leaving RTL or execution-driven emulation only for brand-new uncompiled opcodes and sub-cycle port hazards.\par\vspace{1.4mm}%
+  When proprietary IP blocks trace export, generative \code{GPT-2} conditioning paired with a live Mattson stack (\code{Tab-RD}) preserves block-hit identity; when a 512-entry speculative \code{ROB} couples every active clock, \code{ROB}-anchored \code{AR(1)-PELT} pruning (\code{VitaBeta}) compresses repetitive steady-state loops. Moreover, just as \code{LoopPoint} and \code{VitaBeta} compound to $23.9\times$ on 4-core \code{gem5}, \code{AR(1)-PELT} whole-\code{CTA} wave pruning and \code{Photon}-style barrier sampling are orthogonal to \code{GPUsim} and stack multiplicatively atop our $552.6\text{ KIPS}$ engine using \code{HOTL} fill-time $vt(C_{\mathrm{L2}})$ to warm the \code{96 MiB} L2.\par\vspace{1.4mm}%
+  Across all 770 workloads, the single shared vulnerability is unobserved sub-cycle or system state omitted from the locality anchor: $\Delta\mathrm{IC}=1$ burst spacing in \code{Tab-RD}, $10\times$ \code{Server} \code{TLB} walks and \code{MESI} invalidations in \code{VitaBeta}, and intra-\code{SMSP} dual-issue plus async \code{TMA}/\code{SMEM} overlap ($14.1\%\text{--}16.4\%$) in \code{GPUsim}.}

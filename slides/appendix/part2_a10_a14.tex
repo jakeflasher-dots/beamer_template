@@ -1,0 +1,476 @@
+% =============================================================================
+% Final Defense Visual Q&A Appendix — Slice 2 (A-13 .. A-23, PDF Pages 151..161)
+% Part I: GPUsim (Thesis Ch. 5) — Ablations, NCU Audit, 6-Suite, PDES & Dirty-Q&A
+% Strictly ZERO footnotes, ZERO bottom strips, ZERO bottom footlines.
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% A-13 (GPUSIM): Complete 12-Mechanism Microarchitectural & NVBit Ablation
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-13 $\cdot$ 12-Mechanism Silicon \& \code{NVBit} Reconciliation Ablation}
+\hypertarget{app:A13}{}
+\AppendixQABanner{Which reverse-engineered Ampere / Blackwell hardware mechanisms and \code{NVBit} instrumentation fixes reduced naive $20\%$--$100\%$ modeling errors down to $<10\%$ silicon accuracy?}
+
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.40\linewidth}
+    \AppFigCard[micsteal]{Before-vs-After Subsystem Error Drops}{%
+      \includegraphics[width=\linewidth,height=56.2mm,keepaspectratio]{\AppFigDir/fig_app_a10_ablation_drops.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.585\linewidth}
+    \AppTableCard[hkustnavy]{12-Mechanism Hardware \& \texttt{NVBit} Reconciliation Matrix}{%
+      \fontsize{6.10pt}{7.05pt}\selectfont
+      \setlength{\tabcolsep}{1.85pt}%
+      \renewcommand{\arraystretch}{1.08}%
+      \begin{tabularx}{\linewidth}{@{}L{14.2mm} Y L{19.4mm} L{17.2mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Subsystem} & \textbf{\color{hkustnavy}Silicon / \code{NVBit} Delta} & \textbf{\color{hkustnavy}Naive Error} & \textbf{\color{hkustnavy}Post-Fix} \\
+        \midrule
+        \rowcolor{micsslatesoft!65}
+        \textbf{L1 Policy} & \code{LDG.EF} evict-first + \code{STG} alloc & \code{.CA} evict ($60.7\%$) & \PillGood{1.70\%} rate \\
+        \textbf{L1 MSHRs} & 4-bit sector MSHR ($m_{\mathrm{req}}$) & 128B merge ($44.5\%$) & \PillGood{1.50\%} hit \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{L1 Sib.\ Miss} & 512-line write dir (\code{SM86}) & Sibling leak ($6.1\%$) & \PillGood{0.19\%} miss \\
+        \textbf{L2 Write} & Full-32B \code{write-validate} (0 RFO) & Write RFO ($84.2\%$) & \PillGood{0.00\%} {\color{micsmuted}1.5\%} \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{SMEM Banks} & 128B sub-warp split ($2\text{c}/1\text{c}$) & Flat 32L ($90.4\%$) & \PillGood{2.18\%} conf \\
+        \textbf{Async Copy} & Dual-op \code{LDGSTS} L1 bypass & Drops src ($18.8\%$) & \PillGood{0.00\%} op \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{HW \code{TMA}} & \code{UR CUtensorMap} + \code{UTMALDG} & No \code{TMA} ($100\%$) & \PillGood{0.30\%} sec \\
+        \textbf{Local Spill} & 32b word-interleaved \code{STL}/\code{LDL} & Contig.\ ($75.9\%$) & \PillGood{1.80\%} ld \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{Gen.\ Atom} & Runtime \code{isspacep} SMEM decode & Sent to L2 ($64.4\%$) & \PillGood{2.19\%} wf \\
+        \textbf{Ctrl Mask} & Post-branch mask (\code{BRX}/\code{RPCMOV}) & Bad ind.\ mask & \PillGood{0.49\%} br \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{L1$\to$L2 Filt} & Store-hit filter + 8c coalescer & Raw stores ($14.9\%$) & \PillGood{6.82\%} rd \\
+        \textbf{Grid Wave} & Wave-tail $\Delta C_{\mathrm{wave}}(G)$ & Uncal.\ ($20.4\%$) & \PillGood{9.94\%} {\color{micsmuted}P50 7.3\%} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-14 (GPUSIM): Complete Nsight Compute Hardware Counter Validation Catalog
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-14 $\cdot$ Full \code{Nsight Compute} Hardware Counter Validation Catalog}
+\hypertarget{app:A14}{}
+\AppendixQABanner{Beyond headline IPC and L1 hit rate, how accurately does \code{GPUsim} match every hardware \code{Nsight Compute} counter across Core, L1, Shared, \code{TMA}, and L2, and why are specific cells marked \code{NR} or scoped?}
+
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.66\linewidth}
+    \AppTableCard[hkustnavy]{Hardware \texttt{NCU} Counter MAPE Across \texttt{SM86} (RTX 3090 Ti) \& \texttt{SM120} (RTX 5090)}{%
+      \fontsize{5.95pt}{6.95pt}\selectfont
+      \setlength{\tabcolsep}{1.65pt}%
+      \renewcommand{\arraystretch}{1.10}%
+      \begin{tabularx}{\linewidth}{@{}L{7.6mm} Y L{21.2mm} L{18.0mm} L{14.2mm} L{11.6mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Sub.} &
+        \textbf{\color{hkustnavy}\code{NCU} Counter} &
+        \textbf{\color{hkustnavy}\code{SM86} Scoped {\color{micsgray}(All)}} &
+        \textbf{\color{hkustnavy}\code{SM120} Scoped} &
+        \textbf{\color{hkustnavy}\code{SM120} All} &
+        \textbf{\color{hkustnavy}Corr.} \\
+        \midrule
+        \rowcolor{micsslatesoft!65}
+        \textbf{Core} & SM Active IPC & \textbf{6.70\%} {\color{micsmuted}(19.4\%)} & \textbf{9.36\%} {\color{micsmuted}(P50 6.2\%)} & 9.45\% & $r{=}0.98$ \\
+        \rowcolor{hkustsoftteal!65}
+        \textbf{Core} & \textbf{SM Elapsed IPC} & \textbf{9.20\%} {\color{micsmuted}(11.9\%)} & \textbf{9.94\%} {\color{micsmuted}(P50 7.3\%)} & 10.64\% & $r{=}0.99$ \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{Core} & Active Warps / Cyc & \textbf{\color{micsteal}2.89\%} {\color{micsmuted}(2.86\%)} & \PillInfo{NR in SM120} & \PillInfo{NR} & \code{SM86} \\
+        \rowcolor{hkustsoftteal!65}
+        \textbf{L1} & \textbf{L1 Sector Hit Rate} & \textbf{6.07\%} {\color{micsmuted}(2.46\%)} & \textbf{\color{micsteal}1.70\%} {\color{micsmuted}(4,758L)} & \textbf{\color{micsteal}1.00\%} & $r{=}0.997$ \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{L1} & Global LD Hit Sec. & \textbf{6.85\%} {\color{micsmuted}(0.05\%)} & \textbf{\color{micsteal}1.50\%} {\color{micsmuted}(2,714L)} & \textbf{\color{micsteal}0.07\%} & $r{=}0.998$ \\
+        \textbf{L1} & Global LD Miss Sec. & \textbf{6.09\%} {\color{micsmuted}(12.4\%)} & \textbf{\color{micsteal}0.19\%} & \textbf{\color{micsteal}0.08\%} & $r{=}0.997$ \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{SMEM} & Shared LD / ST Wf & 9.20\% {\color{micsmuted}/ 2.3\%} & 7.25\% {\color{micsmuted}/ 0.08\%} & 8.89\% & $r{=}0.99$ \\
+        \textbf{SMEM} & Bank Conflicts & \PillInfo{NR} {\color{micsmuted}(wf 9.2\%)} & \textbf{\color{micsteal}2.18\%} {\color{micsmuted}(P50 0\%)} & \textbf{\color{micsteal}2.38\%} & $r{=}0.999$ \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{Async} & \code{TMA} Read Sectors & \PillInfo{Pre-TMA N/A} & \textbf{\color{micsteal}0.30\%} {\color{micsmuted}($n{=}88$)} & \textbf{\color{micsteal}0.30\%} & $r{=}1.00$ \\
+        \textbf{L2} & L2 Read Hit Sectors & 8.46\% & \textbf{6.82\%} {\color{micsmuted}(17.0\% W)} & 7.67\% & $r{=}0.94$ \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{L2} & L2 Lookup Miss Sec. & 7.25\% {\color{micsmuted}(11.6\%)} & \textbf{\color{micsteal}0.98\%} & \textbf{\color{micsteal}1.45\%} & $r{=}0.996$ \\
+        \textbf{L2} & L2 Lookup Hit / Total & 6.65\% {\color{micsmuted}(3.60\%)} & \textbf{8.08\%} {\color{micsmuted}(hit)} & \textbf{\color{micsteal}0.94\%} {\color{micsmuted}(all)} & $r{=}0.99$ \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+  \begin{column}{0.325\linewidth}
+    \AppFigCard[micsteal]{Scoped vs.\ 100\% \& \texttt{NR} Schema}{%
+      \includegraphics[width=\linewidth,height=56.2mm,keepaspectratio]{\AppFigDir/fig_app_a11_ncu_audit.pdf}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-15 (GPUSIM): Per-Suite Validation Across All 6 Real Suites (625 Workloads)
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-15 $\cdot$ Per-Suite Validation Across All 6 Suites (625 Workloads, 23,950 Launches)}
+\hypertarget{app:A15}{}
+\AppendixQABanner{How does \code{GPUsim}'s accuracy hold up suite-by-suite across all 6 real suites---\code{SOL-ExecBench} (\code{L1}, \code{L2}, \code{Quant FP8/NVFP4}), \code{FlashInfer-Bench}, \code{CUTLASS 3.x}, and held-out \code{SimBench} stress probes?}
+
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.60\linewidth}
+    \AppTableCard[hkustnavy]{6-Suite IPC \& Sectored L1 Hit MAPE (Thesis Table 5.6 \& Fig.\ 5.15)}{%
+      \fontsize{6.15pt}{7.15pt}\selectfont
+      \setlength{\tabcolsep}{1.65pt}%
+      \renewcommand{\arraystretch}{1.12}%
+      \begin{tabularx}{\linewidth}{@{}L{20.2mm} C{10.2mm} L{18.4mm} Y C{13.2mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Benchmark Suite} &
+        \textbf{\color{hkustnavy}Wklds} &
+        \textbf{\color{hkustnavy}\code{SM86} IPC / L1} &
+        \textbf{\color{hkustnavy}\code{SM120} IPC / L1} &
+        \textbf{\color{hkustnavy}Regime} \\
+        \midrule
+        \rowcolor{micsslatesoft!65}
+        \textbf{\code{SOL-Exec} L1}\par {\color{micsmuted}Single-Op (124m)} &
+        \textbf{169}\par {\color{micsgray}(69+100)} &
+        \textbf{9.17\%} P50\par {\color{micsmuted}1.36\% L1 (200w)} &
+        \textbf{\color{micsteal}9.71\%} Elap\par {\color{micsmuted}6.94\% P50 $\cdot$ 1.17\% L1} &
+        \PillGood{Single-Op} \\
+        \textbf{\code{SOL-Exec} L2}\par \textcolor{micsmuted}{Fused MoE / Attn} &
+        \textbf{148}\par \textcolor{micsgray}{(53+95)} &
+        \textcolor{micsmuted}{Pooled in \code{SOL} (200w)} &
+        \textcolor{micsmuted}{Pooled in \code{SOL} (195w)} &
+        \PillGood{Fused Ops} \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{\code{SOL} Quant}\par \textcolor{micsmuted}{FP8 / NVFP4} &
+        \textbf{69}\par \textcolor{micsgray}{(34+35)} &
+        \textcolor{micsmuted}{Pooled above} &
+        \textbf{\color{micsteal}10.70\%} Elap\par \textcolor{micsmuted}{7.84\% P50 $\cdot$ 0.98\% L1} &
+        \PillGood{FP8/NVFP4} \\
+        \rowcolor{micswarmbg!70}
+        \textbf{\code{FlashInfer}}\par \textcolor{micsmuted}{Paged GQA / MLA} &
+        \textbf{51}\par \textcolor{micsgray}{(25+26)} &
+        \textcolor{micsmuted}{Pooled above} &
+        \textbf{\color{micshl}14.06\%} Elap\par {\color{micsmuted}11.6\% P50 $\cdot$ 2.86\% L1} &
+        \PillWarn{KV Attn} \\
+        \rowcolor{micswarmbg!70}
+        \textbf{\code{CUTLASS 3.x}}\par {\color{micsmuted}Async \code{TMA+HMMA}} &
+        \textbf{34}\par {\color{micsgray}(19+15)} &
+        \textbf{\color{micsteal}7.56\%} Mean\par {\color{micsmuted}6.51\% P50 (16w)} &
+        \textbf{\color{micshl}16.37\%} Elap\par {\color{micsmuted}\textbf{9.64\%} P50 $\cdot$ 0.00\% L1} &
+        \PillWarn{TMA+MMA} \\
+        \textbf{\code{SimBench}}\par {\color{micsmuted}Held-Out Stress} &
+        \textbf{154}\par {\color{micsgray}(86+68)} &
+        13.57\% Mean\par {\color{micsmuted}3.38\% L1 (67w)} &
+        \textbf{\color{micsteal}9.39\%} Elap\par {\color{micsmuted}6.39\% P50 $\cdot$ 3.33\% L1} &
+        \PillGood{Stress} \\
+        \midrule
+        \rowcolor{hkustsoftteal!80}
+        \textbf{\color{hkustnavy}Total Corpus} &
+        \textbf{625}\par {\color{micsgray}(286+339)} &
+        \textbf{9.20\%} locked\par {\color{micsmuted}6.07\% L1 (12.4KL)} &
+        \textbf{9.94\%} Mean\par {\color{micsmuted}\textbf{7.33\%} P50 $\cdot$ \textbf{1.70\%} L1} &
+        \PillInfo{23,950 Lnch} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+  \begin{column}{0.385\linewidth}
+    \AppFigCard[micsteal]{Per-Suite IPC Mean \& \texttt{P50} (\texttt{SM120} \& \texttt{SM86})}{%
+      \includegraphics[width=\linewidth,height=56.2mm,keepaspectratio]{\AppFigDir/fig_app_a12_suite_quantiles.pdf}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-16 (GPUSIM): Multi-SM PDES Determinism & 12-Worker Batch Scaling
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-16 $\cdot$ Multi-SM \code{PDES} Determinism, 12-Worker Batch \& Counterfactual DSE}
+\hypertarget{app:A16}{}
+\AppendixQABanner{How does \code{GPUsim} synchronize all $84$--$170$ SMs intra-kernel over one shared min-heap $\mathcal{Q}$ ($160$--$210\text{c}$ L2 lookahead, $0.00\%$ drift), dispatch $23{,}950$ launches across 12 host workers ($101.9\text{s}$), and stay valid on L2 / DRAM sweeps?}
+
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.435\linewidth}
+    \AppFigCard[micsteal]{Shared Heap $\mathcal{Q}$ \& 12-Worker Batch Scaling}{%
+      \includegraphics[width=\linewidth,height=56.2mm,keepaspectratio]{\AppFigDir/fig_app_a13_pdes_scaling.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.55\linewidth}
+    \AppTableCard[hkustnavy]{Intra-Kernel Heap $\mathcal{Q}$, 12-Worker Batch \& Counterfactual Validity}{%
+      \fontsize{6.00pt}{7.00pt}\selectfont
+      \setlength{\tabcolsep}{1.55pt}%
+      \renewcommand{\arraystretch}{1.18}%
+      \begin{tabularx}{\linewidth}{@{}L{16.0mm} L{12.6mm} L{11.2mm} Y L{15.4mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Mechanism} &
+        \textbf{\color{hkustnavy}Path} &
+        \textbf{\color{hkustnavy}Safe $W$} &
+        \textbf{\color{hkustnavy}Determinism Rule} &
+        \textbf{\color{hkustnavy}DSE Validity} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}
+        \textbf{Intra-Kernel $\mathcal{Q}$} & $84\text{--}170$ SMs & 210 / 160c & Min-heap $\mathcal{Q} \le L_{\mathrm{L2,min}}$ ($+1.37\%$, 0 null) & \PillGood{0.00\%} vs.\ $\Delta t{=}1$ \\
+        \textbf{12W Batch} & $23{,}950$ lnch & Launch-par & $44.1\text{s}$ (\code{SM86}) + $57.8\text{s}$ (\code{SM120}) $= \mathbf{101.9\text{s}}$ & \PillGood{0.00\%} 1..12W \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{L2 \code{ATOMG}/\code{RED}} & L2 RMW & 210 / 160c & \textbf{5-key} \code{(t,Slice,SM,}\par \code{Warp,Seq)} order & \PillGood{Exact} RMW \\
+        \textbf{CTA \code{bar.sync}} & SM / L2 poll & 0 / 160c & SM-local \code{BAR} ($0\text{c}$); spin-loop cap & \PillGood{$<$2\%} $0.5\text{--}2\times$ \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{\code{SM90+} Cluster} & \code{DSMEM} ext. & 30--60c & GPC sub-barrier inside $160\text{--}210\text{c}$ L2 & \PillInfo{Cluster Ext.} \\
+        \textbf{Async \code{TMA}} & \code{TRYWAIT} & 160c+\code{tx} & Byte + phase completion ($<2\%$ L2/DRAM) & \PillBad{No ISA Sweep} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-17 (GPUSIM): SM Active IPC Dual-Issue Bend & FlashInfer / CUTLASS Audit
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-17 $\cdot$ SM Active IPC Dual-Issue Bend \& \code{FlashInfer} / \code{CUTLASS} Audit}
+\hypertarget{app:A17}{}
+\AppendixQABanner{Why does \code{GPUsim} SM \code{Active IPC} track $1{:}1$ below $1.0\text{ inst/cyc/SM}$ yet bend downward above $1.0$ ($\sim 1.36$ vs.\ $\sim 2.16$ silicon), and what causes $14.06\%$ and $16.37\%$ errors on \code{FlashInfer} and \code{CUTLASS 3.x}?}
+
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.445\linewidth}
+    \AppFigCard[micsteal]{SM Active IPC Bend \& Async Overlap}{%
+      \includegraphics[width=\linewidth,height=56.2mm,keepaspectratio]{\AppFigDir/fig_app_a14_smsp_dual_issue.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.54\linewidth}
+    \AppTableCard[hkustnavy]{Sub-Core Dual-Issue \& Async Overlap Audit (5 Residual Sources)}{%
+      \fontsize{6.30pt}{7.35pt}\selectfont
+      \setlength{\tabcolsep}{1.75pt}%
+      \renewcommand{\arraystretch}{1.18}%
+      \begin{tabularx}{\linewidth}{@{}L{15.0mm} L{11.8mm} L{14.4mm} Y L{14.8mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Mechanism} &
+        \textbf{\color{hkustnavy}Kernels} &
+        \textbf{\color{hkustnavy}Observed} &
+        \textbf{\color{hkustnavy}Undocumented Silicon Detail} &
+        \textbf{\color{hkustnavy}\code{GPUsim}} \\
+        \midrule
+        \rowcolor{micsslatesoft!65}
+        \textbf{SM Dual-Issue} & Dense MMA & \PillGood{6.7--9.4\%} & Co-issues \code{HMMA} + \code{IADD3}/\code{LDS} ($2.16$ vs.\ $1.36$) & $\le 1$ / SMSP \\
+        \textbf{RF \& \code{.reuse}} & Dense FP32 & \PillGood{$<$4.0\%} & Proprietary 2-bank RF hash \& \code{.reuse} & $0\text{c}$ / $+3\text{c}$ \\
+        \rowcolor{micswarmbg!75}
+        \textbf{\code{HMMA}+\code{LDSM}} & \code{CUTLASS} & \PillWarn{16.37\%} {\color{micsgray}P50 9.6\%} & Async \code{TMA} SMEM bank-steal vs.\ \code{LDSM} & 32-bank MMA \\
+        \rowcolor{micswarmbg!75}
+        \textbf{\code{TMA}+\code{mbar}} & \code{FlashInfer} & \PillWarn{14.06\%} {\color{micsgray}11.6\% Act} & Async \code{TMA} flit jitter vs.\ \code{TRYWAIT} & Byte + phase \\
+        \rowcolor{micsslatesoft!65}
+        \textbf{96M L2 Cliff} & Big GEMM & \PillGood{6.82\%} & Proprietary 11-GPC L2 slice hash & Sectored L2 \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-18 (GPUSIM — NEW A-GPU-1): Pre-RTL DSE Under Static ptxas 23-Bit Stall Hints
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-18 $\cdot$ Pre-RTL DSE Under Static \texttt{ptxas} 23-Bit Stall Hints \& ISA Boundaries}
+\hypertarget{app:A18}{}
+\AppendixQABanner{How can \texttt{GPUsim} explore new ALU, cache, \texttt{SMEM}, and DRAM latencies before RTL exists if the SASS binary's static 23-bit stall counts were compiled by \texttt{ptxas} for existing silicon?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.445\linewidth}
+    \AppFigCard[micsteal]{4-Bit Math Stall vs.\ Dynamic Scoreboard Wakeups}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_gpu_dse_ptxas.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.54\linewidth}
+    \AppTableCard[hkustnavy]{6-Regime Pre-RTL Parameter Sweep Validity Matrix}{%
+      \fontsize{5.85pt}{6.80pt}\selectfont
+      \setlength{\tabcolsep}{1.45pt}%
+      \renewcommand{\arraystretch}{1.08}%
+      \begin{tabularx}{\linewidth}{@{}L{17.8mm} Y C{17.4mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Swept Subsystem} & \textbf{\color{hkustnavy}Hazard Control \& Binary Interaction} & \textbf{\color{hkustnavy}Validity} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ L1 / L2 / Policy}\par {\color{micsgray}(128B--128M, \texttt{.EF})} & Driven dynamically by $C_{\mathrm{pend}}[w,\texttt{B0..5}]$ \& $\tau_{\mathrm{bar}}$; ignores static 4-bit \texttt{Stall} & \PillGood{0 Recomp.} \\
+        \textbf{2.\ SMEM \& MIO}\par {\color{micsgray}(\texttt{LDSM}, banks, RFC)} & Driven by \texttt{B0..5} + capacity-$C$ release ring $\rho_{k-C}$ ($29\text{c}\to 20\text{c}$) & \PillGood{0 Recomp.} \\
+        \rowcolor{micsslatesoft!65}\textbf{3.\ NoC \& DRAM}\par {\color{micsgray}(160--800c, BW)} & Driven by global min-heap $\mathcal{Q}$ + \texttt{mbarrier} \texttt{tx\_bytes} completion & \PillGood{$<$2\% Drift} \\
+        \textbf{4.\ Faster Math}\par {\color{micsgray}(e.g.\ 4c $\to$ 2c ALU)} & Legacy 4c hint remains RAW-safe ($+2\text{c}$ conservative); \texttt{-arch=sm\_120} unlocks full gain & \PillInfo{RAW-Safe} \\
+        \rowcolor{hkustsoftblue!55}\textbf{5.\ Slower Math}\par {\color{micsgray}(e.g.\ 4c $\to$ 6c+ ALU)} & Static \texttt{Stall=4} under-waits; optional per-register $\tau_{\mathrm{reg}}[w,r] = t + L_{\mathrm{new}}$ guards RAW & \PillGood{$\tau_{\mathrm{reg}}$ Floor} \\
+        \rowcolor{hkustsoftred!55}\textbf{6.\ Unbuilt ISA}\par {\color{micsgray}(\texttt{WGMMA}, \texttt{tcgen05})} & Absent in legacy SASS ($50\text{--}99\%$ gap); requires early internal \texttt{ptxas} or functional emitter & \PillBad{Needs ISA} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-19 (GPUSIM — NEW A-GPU-2): F_2 XOR Bank Swizzling & Async TMA / mbarrier
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-19 $\cdot$ Shared-Memory $\mathbb{F}_2$ XOR Bank Swizzling \& Async \texttt{TMA} / \texttt{mbarrier} Fidelity}
+\hypertarget{app:A19}{}
+\AppendixQABanner{How does \texttt{GPUsim} cut Blackwell shared-memory bank-conflict error from $90.35\%$ to $2.18\%$ under \texttt{CuTe} $\mathbb{F}_2$ XOR swizzling, and how are zero-address \texttt{UTMALDG} descriptors and \texttt{SYNCS.PHASECHK} modeled within $0.32\%$?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.445\linewidth}
+    \AppFigCard[micsteal]{128B/clk $\mathbb{F}_2$ XOR Phases \& \texttt{CUtensorMap} \texttt{TMA}}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_gpu_xor_tma.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.54\linewidth}
+    \AppTableCard[hkustnavy]{On-Chip \texttt{SMEM} Bank Phases \& Async \texttt{DMA} Reconciliation Matrix}{%
+      \fontsize{5.85pt}{6.80pt}\selectfont
+      \setlength{\tabcolsep}{1.45pt}%
+      \renewcommand{\arraystretch}{1.08}%
+      \begin{tabularx}{\linewidth}{@{}L{18.2mm} Y C{16.8mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Mechanism} & \textbf{\color{hkustnavy}Physical \& \texttt{NVBit} Implementation} & \textbf{\color{hkustnavy}Error Drop} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ 128B/clk Split}\par {\color{micsgray}(\texttt{LDS.32/64/128})} & Splits 256B/512B matrix loads into $P_{\mathrm{base}}{=}2,4$ 8-lane phases ($\Delta_{\mathrm{wf}}{=}2\text{c}/1\text{c}$) & \PillGood{90.4$\to$2.18\%} \\
+        \textbf{2.\ $\mathbb{F}_2$ XOR Swizzle}\par {\color{micsgray}(\texttt{Swizzle<3,3,3>})} & $b = 4(r \oplus c)$ preserves 16B/128B \texttt{TMA}/\texttt{LDSM} alignment with \textbf{0 byte padding} & \PillGood{0 SRAM Pad} \\
+        \rowcolor{micsslatesoft!65}\textbf{3.\ \texttt{LDSM} Pipe}\par {\color{micsgray}(Matrix vs.\ scalar)} & Separates 29c (\texttt{SM86}) / 20c (\texttt{SM120}) \texttt{LDSM} pipe from scalar \texttt{LDS} & \PillGood{58.4$\to$0.10\%} \\
+        \textbf{4.\ Dual \texttt{LDGSTS}}\par {\color{micsgray}(\texttt{cp.async})} & Captures both \texttt{[SMEM dst]} \& \texttt{[GMEM src]}, bypassing L1 tags via \texttt{DEPBAR.LE} FIFO & \PillGood{18.8$\to$0.00\%} \\
+        \rowcolor{hkustsoftteal!65}\textbf{5.\ HW \texttt{TMA}}\par {\color{micsgray}(\texttt{UTMALDG}/\texttt{STG})} & Decodes 128b \texttt{CUtensorMap} in \texttt{URk..UR(k+3)} across all 16 dtypes incl.\ \texttt{FP4}/\texttt{FP6} & \PillGood{0.32\% ($r{=}1$)} \\
+        \textbf{6.\ \texttt{mbarrier}}\par {\color{micsgray}(\texttt{PHASECHK})} & Decrements \texttt{tx\_bytes} per 32B sector; wakes consumer at $\max(t_{\mathrm{arr}}, \max t_{\mathrm{fill}})$ & \PillInfo{Byte+Phase} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-20 (GPUSIM — NEW A-GPU-3): Causal L2 Lookahead Invariants & Trace Limits
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-20 $\cdot$ Causal L2 Lookahead (\texttt{+210c/+160c}) Invariants \& Trace Failure Boundaries}
+\hypertarget{app:A20}{}
+\AppendixQABanner{When do cross-SM atomics, L2 eviction races, \texttt{MEMBAR}, dynamic MoE / paged-KV routing, warp scheduling shifts, persistent work-stealing, or \texttt{30c} cluster \texttt{DSMEM} break \texttt{GPUsim}?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.445\linewidth}
+    \AppFigCard[micsteal]{Min-Heap $\mathcal{Q}$ Causality vs.\ \texttt{30c} Cluster \texttt{DSMEM}}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_gpu_lookahead_boundaries.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.54\linewidth}
+    \AppTableCard[hkustnavy]{Safe Causality Invariants vs.\ True Trace-Replay Boundaries}{%
+      \fontsize{5.85pt}{6.80pt}\selectfont
+      \setlength{\tabcolsep}{1.45pt}%
+      \renewcommand{\arraystretch}{1.08}%
+      \begin{tabularx}{\linewidth}{@{}L{18.4mm} Y C{17.0mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Interaction} & \textbf{\color{hkustnavy}Causal Heap / Trace Replay Behavior} & \textbf{\color{hkustnavy}Boundary} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ Cross-SM \texttt{ATOM}}\par {\color{micsgray}(\& L2 eviction)} & SMs never mutate L2 locally; heap $\mathcal{Q}$ pops \texttt{(t,Fill<Req<Wake,Slice,SM,Seq)} in order & \PillGood{0.00\% Drift} \\
+        \textbf{2.\ \texttt{STG+MEMBAR}}\par {\color{micsgray}(Global fence)} & Clamps $\underline{t}{=}t_{\mathrm{req}}$, flushes 8c coalescer, wakes on Write-Ack $\ge t_{\mathrm{req}}{+}L_{\mathrm{L2}}$ (0 null msgs) & \PillGood{Deadlock-Free} \\
+        \rowcolor{micsslatesoft!65}\textbf{3.\ MoE \& Paged KV}\par {\color{micsgray}(Indirect ptrs)} & Runtime \texttt{NVBit} captures exact non-speculative 64b indirect addresses \& \texttt{BRX} masks & \PillGood{0.01\% LD Err} \\
+        \textbf{4.\ \texttt{CGGTY} Order}\par {\color{micsgray}(DSE warp shift)} & Active issue bursts step $\Delta t{=}1$, dynamically re-sorting ready warps $W_{\mathrm{rdy}}$ under new latencies & \PillGood{Dynamic Issue} \\
+        \rowcolor{hkustsoftred!55}\textbf{5.\ Work-Stealing}\par {\color{micsgray}(\texttt{atomicAdd} queue)} & Trace freezes captured CTA-to-tile map; timing-dependent persistent queues or spin-locks drift & \PillBad{Frozen Queue} \\
+        \rowcolor{micswarmbg!70}\textbf{6.\ \texttt{30c} \texttt{DSMEM}}\par {\color{micsgray}(\texttt{SM90+} cluster)} & Intra-GPC \texttt{DSMEM} bypasses 160--210c L2 floor; requires 2-tier $\Delta_{\mathrm{cluster}}{\approx}30\text{c}$ sub-horizon & \PillWarn{30c Sub-Heap} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-21 (GPUSIM — NEW A-GPU-4): Why HOTL Matches 16/32-Way Hashed Caches & Phases
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-21 $\cdot$ Why \texttt{HOTL} Matches \texttt{16/32-Way} Hashed Caches \& Phase Shifts Within \texttt{0.41\,pp}}
+\hypertarget{app:A21}{}
+\AppendixQABanner{Given Xiang's stationarity assumption and fully associative stacks, why does \texttt{Sectored HOTL} match \texttt{16-way} GPU caches and multi-phase fused kernels within \texttt{0.41--0.44\,pp}, how does it relate to \texttt{.EF}, and when does it fail?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.445\linewidth}
+    \AppFigCard[micsteal]{Jensen Concavity, XOR Sets \& \texttt{sim-locality} vs.\ \texttt{sim-mem}}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_gpu_hotl_ergodicity_sets.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.54\linewidth}
+    \AppTableCard[hkustnavy]{Stationarity, Associativity \& Policy Separation Audit}{%
+      \fontsize{5.95pt}{6.95pt}\selectfont
+      \setlength{\tabcolsep}{1.50pt}%
+      \renewcommand{\arraystretch}{1.14}%
+      \begin{tabularx}{\linewidth}{@{}L{18.8mm} Y C{16.8mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Approximation} & \textbf{\color{hkustnavy}Physical GPU Property \& Error Bound} & \textbf{\color{hkustnavy}Audit} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ Multi-Phase}\par \textbf{Jensen Bound} & $\mathbb{E}[fp(W)] \le fp(\mathbb{E}[W])$ via $\Delta^2 fp \le 0$; 2\,KiB hist reset per launch across 23,950 launches & \PillGood{0.44 / 0.41 pp} \\
+        \textbf{2.\ Coupled \texttt{max}}\par \textbf{Cutoff} & $rt_{\max,s} \ge vt_{\mathrm{L}}(c)$ only over-predicts on isolated self-hit bursts; 48-warp SPMD interleaves tiles & \PillGood{SPMD Smooth} \\
+        \rowcolor{micsslatesoft!65}\textbf{3.\ XOR Set Hash}\par \textbf{\& Smith 16-Way} & Silicon bitwise XOR set hashing spreads power-of-2 tile strides uniformly across 64 sets (0 fitted params) & \PillGood{XOR-Hashed} \\
+        \textbf{4.\ \texttt{HOTL} $\perp$ \texttt{.EF}}\par \textbf{Timing Cache} & \texttt{sim-locality} sizes intrinsic pure-LRU working sets; \texttt{sim-mem} models \texttt{.EF} streaming + set ways & \PillInfo{0 Cross-Talk} \\
+        \rowcolor{hkustsoftred!55}\textbf{5.\ Pathological}\par \textbf{1-Set Thrashing} & Unswizzled stride hammering 1 unhashed set ($>16$ ways while 63 sets sit empty) breaks uniform Smith projection & \PillBad{Caught in Mem} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-22 (GPUSIM — NEW A-GPU-5): Forensic NCU Hygiene: Nonzero-Hit SM120, WMAPE & DRAM
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-22 $\cdot$ Forensic Hygiene: Nonzero-Hit \texttt{SM120} L1, \texttt{96\,MiB} L2 \texttt{WMAPE} \& Scoped \texttt{DRAM}}
+\hypertarget{app:A22}{}
+\AppendixQABanner{Since $73.9\%$ of Blackwell load launches stream with zero L1 hits and an $88.6\%$ flat MRC plateau, are \texttt{GPUsim}'s L1 and MRC errors diluted by zeros---and why are \texttt{dram\_\_sectors\_*} counters scoped out?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.445\linewidth}
+    \AppFigCard[micsteal]{Strict Nonzero-Hit L1, 12-Size MRC \& \texttt{dram\_\_sectors}}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_gpu_forensic_hygiene.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.54\linewidth}
+    \AppTableCard[hkustnavy]{Zero-Dilution \& Hardware PMU Scope Forensic Audit}{%
+      \fontsize{5.95pt}{6.95pt}\selectfont
+      \setlength{\tabcolsep}{1.50pt}%
+      \renewcommand{\arraystretch}{1.14}%
+      \begin{tabularx}{\linewidth}{@{}L{18.8mm} Y C{16.8mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Forensic Check} & \textbf{\color{hkustnavy}Strict Filtered Measurement (\S5.6.2)} & \textbf{\color{hkustnavy}Verdict} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ Nonzero-Hit}\par \textbf{\texttt{SM120} L1 Only} & $73.9\%$ \texttt{TMA}/\texttt{.EF} launches have 0 hits; \textbf{nonzero-hit only:} LD Hit $\mathbf{1.50\%}$ ($n{=}2{,}714$), Unified $\mathbf{1.70\%}$ ($n{=}4{,}758$) & \PillGood{0 Dilution} \\
+        \textbf{2.\ Strict 12-Size}\par \textbf{L1 MRC Grid} & Excludes flat $88.6\%$ plateau above $256\,\text{KiB}$: $\mathbf{0.44 / 0.41\,\text{pp}}$ on \texttt{128B--256KiB} vs.\ $0.34 / 0.42\,\text{pp}$ on 21 sizes & \PillGood{Strict L1 Grid} \\
+        \rowcolor{micswarmbg!70}\textbf{3.\ \texttt{96\,MiB} L2}\par \textbf{APE vs.\ \texttt{WMAPE}} & \texttt{SM120} L2 Read Hit $= \mathbf{6.82\%}$ Mean (\texttt{P50=0\%}), rising to $\mathbf{17.01\%}$ sector-weighted \texttt{WMAPE} near 96\,MiB cliff & \PillWarn{96M Cliff} \\
+        \rowcolor{micsslatesoft!65}\textbf{4.\ Full Launch}\par \textbf{Cohort Parity} & \texttt{SM120} 10,796 matched vs.\ all 11,558 launches shifts Active IPC $9.36\% \to 9.45\%$ (no cherry-picking) & \PillInfo{Full Cohort} \\
+        \textbf{5.\ Scoped-Out}\par \textbf{\texttt{dram\_\_sectors}} & Silicon PMU ($+24.1\%$ / $+49.3\%$) counts OS MMU page walks, ECC/refresh \& dirty flushes; user L2 miss $= \mathbf{0.98\%}$ & \PillInfo{OS/ECC PMU} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% A-23 (GPUSIM — NEW A-GPU-6): Why Barrier Samplers & Akita Event Heaps Still Stall
+% -----------------------------------------------------------------------------
+\AppTag{GPUSIM}
+\begin{frame}[t]{A-23 $\cdot$ Why Barrier Samplers (\texttt{Photon}/\texttt{STEM}) \& \texttt{Akita} Event Heaps Still Stall}
+\hypertarget{app:A23}{}
+\AppendixQABanner{Why not rely on GPU barrier samplers (\texttt{TBPoint}, \texttt{Photon}, \texttt{STEM}) or \texttt{MGPUSim}/\texttt{Akita}'s discrete-event ``Smart Ticking,'' and is \texttt{MICRO'25}'s $20.4\%$ IPC error a fair baseline?}
+\begin{columns}[T,totalwidth=\linewidth]
+  \begin{column}{0.445\linewidth}
+    \AppFigCard[micsteal]{1--4 Tile LLM Ops, \texttt{Akita} Churn \& \texttt{NCU} Stall Floor}{%
+      \includegraphics[width=0.99\linewidth,height=55.5mm,keepaspectratio]{\AppFigDir/fig_app_gpu_samplers_akita.pdf}%
+    }
+  \end{column}
+  \begin{column}{0.54\linewidth}
+    \AppTableCard[hkustnavy]{Fair Baseline Audit \& Orthogonal Sampler Stacking}{%
+      \fontsize{5.95pt}{6.95pt}\selectfont
+      \setlength{\tabcolsep}{1.50pt}%
+      \renewcommand{\arraystretch}{1.14}%
+      \begin{tabularx}{\linewidth}{@{}L{18.8mm} Y C{16.8mm}@{}}
+        \toprule
+        \textbf{\color{hkustnavy}Method / Check} & \textbf{\color{hkustnavy}Physical Mechanism \& Measured Regime} & \textbf{\color{hkustnavy}Verdict} \\
+        \midrule
+        \rowcolor{hkustsoftteal!65}\textbf{1.\ Silicon \texttt{80\%}}\par \textbf{Stall Proof} & \texttt{NCU} Active IPC $= 0.228$ (\texttt{SM86}), $0.196$ (\texttt{SM120}) over $644.3\text{M}$ cyc $\implies P(k{=}0) \ge 1{-}\mathrm{IPC} = \mathbf{77.2\% / 80.4\%}$ & \PillGood{NCU Proven} \\
+        \textbf{2.\ \texttt{Photon} / \texttt{STEM}}\par \textbf{Barrier Samplers} & Keep \texttt{BAR.SYNC} safe, but shared 128K L1 \texttt{MSHR}s require all warps; 1--4 tile LLM ops still stall $78.5\text{--}80.7\%$ & \PillInfo{Stacks w/ Us} \\
+        \rowcolor{hkustsoftred!55}\textbf{3.\ \texttt{Akita} / \texttt{MGPUSim}}\par \textbf{Smart Ticking} & $>870$ components unsubscribe only when all buffers empty; pending 457c \texttt{MSHR}s force $\Delta t{=}1$ \texttt{Tick(t+1)} churn ($<90$\,KIPS) & \PillBad{MSHR Re-Tick} \\
+        \rowcolor{micsslatesoft!65}\textbf{4.\ \texttt{MICRO'25}}\par \textbf{Baseline Fairness} & Published $13.5\text{--}17.4\%$ cycle MAPE on legacy suites (\texttt{A6000}/\texttt{5070 Ti}); $20.4\%$ IPC \& $39\text{--}60.7\%$ cache on \texttt{SM120} AI & \PillInfo{84-SM Parity} \\
+        \rowcolor{hkustsoftteal!80}\textbf{5.\ \texttt{GPUsim}}\par \textbf{Underneath} & Skips intra-tile stalls in $\mathcal{O}(1)$/stall with 0 heap churn (\textbf{552.6\,KIPS}, $\mathbf{21.3\times}$); stacks to $\mathbf{100\times+}$ (\S6.4) & \PillGood{552.6 KIPS} \\
+        \bottomrule
+      \end{tabularx}%
+    }
+  \end{column}
+\end{columns}
+\end{frame}

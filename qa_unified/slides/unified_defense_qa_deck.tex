@@ -1,0 +1,381 @@
+\documentclass[aspectratio=169,11pt,professionalfonts]{beamer}
+
+\usepackage{hkustgz-mics}
+\usepackage{adjustbox}
+\usepackage{pifont}
+\renewcommand{\sfdefault}{qhv}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=micsink,bg=white}
+\setbeamersize{text margin left=2.2mm, text margin right=2.2mm}
+
+\graphicspath{%
+  {/home/jakeshea/5090_branch_1016/presentation/final_defense/}%
+  {/home/jakeshea/5090_branch_1016/presentation/tabrd_opening/}%
+  {/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/}%
+  {/home/jakeshea/5090_branch_1016/presentation/gpusim_opening/}%
+  {/home/jakeshea/5090_branch_1016/presentation/}%
+}
+
+\newcommand{\ThreeLogoStrip}{/home/jakeshea/5090_branch_1016/presentation/vitabeta_opening/assets/hkust_hkustgz_mics_strip.png}
+
+% Shared palette additions & defensive aliases
+\providecolor{micssoftteal}{HTML}{ECFDF5}
+\providecolor{micsred}{HTML}{DC2626}
+\providecolor{micssoftred}{HTML}{FEF2F2}
+\providecolor{micsgreen}{HTML}{0D8A72}
+
+% Shared tabularx column types (cleanly overriding Y from hkustgz-mics.sty without warnings)
+\makeatletter
+\expandafter\let\csname NC@find@Y\endcsname\relax
+\expandafter\let\csname NC@find@Z\endcsname\relax
+\expandafter\let\csname NC@find@L\endcsname\relax
+\expandafter\let\csname NC@find@C\endcsname\relax
+\expandafter\let\csname NC@find@R\endcsname\relax
+\makeatother
+\newcolumntype{Z}{>{\raggedright\arraybackslash}X}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+\newcommand{\QAThdr}[1]{\textcolor{white}{\textbf{#1}}}
+\renewcommand{\code}[1]{\ifmmode\text{\ttfamily\color{hkustnavy}#1}\else{\ttfamily\color{hkustnavy}#1}\fi}
+
+\makeatletter
+\newsavebox{\mics@secbadgebox}
+\newcount\mics@activecat
+
+\newcommand{\mics@inexpanded}[2]{%
+  \def\mics@doin##1{\in@{#1}{##1}}%
+  \expandafter\mics@doin\expandafter{#2}%
+}
+
+\newcommand{\mics@contains}[3]{%
+  \edef\mics@hay{\detokenize{#2}}%
+  \edef\mics@ndl{\detokenize{#1}}%
+  \expandafter\mics@inexpanded\expandafter{\mics@ndl}{\mics@hay}%
+  \ifin@ #3\fi%
+}
+
+\newcommand{\mics@detectcategory}[1]{%
+  \mics@activecat=1\relax%
+  \mics@contains{CATEGORY II}{#1}{\mics@activecat=2\relax}%
+  \mics@contains{SELF-REVIEWED}{#1}{\mics@activecat=2\relax}%
+  \mics@contains{PART B}{#1}{\mics@activecat=2\relax}%
+  \mics@contains{CATEGORY III}{#1}{\mics@activecat=3\relax}%
+  \mics@contains{BASIC CONCEPTS}{#1}{\mics@activecat=3\relax}%
+  \mics@contains{FOUNDATIONAL}{#1}{\mics@activecat=3\relax}%
+  \mics@contains{PART C}{#1}{\mics@activecat=3\relax}%
+}
+
+\newif\ifqaquestionpage
+\qaquestionpagefalse
+
+\setbeamertemplate{footline}{%
+  \ifnum\c@framenumber=0\relax%
+  \else%
+    \ifqaquestionpage%
+    \else%
+      \begin{beamercolorbox}[wd=\paperwidth,ht=2.8mm,dp=0mm]{footline}%
+        \begin{tikzpicture}[remember picture,overlay]
+          \fill[white] (current page.south west) rectangle ([yshift=2.8mm]current page.south east);
+          \node[anchor=west, inner sep=0pt, font=\sffamily\fontsize{5.0pt}{5.6pt}\selectfont, text=micsmuted]
+            at ([xshift=4.2mm,yshift=1.4mm]current page.south west) {%
+              \textbf{\color{hkustnavy}Chengao SHI}\enspace{\color{micsborder}|}\enspace \textbf{\color{hkustnavy}HKUST}\enspace$\cdot$\enspace\textbf{\color{hkustnavy}HKUST(GZ)}\enspace$\cdot$\enspace Microelectronics Thrust\enspace$\cdot$\enspace PhD Defense Q\&A%
+            };
+          \node[
+            anchor=east,
+            rounded corners=1.1pt,
+            fill=hkustnavy,
+            text=white,
+            inner xsep=3.0pt,
+            inner ysep=0.65pt,
+            font=\sffamily\bfseries\fontsize{5.1pt}{5.7pt}\selectfont
+          ] at ([xshift=-4.2mm,yshift=1.4mm]current page.south east) {\insertframenumber\ / \inserttotalframenumber};
+        \end{tikzpicture}%
+      \end{beamercolorbox}%
+    \fi%
+  \fi%
+}
+
+\renewcommand{\TitleCoverSlide}[4]{%
+  \begin{frame}[plain,noframenumbering]
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[white] (current page.south west) rectangle (current page.north east);
+      \fill[hkustnavy] (current page.south west) rectangle ([xshift=3.2mm]current page.north west);
+      \fill[micsorange] ([xshift=3.2mm]current page.south west) rectangle ([xshift=4.4mm]current page.north west);
+
+      \node[anchor=west, inner sep=0pt] at ([xshift=11.6mm,yshift=-11.0mm]current page.north west) {%
+        \includegraphics[height=6.5mm]{\ThreeLogoStrip}%
+      };
+      \node[
+        anchor=east,
+        rounded corners=2.0pt,
+        fill=micsslatesoft,
+        draw=micsborder,
+        line width=0.45pt,
+        inner xsep=4.8pt,
+        inner ysep=2.2pt,
+        font=\sffamily\bfseries\fontsize{6.1pt}{7.3pt}\selectfont,
+        text=hkustnavy
+      ] at ([xshift=-8.2mm,yshift=-11.0mm]current page.north east) {%
+        \textcolor{micsorange}{$\bullet$}\hspace{2.4pt}#4%
+      };
+
+      \draw[micsborder, line width=0.5pt]
+        ([xshift=11.6mm,yshift=-18.4mm]current page.north west) -- ([xshift=-8.2mm,yshift=-18.4mm]current page.north east);
+
+      \node[
+        anchor=west,
+        inner sep=0pt,
+        text=hkustnavy,
+        font=\sffamily\bfseries\fontsize{17.2pt}{22.0pt}\selectfont,
+        text width=140.2mm,
+        align=left,
+        execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}
+      ] at ([xshift=11.6mm,yshift=9.0mm]current page.west) {#1};
+
+      \fill[micsorange, rounded corners=0.8pt]
+        ([xshift=11.6mm,yshift=-7.0mm]current page.west) rectangle ([xshift=41.6mm,yshift=-5.5mm]current page.west);
+
+      \node[
+        anchor=north west,
+        inner sep=0pt,
+        text=micsink,
+        font=\sffamily\fontsize{9.0pt}{13.8pt}\selectfont,
+        text width=140.2mm,
+        align=left
+      ] at ([xshift=11.6mm,yshift=-11.2mm]current page.west) {%
+        \textbf{\color{hkustnavy}Candidate:}\quad \textbf{\fontsize{10.8pt}{13.8pt}\selectfont #2}\\[3.4pt]
+        \textbf{\color{hkustnavy}Supervisors:}\quad \textbf{Prof.\ Wei ZHANG} {\fontsize{8.5pt}{13.8pt}\selectfont\color{micsgray}(ECE, HKUST)}\enspace$\cdot$\enspace \textbf{Prof.\ Jiang XU} {\fontsize{8.5pt}{13.8pt}\selectfont\color{micsgray}(MICS, HKUST(GZ))}\\[3.6pt]
+        {\fontsize{8.1pt}{11.2pt}\selectfont\color{micsgray}Department of Electronic and Computer Engineering, HKUST\enspace$\cdot$\enspace Microelectronics Thrust, HKUST(GZ)}\\[3.8pt]
+        {\fontsize{7.8pt}{10.8pt}\selectfont\color{micsmuted}October 2026}%
+      };
+
+      \fill[hkustnavy] ([yshift=0mm]current page.south west) rectangle ([xshift=0.65\paperwidth,yshift=1.2mm]current page.south west);
+      \fill[micsorange] ([xshift=0.65\paperwidth,yshift=0mm]current page.south west) rectangle ([yshift=1.2mm]current page.south east);
+    \end{tikzpicture}
+  \end{frame}%
+}
+
+\renewcommand{\SectionCoverSlide}[3]{%
+  \SetSectionTag{#1}%
+  \mics@detectcategory{#1}%
+  \sbox{\mics@secbadgebox}{\sffamily\bfseries\fontsize{7.0pt}{8.4pt}\selectfont\color{white}#1}%
+  \begin{frame}[plain]
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[white] (current page.south west) rectangle (current page.north east);
+      \fill[hkustnavy] (current page.south west) rectangle ([xshift=54.0mm]current page.north west);
+      \fill[micsorange] ([xshift=53.0mm]current page.south west) rectangle ([xshift=54.2mm]current page.north west);
+
+      \node[
+        anchor=north west,
+        rounded corners=2.0pt,
+        fill=hkustdeep,
+        draw=micsorange!65,
+        line width=0.45pt,
+        inner xsep=5.2pt,
+        inner ysep=2.6pt,
+        font=\sffamily\bfseries\fontsize{6.2pt}{7.6pt}\selectfont,
+        text=white
+      ] at ([xshift=6.5mm,yshift=-7.5mm]current page.north west) {%
+        \textcolor{micsorange}{$\blacksquare$}\hspace{3.2pt}HKUST\enspace$\cdot$\enspace HKUST(GZ)\enspace$\cdot$\enspace MICS%
+      };
+
+      \node[
+        anchor=west,
+        rounded corners=2.0pt,
+        fill=micsorange,
+        draw=none,
+        text=white,
+        inner xsep=4.6pt,
+        inner ysep=2.4pt
+      ] at ([xshift=6.5mm,yshift=7.0mm]current page.west) {%
+        \ifdim\wd\mics@secbadgebox>39.2mm
+          \resizebox{39.2mm}{!}{\usebox{\mics@secbadgebox}}%
+        \else
+          \usebox{\mics@secbadgebox}%
+        \fi
+      };
+
+      \node[
+        anchor=south west,
+        inner sep=0pt,
+        text=white!75,
+        font=\sffamily\fontsize{6.4pt}{9.2pt}\selectfont,
+        text width=43.5mm,
+        align=left
+      ] at ([xshift=6.5mm,yshift=7.5mm]current page.south west) {%
+        {\bfseries\color{micsorange}OUTLINE}\\[2.6pt]
+        \ifnum\mics@activecat=1
+          \textcolor{micsorange}{$\blacktriangleright$}\enspace\textbf{\color{white}I.\ Human Determined Q\&A}\\
+        \else
+          $\triangleright$\enspace I.\ Human Determined Q\&A\\
+        \fi
+        \ifnum\mics@activecat=2
+          \textcolor{micsorange}{$\blacktriangleright$}\enspace\textbf{\color{white}II.\ Self-Reviewed Q\&A}\\
+        \else
+          $\triangleright$\enspace II.\ Self-Reviewed Q\&A\\
+        \fi
+        \ifnum\mics@activecat=3
+          \textcolor{micsorange}{$\blacktriangleright$}\enspace\textbf{\color{white}III.\ Basic Concepts Q\&A}%
+        \else
+          $\triangleright$\enspace III.\ Basic Concepts Q\&A%
+        \fi
+      };
+
+      \node[anchor=north west, inner sep=0pt] at ([xshift=61.0mm,yshift=-6.8mm]current page.north west) {%
+        \includegraphics[width=92.5mm]{\ThreeLogoStrip}%
+      };
+
+      \node[
+        anchor=north west,
+        inner sep=0pt,
+        text=hkustnavy,
+        font=\sffamily\bfseries\fontsize{16.0pt}{19.8pt}\selectfont,
+        text width=92.5mm,
+        align=left,
+        execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}
+      ] (sec_title) at ([xshift=61.0mm,yshift=-26.5mm]current page.north west) {#2};
+
+      \fill[micsorange, rounded corners=0.8pt]
+        ([yshift=-4.8mm]sec_title.south west) rectangle ([xshift=28.0mm,yshift=-3.3mm]sec_title.south west);
+
+      \node[
+        anchor=north west,
+        inner sep=0pt,
+        text width=92.5mm,
+        font=\sffamily\fontsize{9.4pt}{13.4pt}\selectfont,
+        text=micsgray,
+        align=left,
+        execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}
+      ] at ([yshift=-8.2mm]sec_title.south west) {#3};
+
+      \node[
+        anchor=south east,
+        rounded corners=1.4pt,
+        fill=hkustnavy,
+        draw=none,
+        text=white,
+        inner xsep=4.5pt,
+        inner ysep=1.4pt,
+        font=\sffamily\bfseries\fontsize{5.8pt}{6.8pt}\selectfont
+      ] at ([xshift=-6.5mm,yshift=5.5mm]current page.south east) {\insertframenumber\ / \inserttotalframenumber};
+    \end{tikzpicture}
+  \end{frame}%
+}
+\makeatother
+
+% Clean overlay bottom strip without flow-pushing vertical space
+\renewcommand{\BottomStrip}[3]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[
+      anchor=south west,
+      inner sep=0pt,
+      text width=\dimexpr\paperwidth-8.4mm\relax
+    ] at ([xshift=4.2mm,yshift=3.10mm]current page.south west) {%
+      \begin{tcolorbox}[
+        enhanced,
+        colback=white,
+        colframe=#2!40,
+        borderline west={2.0pt}{0pt}{#2},
+        boxrule=0.36pt,
+        arc=0.7mm,
+        left=1.6mm,right=1.2mm,top=0.25mm,bottom=0.25mm,
+        boxsep=0pt,
+        before skip=0pt,
+        after skip=0pt,
+        fontupper=\sffamily\fontsize{6.6pt}{7.8pt}\selectfont\color{micsink}\micsragged
+      ]
+        \KpiPill[#2]{#1}\enspace #3
+      \end{tcolorbox}%
+    };
+  \end{tikzpicture}%
+}
+
+% Master two-slide Q&A macro:
+%   #1 = Short Q&A ID & Topic Title
+%   #2 = Committee Question (1-2 clear sentences)
+%   #3 = Self-Explanatory Comparison Table (or TikZ Figure)
+%   #4 = Retained macro slot (omitted on Slide 1 so the table fills the full canvas)
+%   #5 = Full 60-120s Verbal Speaking Answer (~150-235 words, 3-4 spoken paragraphs)
+\newcommand{\QAEntry}[5]{%
+  % Frame 1: Full-Canvas Visual Audit Table (no bottom footnote or takeaway strip)
+  {\qaquestionpagetrue%
+  \begin{frame}[t]{#1 --- Visual Audit}
+    \vspace{0.2mm}%
+    \noindent\begin{adjustbox}{max width=\linewidth, max totalheight=11.2mm, center}%
+      \begin{minipage}{\linewidth}%
+        \begin{tcolorbox}[
+          enhanced,
+          colback=micsslatesoft!65,
+          colframe=micsborder!80,
+          boxrule=0.38pt,
+          borderline west={2.2pt}{0pt}{micscrimson},
+          arc=0.8mm,
+          left=2.0mm,right=1.8mm,top=0.75mm,bottom=0.75mm,
+          boxsep=0pt,
+          before skip=0pt,
+          after skip=0pt,
+          fontupper=\sffamily\fontsize{7.6pt}{9.3pt}\selectfont\color{micsink}\raggedright
+        ]
+          \textbf{\color{micscrimson}Committee Question:}\enspace #2
+        \end{tcolorbox}%
+      \end{minipage}%
+    \end{adjustbox}%
+    \par\nointerlineskip\vspace{1.1mm}%
+    \noindent\begin{adjustbox}{max width=\linewidth, max totalheight=69.5mm, center}%
+      {\sffamily\fontsize{8.0pt}{9.9pt}\selectfont\setlength{\tabcolsep}{3.2pt}\renewcommand{\arraystretch}{1.35}#3}%
+    \end{adjustbox}%
+  \end{frame}}%
+  % Frame 2: Full 60-120s Verbal Stage Answer
+  \begin{frame}[t]{#1 --- Verbal Stage Answer (60--120s)}
+    \vspace{1.6mm}%
+    \noindent\begin{adjustbox}{max width=\linewidth, max totalheight=69.5mm, center}%
+      \begin{minipage}{\linewidth}%
+        \begin{tcolorbox}[
+          enhanced,
+          colback=micssoftteal!55,
+          colframe=micsteal!38,
+          boxrule=0.40pt,
+          borderline west={2.4pt}{0pt}{micsteal},
+          arc=1.1mm,
+          left=3.0mm,right=2.8mm,top=2.2mm,bottom=2.2mm,
+          boxsep=0pt,
+          before skip=0pt,
+          after skip=0pt,
+          fontupper=\sffamily\fontsize{8.5pt}{11.5pt}\selectfont\color{micsink}\raggedright
+        ]
+          \textbf{\color{micsteal}Verbal Defense Response (60--120s Spoken Window):}\par\vspace{1.8mm}#5
+        \end{tcolorbox}%
+      \end{minipage}%
+    \end{adjustbox}%
+  \end{frame}%
+}
+
+\title[Unified PhD Defense Q\&A]{Unified PhD Defense Q\&A: Self-Explanatory Audit Tables \& 60--120s Verbal Answers}
+\author[Chengao SHI]{Chengao SHI}
+\institute[HKUST \& HKUST(GZ)]{Department of Electronic and Computer Engineering, HKUST\quad$\cdot$\quad Microelectronics Thrust, HKUST(GZ)}
+\date[October 2026]{October 2026}
+
+\begin{document}
+
+\TitleCoverSlide{Unified PhD Defense Q\&A:\\[3pt] Self-Explanatory Audit Tables \& 60--120s Verbal Answers}{Chengao SHI}{Prof.\ Wei ZHANG \& Prof.\ Jiang XU}{PhD Defense Q\&A\enspace$\cdot$\enspace HKUST \& HKUST(GZ)}
+
+% Category I: Human Determined Q&A (ONLY real human-asked committee questions)
+\input{01a-human-determined-qa}
+
+% Category II: Self-Reviewed Q&A (Opening & Synthesis + GPUsim + Tab-RD + VitaBeta)
+\SectionCoverSlide
+  {CATEGORY II\quad$\cdot$\quad SELF-REVIEWED Q\&A}
+  {Self-Reviewed Q\&A}
+  {{\bfseries\color{hkustnavy}Slide-by-Slide Technical Defense Q\&A Across Opening, GPUsim, Tab-RD \& VitaBeta}\\[3.2pt]{\fontsize{8.3pt}{11.5pt}\selectfont\color{micsmuted}Self-Explanatory Audit Tables + 60--120s Verbal Answers}}
+\input{02-opening-self-qa}
+\input{02a-gpusim-qa}
+\input{02b-tabrd-qa}
+\input{02c-vitabeta-qa}
+
+% Category III: Basic Concepts Q&A (70 foundational concepts across 16 audit modules)
+\input{03-basic-concepts-qa}
+
+\end{document}
